@@ -1,0 +1,8 @@
+/**
+ * Collision-safe ID generation for demo entities.
+ * Timestamp keeps IDs roughly sortable; random suffix prevents
+ * same-millisecond primary-key collisions.
+ */
+export function newId(prefix: string): string {
+  return `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+}

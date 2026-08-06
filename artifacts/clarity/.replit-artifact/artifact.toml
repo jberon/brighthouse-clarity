@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Brighthouse Clarity"
+description = "An independent concept prototype of a personalized understanding-and-action layer for annuity and life-insurance customers. It gives a retiree a calm, plain-English view of what she owns, what changed, and what to do next; a scenario explorer backed by a deterministic calculation engine; guided service workflows; a grounded assistant with source citations; an advisor workspace; and a CX analytics view — all on synthetic demonstration data."
+version = "1.0.0"
+id = "artifacts/clarity"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 26011
+
+[services.development]
+run = "pnpm --filter @workspace/clarity run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/clarity", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/clarity/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "26011"
+BASE_PATH = "/"

@@ -3,20 +3,28 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Brighthouse Clarity — API specification (synthetic demonstration data only)
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: personas
+  - name: customer
+  - name: scenarios
+  - name: concierge
+  - name: documents
+  - name: assistant
+  - name: advisor
+  - name: insights
+  - name: admin
+  - name: demo
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +32,2011 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /personas:
+    get:
+      operationId: listPersonas
+      tags: [personas]
+      summary: List demo personas for role selection
+      responses:
+        "200":
+          description: Personas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Persona"
+  /customers/{customerId}/today:
+    get:
+      operationId: getTodaySummary
+      tags: [customer]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      responses:
+        "200":
+          description: Today summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodaySummary"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /customers/{customerId}/contract:
+    get:
+      operationId: getContractStory
+      tags: [customer]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      responses:
+        "200":
+          description: Contract story
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractStory"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /customers/{customerId}/statements:
+    get:
+      operationId: listStatements
+      tags: [customer]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      responses:
+        "200":
+          description: Statements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StatementSummary"
+  /customers/{customerId}/statements/{statementId}:
+    get:
+      operationId: getStatementExplanation
+      tags: [customer]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+        - name: statementId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Statement explanation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatementExplanation"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /scenario-types:
+    get:
+      operationId: listScenarioTypes
+      tags: [scenarios]
+      responses:
+        "200":
+          description: Scenario types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScenarioType"
+  /customers/{customerId}/scenarios:
+    get:
+      operationId: listScenarios
+      tags: [scenarios]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      responses:
+        "200":
+          description: Scenario history (most recent first)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScenarioResult"
+    post:
+      operationId: runScenario
+      tags: [scenarios]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScenarioInput"
+      responses:
+        "201":
+          description: Scenario result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScenarioResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /customers/{customerId}/scenarios/{scenarioId}/share:
+    post:
+      operationId: shareScenario
+      tags: [scenarios]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+        - name: scenarioId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScenarioShareInput"
+      responses:
+        "201":
+          description: Handoff created from scenario
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Handoff"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /intents:
+    get:
+      operationId: listIntents
+      tags: [concierge]
+      responses:
+        "200":
+          description: Action concierge intent catalog
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Intent"
+  /customers/{customerId}/requests:
+    get:
+      operationId: listServiceRequests
+      tags: [concierge]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      responses:
+        "200":
+          description: Service requests (most recent first)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServiceRequest"
+    post:
+      operationId: createServiceRequest
+      tags: [concierge]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceRequestInput"
+      responses:
+        "201":
+          description: Created request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceRequest"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /requests/{requestId}:
+    get:
+      operationId: getServiceRequest
+      tags: [concierge]
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+      responses:
+        "200":
+          description: Request detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updateServiceRequest
+      tags: [concierge]
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceRequestUpdate"
+      responses:
+        "200":
+          description: Updated request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /customers/{customerId}/documents:
+    get:
+      operationId: listDocuments
+      tags: [documents]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      responses:
+        "200":
+          description: Synthetic document library
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DocumentSummary"
+  /documents/{documentId}:
+    get:
+      operationId: getDocument
+      tags: [documents]
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Document detail with sections
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentDetail"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /customers/{customerId}/conversations:
+    get:
+      operationId: listConversations
+      tags: [assistant]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      responses:
+        "200":
+          description: Conversations (most recent first)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Conversation"
+    post:
+      operationId: createConversation
+      tags: [assistant]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversationInput"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+  /conversations/{conversationId}:
+    get:
+      operationId: getConversation
+      tags: [assistant]
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /conversations/{conversationId}/messages:
+    post:
+      operationId: sendMessage
+      tags: [assistant]
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "201":
+          description: The user message and the grounded assistant reply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageExchange"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /customers/{customerId}/handoffs:
+    get:
+      operationId: listHandoffs
+      tags: [customer]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      responses:
+        "200":
+          description: Handoffs (most recent first)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Handoff"
+    post:
+      operationId: createHandoff
+      tags: [customer]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HandoffInput"
+      responses:
+        "201":
+          description: Created handoff brief
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Handoff"
+  /handoffs/{handoffId}:
+    get:
+      operationId: getHandoff
+      tags: [customer]
+      parameters:
+        - name: handoffId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Handoff detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Handoff"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /customers/{customerId}/profile:
+    get:
+      operationId: getProfile
+      tags: [customer]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      responses:
+        "200":
+          description: Profile, permissions, authorized parties
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerProfile"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /customers/{customerId}/consents:
+    post:
+      operationId: updateConsent
+      tags: [customer]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsentInput"
+      responses:
+        "200":
+          description: Updated consent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Consent"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /events:
+    post:
+      operationId: trackEvent
+      tags: [insights]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventInput"
+      responses:
+        "201":
+          description: Recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackResult"
+  /comprehension:
+    post:
+      operationId: recordComprehension
+      tags: [insights]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComprehensionInput"
+      responses:
+        "201":
+          description: Recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackResult"
+  /advisors/{advisorId}/dashboard:
+    get:
+      operationId: getAdvisorDashboard
+      tags: [advisor]
+      parameters:
+        - $ref: "#/components/parameters/AdvisorId"
+      responses:
+        "200":
+          description: Advisor attention queue and workspace summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdvisorDashboard"
+  /advisors/{advisorId}/clients:
+    get:
+      operationId: listAdvisorClients
+      tags: [advisor]
+      parameters:
+        - $ref: "#/components/parameters/AdvisorId"
+      responses:
+        "200":
+          description: Client book
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClientSummary"
+  /advisors/{advisorId}/clients/{customerId}:
+    get:
+      operationId: getAdvisorClient
+      tags: [advisor]
+      parameters:
+        - $ref: "#/components/parameters/AdvisorId"
+        - $ref: "#/components/parameters/CustomerId"
+      responses:
+        "200":
+          description: Client 360 view
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientDetail"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /advisors/{advisorId}/clients/{customerId}/explanations:
+    post:
+      operationId: createClientExplanation
+      tags: [advisor]
+      parameters:
+        - $ref: "#/components/parameters/AdvisorId"
+        - $ref: "#/components/parameters/CustomerId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExplanationInput"
+      responses:
+        "201":
+          description: Generated compliant client explanation package
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientExplanation"
+  /insights/overview:
+    get:
+      operationId: getInsightsOverview
+      tags: [insights]
+      responses:
+        "200":
+          description: CX overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InsightsOverview"
+  /insights/funnel:
+    get:
+      operationId: getInsightsFunnel
+      tags: [insights]
+      responses:
+        "200":
+          description: Journey funnel
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JourneyFunnel"
+  /insights/friction:
+    get:
+      operationId: getInsightsFriction
+      tags: [insights]
+      responses:
+        "200":
+          description: Friction explorer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FrictionReport"
+  /insights/voice:
+    get:
+      operationId: getInsightsVoice
+      tags: [insights]
+      responses:
+        "200":
+          description: Voice of customer themes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceOfCustomer"
+  /insights/opportunities:
+    get:
+      operationId: listOpportunities
+      tags: [insights]
+      responses:
+        "200":
+          description: Opportunity prioritization
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Opportunity"
+  /insights/journeys:
+    get:
+      operationId: listJourneys
+      tags: [insights]
+      responses:
+        "200":
+          description: Anonymized journey replays
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JourneyReplay"
+  /admin/product-rules:
+    get:
+      operationId: listProductRules
+      tags: [admin]
+      responses:
+        "200":
+          description: Versioned product rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductRule"
+  /admin/ai-audit:
+    get:
+      operationId: listAiAuditEntries
+      tags: [admin]
+      responses:
+        "200":
+          description: AI answer audit trail
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AiAuditEntry"
+  /admin/audit-log:
+    get:
+      operationId: listAuditEvents
+      tags: [admin]
+      responses:
+        "200":
+          description: Audit log
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditEvent"
+  /admin/access:
+    get:
+      operationId: listAccessRoles
+      tags: [admin]
+      responses:
+        "200":
+          description: Access and role management
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AccessRole"
+  /demo/script:
+    get:
+      operationId: getDemoScript
+      tags: [demo]
+      responses:
+        "200":
+          description: Guided executive demo script with presenter notes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoScript"
+  /demo/reset:
+    post:
+      operationId: resetDemo
+      tags: [demo]
+      responses:
+        "200":
+          description: Reset synthetic data to its initial state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResetResult"
 components:
+  parameters:
+    CustomerId:
+      name: customerId
+      in: path
+      required: true
+      schema: { type: string }
+    AdvisorId:
+      name: advisorId
+      in: path
+      required: true
+      schema: { type: string }
+    RequestId:
+      name: requestId
+      in: path
+      required: true
+      schema: { type: string }
+  responses:
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorMessage"
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorMessage"
   schemas:
     HealthStatus:
       type: object
       properties:
+        status: { type: string }
+      required: [status]
+    ApiErrorMessage:
+      type: object
+      properties:
+        error: { type: string }
+      required: [error]
+    KeyFact:
+      type: object
+      properties:
+        label: { type: string }
+        value: { type: string }
+      required: [label, value]
+    SourceRef:
+      type: object
+      properties:
+        documentId: { type: string }
+        documentTitle: { type: string }
+        sectionId: { type: ["string", "null"] }
+        sectionTitle: { type: string }
+        page: { type: ["string", "null"] }
+      required: [documentId, documentTitle, sectionId, sectionTitle, page]
+    ActionLink:
+      type: object
+      properties:
+        label: { type: string }
+        target: { type: string }
+        description: { type: ["string", "null"] }
+      required: [label, target, description]
+    ExplainedValue:
+      type: object
+      properties:
+        id: { type: string }
+        label: { type: string }
+        value: { type: string }
+        simpleTerms: { type: string }
+        preciseRule: { type: ["string", "null"] }
+        source:
+          oneOf:
+            - $ref: "#/components/schemas/SourceRef"
+            - type: "null"
+        isEstimate: { type: boolean }
+        changeNote: { type: ["string", "null"] }
+      required: [id, label, value, simpleTerms, preciseRule, source, isEstimate, changeNote]
+    Persona:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        role:
+          type: string
+          enum: [customer, advisor, executive, admin]
+        title: { type: string }
+        description: { type: string }
+        centralQuestion: { type: string }
+        route: { type: string }
+        avatarInitials: { type: string }
+      required: [id, name, role, title, description, centralQuestion, route, avatarInitials]
+    TodaySummary:
+      type: object
+      properties:
+        greeting: { type: string }
+        headline: { type: string }
+        subheadline: { type: string }
+        statusLevel:
+          type: string
+          enum: [ok, attention, action_required]
+        lastUpdated: { type: string }
+        marketContext:
+          type: object
+          properties:
+            indexName: { type: string }
+            periodReturn: { type: string }
+            shieldRate: { type: string }
+            narrative: { type: string }
+          required: [indexName, periodReturn, shieldRate, narrative]
+        whatChanged:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              title: { type: string }
+              detail: { type: string }
+              tone:
+                type: string
+                enum: [positive, neutral, caution]
+            required: [id, title, detail, tone]
+        attentionItems:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              title: { type: string }
+              detail: { type: string }
+              severity:
+                type: string
+                enum: [info, warning, urgent]
+              actionLabel: { type: string }
+              actionTarget: { type: string }
+              dueDate: { type: ["string", "null"] }
+            required: [id, title, detail, severity, actionLabel, actionTarget, dueDate]
+        nextMilestone:
+          type: object
+          properties:
+            title: { type: string }
+            date: { type: string }
+            daysAway: { type: number }
+            description: { type: string }
+          required: [title, date, daysAway, description]
+        incomeStatus:
+          type: object
+          properties:
+            headline: { type: string }
+            detail: { type: string }
+            protectedAmount: { type: string }
+            changed: { type: boolean }
+          required: [headline, detail, protectedAmount, changed]
+        keyValues:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExplainedValue"
+        primaryAction:
+          $ref: "#/components/schemas/ActionLink"
+        suggestedQuestions:
+          type: array
+          items: { type: string }
+        prototypeLabel: { type: string }
+      required:
+        [greeting, headline, subheadline, statusLevel, lastUpdated, marketContext, whatChanged, attentionItems, nextMilestone, incomeStatus, keyValues, primaryAction, suggestedQuestions, prototypeLabel]
+    ContractStory:
+      type: object
+      properties:
+        product:
+          type: object
+          properties:
+            name: { type: string }
+            productType: { type: string }
+            contractNumber: { type: string }
+            issueDate: { type: string }
+            purchasePayment: { type: string }
+            purposeStatement: { type: string }
+            status: { type: string }
+          required: [name, productType, contractNumber, issueDate, purchasePayment, purposeStatement, status]
+        owner:
+          type: object
+          properties:
+            name: { type: string }
+            age: { type: number }
+          required: [name, age]
+        advisor:
+          type: object
+          properties:
+            name: { type: string }
+            firm: { type: string }
+            phone: { type: string }
+            email: { type: string }
+          required: [name, firm, phone, email]
+        beneficiaries:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              name: { type: string }
+              relationship: { type: string }
+              share: { type: string }
+              kind:
+                type: string
+                enum: [primary, contingent]
+              status: { type: string }
+            required: [id, name, relationship, share, kind, status]
+        beneficiaryGapMessage: { type: ["string", "null"] }
+        timeline:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              order: { type: number }
+              title: { type: string }
+              date: { type: ["string", "null"] }
+              simpleTerms: { type: string }
+              preciseRule: { type: string }
+              source:
+                $ref: "#/components/schemas/SourceRef"
+            required: [id, order, title, date, simpleTerms, preciseRule, source]
+        strategy:
+          type: object
+          properties:
+            name: { type: string }
+            indexName: { type: string }
+            shieldRate: { type: string }
+            capRate: { type: string }
+            outcomePeriodStart: { type: string }
+            outcomePeriodEnd: { type: string }
+            daysRemaining: { type: number }
+            currentIndexReturn: { type: string }
+            statusNarrative: { type: string }
+          required: [name, indexName, shieldRate, capRate, outcomePeriodStart, outcomePeriodEnd, daysRemaining, currentIndexReturn, statusNarrative]
+        values:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExplainedValue"
+        protections:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExplainedValue"
+        fees:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExplainedValue"
+        guaranteeImpacts:
+          type: array
+          items:
+            type: object
+            properties:
+              action: { type: string }
+              effect: { type: string }
+              source:
+                $ref: "#/components/schemas/SourceRef"
+            required: [action, effect, source]
+        prototypeLabel: { type: string }
+      required:
+        [product, owner, advisor, beneficiaries, beneficiaryGapMessage, timeline, strategy, values, protections, fees, guaranteeImpacts, prototypeLabel]
+    StatementSummary:
+      type: object
+      properties:
+        id: { type: string }
+        periodLabel: { type: string }
+        periodStart: { type: string }
+        periodEnd: { type: string }
+        issuedDate: { type: string }
+        title: { type: string }
+        highlight: { type: string }
+      required: [id, periodLabel, periodStart, periodEnd, issuedDate, title, highlight]
+    StatementExplanation:
+      type: object
+      properties:
+        id: { type: string }
+        periodLabel: { type: string }
+        headline: { type: string }
+        whatChanged:
+          type: array
+          items:
+            type: object
+            properties:
+              label: { type: string }
+              before: { type: string }
+              after: { type: string }
+              delta: { type: string }
+              direction:
+                type: string
+                enum: [up, down, flat]
+              explanation: { type: string }
+            required: [label, before, after, delta, direction, explanation]
+        whyItChanged:
+          type: array
+          items:
+            type: object
+            properties:
+              title: { type: string }
+              detail: { type: string }
+            required: [title, detail]
+        whatDidNotChange:
+          type: array
+          items:
+            type: object
+            properties:
+              label: { type: string }
+              value: { type: string }
+              explanation: { type: string }
+            required: [label, value, explanation]
+        actionNeeded:
+          type: object
+          properties:
+            required: { type: boolean }
+            detail: { type: string }
+          required: [required, detail]
+        questionsForAdvisor:
+          type: array
+          items: { type: string }
+        math:
+          type: array
+          items:
+            type: object
+            properties:
+              label: { type: string }
+              formula: { type: string }
+              inputs:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KeyFact"
+              result: { type: string }
+              source:
+                $ref: "#/components/schemas/SourceRef"
+            required: [label, formula, inputs, result, source]
+        comparison:
+          type: object
+          properties:
+            beforeLabel: { type: string }
+            afterLabel: { type: string }
+            lines:
+              type: array
+              items:
+                type: object
+                properties:
+                  term: { type: string }
+                  definition: { type: string }
+                  beforeValue: { type: string }
+                  afterValue: { type: string }
+                  changed: { type: boolean }
+                required: [term, definition, beforeValue, afterValue, changed]
+          required: [beforeLabel, afterLabel, lines]
+        terms:
+          type: array
+          items:
+            type: object
+            properties:
+              term: { type: string }
+              definition: { type: string }
+            required: [term, definition]
+        prototypeLabel: { type: string }
+      required:
+        [id, periodLabel, headline, whatChanged, whyItChanged, whatDidNotChange, actionNeeded, questionsForAdvisor, math, comparison, terms, prototypeLabel]
+    ScenarioType:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        question: { type: string }
+        category:
+          type: string
+          enum: [withdrawal, income, market, lifecycle, beneficiary]
+        description: { type: string }
+        parameters:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              label: { type: string }
+              kind:
+                type: string
+                enum: [amount, age, percent, choice]
+              min: { type: ["number", "null"] }
+              max: { type: ["number", "null"] }
+              step: { type: ["number", "null"] }
+              unit: { type: ["string", "null"] }
+              defaultValue: { type: string }
+              options:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    value: { type: string }
+                    label: { type: string }
+                  required: [value, label]
+            required: [name, label, kind, min, max, step, unit, defaultValue, options]
+      required: [id, title, question, category, description, parameters]
+    ScenarioInput:
+      type: object
+      properties:
+        scenarioTypeId: { type: string }
+        parameters:
+          type: object
+          additionalProperties: { type: string }
+      required: [scenarioTypeId, parameters]
+    ScenarioResult:
+      type: object
+      properties:
+        id: { type: string }
+        scenarioTypeId: { type: string }
+        title: { type: string }
+        question: { type: string }
+        createdAt: { type: string }
+        calculationTimestamp: { type: string }
+        assumptions:
+          type: array
+          items:
+            $ref: "#/components/schemas/KeyFact"
+        outcomes:
+          type: array
+          items:
+            type: object
+            properties:
+              label: { type: string }
+              before: { type: ["string", "null"] }
+              after: { type: string }
+              explanation: { type: string }
+              isEstimate: { type: boolean }
+              tone:
+                type: string
+                enum: [positive, neutral, caution]
+            required: [label, before, after, explanation, isEstimate, tone]
+        narrative: { type: string }
+        considerations:
+          type: array
+          items: { type: string }
+        advisorReviewRecommended: { type: boolean }
+        confidence:
+          type: object
+          properties:
+            level:
+              type: string
+              enum: [high, medium, low, insufficient]
+            note: { type: string }
+          required: [level, note]
+        rulesUsed:
+          type: array
+          items:
+            $ref: "#/components/schemas/SourceRef"
+        disclaimer: { type: string }
+        sharedWithAdvisor: { type: boolean }
+      required:
+        [id, scenarioTypeId, title, question, createdAt, calculationTimestamp, assumptions, outcomes, narrative, considerations, advisorReviewRecommended, confidence, rulesUsed, disclaimer, sharedWithAdvisor]
+    ScenarioShareInput:
+      type: object
+      properties:
+        consent: { type: boolean }
+        note: { type: string }
+      required: [consent]
+    CallReadyCard:
+      type: object
+      properties:
+        department: { type: string }
+        phone: { type: string }
+        hours: { type: string }
+        verificationItems:
+          type: array
+          items: { type: string }
+        summary: { type: string }
+        questionsToAsk:
+          type: array
+          items: { type: string }
+        requestNumber: { type: ["string", "null"] }
+      required: [department, phone, hours, verificationItems, summary, questionsToAsk, requestNumber]
+    Intent:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        category:
+          type: string
+          enum: [money, protection, account, documents, life_events, help]
+        description: { type: string }
+        digitalEligible: { type: boolean }
+        workflowAvailable: { type: boolean }
+        whoCanComplete:
+          type: array
+          items: { type: string }
+        requiredInfo:
+          type: array
+          items: { type: string }
+        requiredDocuments:
+          type: array
+          items: { type: string }
+        signaturesRequired: { type: boolean }
+        notarizationRequired: { type: boolean }
+        stages:
+          type: array
+          items: { type: string }
+        estimatedTime: { type: string }
+        escalationPath: { type: string }
+        callReady:
+          oneOf:
+            - $ref: "#/components/schemas/CallReadyCard"
+            - type: "null"
+      required:
+        [id, title, category, description, digitalEligible, workflowAvailable, whoCanComplete, requiredInfo, requiredDocuments, signaturesRequired, notarizationRequired, stages, estimatedTime, escalationPath, callReady]
+    ServiceRequestInput:
+      type: object
+      properties:
+        intentId: { type: string }
+        draft: { type: boolean }
+        payload:
+          type: object
+          additionalProperties: { type: string }
+      required: [intentId, payload]
+    ServiceRequestUpdate:
+      type: object
+      properties:
+        payload:
+          type: object
+          additionalProperties: { type: string }
+        action:
+          type: string
+          enum: [save, submit, cancel]
+    ServiceRequest:
+      type: object
+      properties:
+        id: { type: string }
+        confirmationNumber: { type: ["string", "null"] }
+        intentId: { type: string }
+        intentTitle: { type: string }
         status:
           type: string
+          enum: [draft, submitted, in_review, action_needed, processing, completed, cancelled]
+        statusLabel: { type: string }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+        stages:
+          type: array
+          items:
+            type: object
+            properties:
+              stage: { type: string }
+              state:
+                type: string
+                enum: [complete, current, upcoming]
+              date: { type: ["string", "null"] }
+              detail: { type: ["string", "null"] }
+            required: [stage, state, date, detail]
+        payloadSummary:
+          type: array
+          items:
+            $ref: "#/components/schemas/KeyFact"
+        nextAction: { type: string }
+        requirements:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              label: { type: string }
+              state:
+                type: string
+                enum: [met, missing, waived]
+              explanation: { type: string }
+            required: [id, label, state, explanation]
+        events:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              timestamp: { type: string }
+              title: { type: string }
+              detail: { type: string }
+            required: [id, timestamp, title, detail]
+        callReady:
+          oneOf:
+            - $ref: "#/components/schemas/CallReadyCard"
+            - type: "null"
       required:
-        - status
-
+        [id, confirmationNumber, intentId, intentTitle, status, statusLabel, createdAt, updatedAt, stages, payloadSummary, nextAction, requirements, events, callReady]
+    DocumentSummary:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        category: { type: string }
+        docType: { type: string }
+        dateLabel: { type: string }
+        description: { type: string }
+        syntheticLabel: { type: string }
+      required: [id, title, category, docType, dateLabel, description, syntheticLabel]
+    DocumentDetail:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        category: { type: string }
+        docType: { type: string }
+        dateLabel: { type: string }
+        description: { type: string }
+        sections:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              heading: { type: string }
+              page: { type: string }
+              content: { type: string }
+            required: [id, heading, page, content]
+        syntheticLabel: { type: string }
+      required: [id, title, category, docType, dateLabel, description, sections, syntheticLabel]
+    ConversationInput:
+      type: object
+      properties:
+        topic: { type: string }
+    ChatMessage:
+      type: object
+      properties:
+        id: { type: string }
+        role:
+          type: string
+          enum: [user, assistant]
+        content: { type: string }
+        createdAt: { type: string }
+        citations:
+          type: array
+          items:
+            $ref: "#/components/schemas/SourceRef"
+        facts:
+          type: array
+          items: { type: string }
+        estimates:
+          type: array
+          items: { type: string }
+        nextAction:
+          oneOf:
+            - $ref: "#/components/schemas/ActionLink"
+            - type: "null"
+        confidence: { type: ["string", "null"] }
+        refused: { type: boolean }
+      required: [id, role, content, createdAt, citations, facts, estimates, nextAction, confidence, refused]
+    Conversation:
+      type: object
+      properties:
+        id: { type: string }
+        topic: { type: ["string", "null"] }
+        createdAt: { type: string }
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+      required: [id, topic, createdAt, messages]
+    MessageInput:
+      type: object
+      properties:
+        content: { type: string, minLength: 1 }
+      required: [content]
+    MessageExchange:
+      type: object
+      properties:
+        userMessage:
+          $ref: "#/components/schemas/ChatMessage"
+        assistantMessage:
+          $ref: "#/components/schemas/ChatMessage"
+      required: [userMessage, assistantMessage]
+    HandoffInput:
+      type: object
+      properties:
+        question: { type: string, minLength: 1 }
+        kind:
+          type: string
+          enum: [advisor_question, service_case]
+        scenarioIds:
+          type: array
+          items: { type: string }
+        urgency:
+          type: string
+          enum: [low, normal, elevated]
+        consent: { type: boolean }
+      required: [question, consent]
+    Handoff:
+      type: object
+      properties:
+        id: { type: string }
+        kind:
+          type: string
+          enum: [advisor_question, service_case]
+        status: { type: string }
+        createdAt: { type: string }
+        customerName: { type: string }
+        contractLabel: { type: string }
+        question: { type: string }
+        summary: { type: string }
+        relevantFacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/KeyFact"
+        documentsReviewed:
+          type: array
+          items: { type: string }
+        scenariosExplored:
+          type: array
+          items: { type: string }
+        actionsAttempted:
+          type: array
+          items: { type: string }
+        sentiment: { type: string }
+        urgency: { type: string }
+        citations:
+          type: array
+          items:
+            $ref: "#/components/schemas/SourceRef"
+        destinationTeam: { type: string }
+        consentGiven: { type: boolean }
+        promise: { type: string }
+      required:
+        [id, kind, status, createdAt, customerName, contractLabel, question, summary, relevantFacts, documentsReviewed, scenariosExplored, actionsAttempted, sentiment, urgency, citations, destinationTeam, consentGiven, promise]
+    Consent:
+      type: object
+      properties:
+        id: { type: string }
+        label: { type: string }
+        description: { type: string }
+        granted: { type: boolean }
+        updatedAt: { type: string }
+      required: [id, label, description, granted, updatedAt]
+    CustomerProfile:
+      type: object
+      properties:
+        customer:
+          type: object
+          properties:
+            name: { type: string }
+            age: { type: number }
+            email: { type: string }
+            phone: { type: string }
+            addressLines:
+              type: array
+              items: { type: string }
+            maskedTaxId: { type: string }
+            pendingChangeNote: { type: ["string", "null"] }
+          required: [name, age, email, phone, addressLines, maskedTaxId, pendingChangeNote]
+        authorizedParties:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              name: { type: string }
+              relationship: { type: string }
+              role: { type: string }
+              permissions:
+                type: array
+                items: { type: string }
+              status: { type: string }
+            required: [id, name, relationship, role, permissions, status]
+        consents:
+          type: array
+          items:
+            $ref: "#/components/schemas/Consent"
+        security:
+          type: array
+          items:
+            $ref: "#/components/schemas/KeyFact"
+        sessionNote: { type: string }
+      required: [customer, authorizedParties, consents, security, sessionNote]
+    ConsentInput:
+      type: object
+      properties:
+        consentId: { type: string }
+        granted: { type: boolean }
+      required: [consentId, granted]
+    EventInput:
+      type: object
+      properties:
+        eventType: { type: string }
+        route: { type: string }
+        metadata:
+          type: object
+          additionalProperties: { type: string }
+      required: [eventType]
+    TrackResult:
+      type: object
+      properties:
+        ok: { type: boolean }
+      required: [ok]
+    ComprehensionInput:
+      type: object
+      properties:
+        context: { type: string }
+        stage:
+          type: string
+          enum: [before, after]
+        score: { type: number, minimum: 1, maximum: 5 }
+      required: [context, stage, score]
+    AdvisorDashboard:
+      type: object
+      properties:
+        advisor:
+          type: object
+          properties:
+            name: { type: string }
+            firm: { type: string }
+            roleLabel: { type: string }
+          required: [name, firm, roleLabel]
+        summary:
+          type: array
+          items:
+            $ref: "#/components/schemas/KeyFact"
+        attentionQueue:
+          type: array
+          items:
+            type: object
+            properties:
+              clientId: { type: string }
+              clientName: { type: string }
+              reason: { type: string }
+              category: { type: string }
+              severity:
+                type: string
+                enum: [info, warning, urgent]
+              detail: { type: string }
+              date: { type: string }
+            required: [clientId, clientName, reason, category, severity, detail, date]
+        expirations:
+          type: array
+          items:
+            type: object
+            properties:
+              clientId: { type: string }
+              clientName: { type: string }
+              product: { type: string }
+              date: { type: string }
+              detail: { type: string }
+            required: [clientId, clientName, product, date, detail]
+        openRequests:
+          type: array
+          items:
+            type: object
+            properties:
+              clientId: { type: string }
+              clientName: { type: string }
+              requestId: { type: string }
+              intentTitle: { type: string }
+              status: { type: string }
+              ageDays: { type: number }
+            required: [clientId, clientName, requestId, intentTitle, status, ageDays]
+        scenarioActivity:
+          type: array
+          items:
+            type: object
+            properties:
+              clientId: { type: string }
+              clientName: { type: string }
+              scenarioTitle: { type: string }
+              date: { type: string }
+              shared: { type: boolean }
+              materiality: { type: string }
+            required: [clientId, clientName, scenarioTitle, date, shared, materiality]
+        beneficiaryGaps:
+          type: array
+          items:
+            type: object
+            properties:
+              clientId: { type: string }
+              clientName: { type: string }
+              detail: { type: string }
+            required: [clientId, clientName, detail]
+        recentQuestions:
+          type: array
+          items:
+            type: object
+            properties:
+              clientId: { type: string }
+              clientName: { type: string }
+              question: { type: string }
+              sentiment: { type: string }
+              date: { type: string }
+            required: [clientId, clientName, question, sentiment, date]
+        meetings:
+          type: array
+          items:
+            type: object
+            properties:
+              clientId: { type: string }
+              clientName: { type: string }
+              date: { type: string }
+              topic: { type: string }
+              prepared: { type: boolean }
+            required: [clientId, clientName, date, topic, prepared]
+        misunderstoodConcepts:
+          type: array
+          items:
+            type: object
+            properties:
+              concept: { type: string }
+              count: { type: number }
+              note: { type: string }
+            required: [concept, count, note]
+        simulatedLabel: { type: string }
+      required:
+        [advisor, summary, attentionQueue, expirations, openRequests, scenarioActivity, beneficiaryGaps, recentQuestions, meetings, misunderstoodConcepts, simulatedLabel]
+    ClientSummary:
+      type: object
+      properties:
+        clientId: { type: string }
+        name: { type: string }
+        age: { type: number }
+        product: { type: string }
+        contractValue: { type: string }
+        status: { type: string }
+        lastActivity: { type: string }
+        flags:
+          type: array
+          items: { type: string }
+      required: [clientId, name, age, product, contractValue, status, lastActivity, flags]
+    ClientDetail:
+      type: object
+      properties:
+        client:
+          $ref: "#/components/schemas/ClientSummary"
+        contractFacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/KeyFact"
+        strategyNarrative: { type: string }
+        recentQuestions:
+          type: array
+          items:
+            type: object
+            properties:
+              question: { type: string }
+              date: { type: string }
+              sentiment: { type: string }
+              answered: { type: boolean }
+            required: [question, date, sentiment, answered]
+        statementSummary: { type: string }
+        scenarioHistory:
+          type: array
+          items:
+            type: object
+            properties:
+              scenarioId: { type: string }
+              title: { type: string }
+              date: { type: string }
+              shared: { type: boolean }
+              headline: { type: string }
+            required: [scenarioId, title, date, shared, headline]
+        openRequests:
+          type: array
+          items:
+            type: object
+            properties:
+              requestId: { type: string }
+              intentTitle: { type: string }
+              status: { type: string }
+              nextAction: { type: string }
+              date: { type: string }
+            required: [requestId, intentTitle, status, nextAction, date]
+        sharedContext:
+          type: array
+          items:
+            type: object
+            properties:
+              label: { type: string }
+              detail: { type: string }
+              sharedAt: { type: string }
+            required: [label, detail, sharedAt]
+        productRules:
+          type: array
+          items:
+            type: object
+            properties:
+              rule: { type: string }
+              source:
+                $ref: "#/components/schemas/SourceRef"
+            required: [rule, source]
+        meetingBrief:
+          type: object
+          properties:
+            agenda:
+              type: array
+              items: { type: string }
+            talkingPoints:
+              type: array
+              items: { type: string }
+            sensitivities:
+              type: array
+              items: { type: string }
+            preparedAt: { type: string }
+          required: [agenda, talkingPoints, sensitivities, preparedAt]
+        serviceCaseBrief:
+          type: object
+          properties:
+            summary: { type: string }
+            verificationStatus: { type: string }
+            history:
+              type: array
+              items: { type: string }
+            openItems:
+              type: array
+              items: { type: string }
+          required: [summary, verificationStatus, history, openItems]
+        suggestedTopics:
+          type: array
+          items: { type: string }
+      required:
+        [client, contractFacts, strategyNarrative, recentQuestions, statementSummary, scenarioHistory, openRequests, sharedContext, productRules, meetingBrief, serviceCaseBrief, suggestedTopics]
+    ExplanationInput:
+      type: object
+      properties:
+        topic: { type: string, minLength: 1 }
+        audienceNote: { type: string }
+      required: [topic]
+    ClientExplanation:
+      type: object
+      properties:
+        id: { type: string }
+        topic: { type: string }
+        plainExplanation: { type: string }
+        emailDraft: { type: string }
+        meetingAgenda:
+          type: array
+          items: { type: string }
+        onePageSummary: { type: string }
+        disclosures:
+          type: array
+          items: { type: string }
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/SourceRef"
+        generatedAt: { type: string }
+        approvalNote: { type: string }
+      required: [id, topic, plainExplanation, emailDraft, meetingAgenda, onePageSummary, disclosures, sources, generatedAt, approvalNote]
+    InsightsOverview:
+      type: object
+      properties:
+        asOf: { type: string }
+        simulatedLabel: { type: string }
+        headline:
+          type: object
+          properties:
+            title: { type: string }
+            detail: { type: string }
+          required: [title, detail]
+        metrics:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              label: { type: string }
+              value: { type: string }
+              change: { type: ["string", "null"] }
+              trend:
+                type: string
+                enum: [up, down, flat]
+              tone:
+                type: string
+                enum: [positive, negative, neutral]
+              detail: { type: string }
+              category: { type: string }
+            required: [id, label, value, change, trend, tone, detail, category]
+        topIntents:
+          type: array
+          items:
+            type: object
+            properties:
+              intent: { type: string }
+              count: { type: number }
+              completionRate: { type: string }
+              trend: { type: string }
+            required: [intent, count, completionRate, trend]
+        misunderstoodTerms:
+          type: array
+          items:
+            type: object
+            properties:
+              term: { type: string }
+              lookups: { type: number }
+              clarityGain: { type: string }
+            required: [term, lookups, clarityGain]
+        escalationReasons:
+          type: array
+          items:
+            type: object
+            properties:
+              reason: { type: string }
+              count: { type: number }
+              share: { type: string }
+            required: [reason, count, share]
+        liveSignals:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              time: { type: string }
+              event: { type: string }
+              detail: { type: string }
+              tone:
+                type: string
+                enum: [positive, negative, neutral]
+            required: [id, time, event, detail, tone]
+      required: [asOf, simulatedLabel, headline, metrics, topIntents, misunderstoodTerms, escalationReasons, liveSignals]
+    JourneyFunnel:
+      type: object
+      properties:
+        simulatedLabel: { type: string }
+        stages:
+          type: array
+          items:
+            type: object
+            properties:
+              stage: { type: string }
+              label: { type: string }
+              count: { type: number }
+              conversionFromPrevious: { type: string }
+              dropoffNote: { type: string }
+            required: [stage, label, count, conversionFromPrevious, dropoffNote]
+        segments:
+          type: array
+          items:
+            type: object
+            properties:
+              segment: { type: string }
+              completionRate: { type: string }
+              note: { type: string }
+            required: [segment, completionRate, note]
+      required: [simulatedLabel, stages, segments]
+    FrictionReport:
+      type: object
+      properties:
+        simulatedLabel: { type: string }
+        dimensions:
+          type: array
+          items:
+            type: object
+            properties:
+              dimension: { type: string }
+              rows:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    segment: { type: string }
+                    effortScore: { type: string }
+                    repeatContactRate: { type: string }
+                    completionRate: { type: string }
+                    note: { type: string }
+                    tone:
+                      type: string
+                      enum: [positive, negative, neutral]
+                  required: [segment, effortScore, repeatContactRate, completionRate, note, tone]
+            required: [dimension, rows]
+      required: [simulatedLabel, dimensions]
+    VoiceOfCustomer:
+      type: object
+      properties:
+        simulatedLabel: { type: string }
+        themes:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              theme: { type: string }
+              volume: { type: number }
+              sentiment: { type: string }
+              movement: { type: string }
+              insight: { type: string }
+              quotes:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    quote: { type: string }
+                    context: { type: string }
+                    journeyId: { type: ["string", "null"] }
+                  required: [quote, context, journeyId]
+            required: [id, theme, volume, sentiment, movement, insight, quotes]
+      required: [simulatedLabel, themes]
+    Opportunity:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        volume: { type: string }
+        effort: { type: string }
+        repeatContact: { type: string }
+        emotionalSeverity: { type: string }
+        risk: { type: string }
+        digitalPotential: { type: string }
+        operationalCost: { type: string }
+        complexity: { type: string }
+        score: { type: number }
+        recommendedAction: { type: string }
+        estimatedImpact: { type: string }
+        simulatedLabel: { type: string }
+      required:
+        [id, title, description, volume, effort, repeatContact, emotionalSeverity, risk, digitalPotential, operationalCost, complexity, score, recommendedAction, estimatedImpact, simulatedLabel]
+    JourneyReplay:
+      type: object
+      properties:
+        id: { type: string }
+        personaLabel: { type: string }
+        ageBand: { type: string }
+        channel: { type: string }
+        startedAt: { type: string }
+        outcome: { type: string }
+        tone:
+          type: string
+          enum: [positive, negative, neutral]
+        steps:
+          type: array
+          items:
+            type: object
+            properties:
+              time: { type: string }
+              event: { type: string }
+              detail: { type: string }
+            required: [time, event, detail]
+        anonymizedNote: { type: string }
+      required: [id, personaLabel, ageBand, channel, startedAt, outcome, tone, steps, anonymizedNote]
+    ProductRule:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        ruleText: { type: string }
+        plainSummary: { type: string }
+        productName: { type: string }
+        productVersion: { type: string }
+        jurisdiction: { type: string }
+        effectiveDate: { type: string }
+        expirationDate: { type: ["string", "null"] }
+        approvalStatus: { type: string }
+        version: { type: string }
+        source:
+          $ref: "#/components/schemas/SourceRef"
+      required:
+        [id, name, ruleText, plainSummary, productName, productVersion, jurisdiction, effectiveDate, expirationDate, approvalStatus, version, source]
+    AiAuditEntry:
+      type: object
+      properties:
+        id: { type: string }
+        timestamp: { type: string }
+        question: { type: string }
+        answerSummary: { type: string }
+        citations:
+          type: array
+          items:
+            $ref: "#/components/schemas/SourceRef"
+        confidence: { type: string }
+        passedValidation: { type: boolean }
+        validationNotes:
+          type: array
+          items: { type: string }
+        flagged: { type: boolean }
+        model: { type: string }
+      required: [id, timestamp, question, answerSummary, citations, confidence, passedValidation, validationNotes, flagged, model]
+    AuditEvent:
+      type: object
+      properties:
+        id: { type: string }
+        timestamp: { type: string }
+        actor: { type: string }
+        role: { type: string }
+        action: { type: string }
+        target: { type: string }
+        detail: { type: string }
+        channel: { type: string }
+      required: [id, timestamp, actor, role, action, target, detail, channel]
+    AccessRole:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        role: { type: string }
+        permissions:
+          type: array
+          items: { type: string }
+        lastActive: { type: string }
+        status: { type: string }
+      required: [id, name, role, permissions, lastActive, status]
+    DemoScript:
+      type: object
+      properties:
+        title: { type: string }
+        subtitle: { type: string }
+        steps:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              order: { type: number }
+              title: { type: string }
+              route: { type: string }
+              narration: { type: string }
+              highlight: { type: string }
+              presenterNotes:
+                type: object
+                properties:
+                  customerPain: { type: string }
+                  productDecision: { type: string }
+                  organizationalValue: { type: string }
+                  measurableOutcome: { type: string }
+                  executiveQuestion: { type: string }
+                required: [customerPain, productDecision, organizationalValue, measurableOutcome, executiveQuestion]
+            required: [id, order, title, route, narration, highlight, presenterNotes]
+        closing:
+          type: object
+          properties:
+            question: { type: string }
+            outcomes:
+              type: array
+              items:
+                type: object
+                properties:
+                  label: { type: string }
+                  value: { type: string }
+                  caveat: { type: string }
+                required: [label, value, caveat]
+            disclaimer: { type: string }
+          required: [question, outcomes, disclaimer]
+      required: [title, subtitle, steps, closing]
+    ResetResult:
+      type: object
+      properties:
+        ok: { type: boolean }
+        message: { type: string }
+      required: [ok, message]

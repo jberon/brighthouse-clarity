@@ -1,0 +1,162 @@
+import { Router, type IRouter } from "express";
+import { desc, eq } from "drizzle-orm";
+import {
+  GetContractStoryResponse,
+  GetDocumentResponse,
+  GetProfileResponse,
+  GetStatementExplanationResponse,
+  GetTodaySummaryResponse,
+  ListDocumentsResponse,
+  ListStatementsResponse,
+  UpdateConsentBody,
+  UpdateConsentResponse,
+} from "@workspace/api-zod";
+import {
+  auditEventsTable,
+  consentsTable,
+  db,
+  scenariosTable,
+  serviceRequestsTable,
+} from "@workspace/db";
+import {
+  buildContractStory,
+  buildProfile,
+  buildStatementExplanation,
+  buildTodaySummary,
+} from "../lib/clarity/customer";
+import { CUSTOMER_ID, DOCUMENTS, STATEMENTS } from "../lib/clarity/world";
+
+const router: IRouter = Router();
+
+const SYNTHETIC_DOC_LABEL =
+  "Synthetic document created for this independent concept demonstration. Not an actual Brighthouse Financial document.";
+
+function withSyntheticLabel<T extends object>(doc: T): T & { syntheticLabel: string } {
+  return { ...doc, syntheticLabel: SYNTHETIC_DOC_LABEL };
+}
+
+async function liveState(customerId: string) {
+  const [requests, scenarios] = await Promise.all([
+    db
+      .select()
+      .from(serviceRequestsTable)
+      .where(eq(serviceRequestsTable.customerId, customerId))
+      .orderBy(desc(serviceRequestsTable.createdAt)),
+    db
+      .select()
+      .from(scenariosTable)
+      .where(eq(scenariosTable.customerId, customerId))
+      .orderBy(desc(scenariosTable.createdAt)),
+  ]);
+  return { requests, scenarios };
+}
+
+function knownCustomer(customerId: string): boolean {
+  return customerId === CUSTOMER_ID;
+}
+
+router.get("/customers/:customerId/today", async (req, res) => {
+  const { customerId } = req.params;
+  if (!knownCustomer(customerId)) {
+    res.status(404).json({ error: "Unknown customer" });
+    return;
+  }
+  const state = await liveState(customerId);
+  res.json(GetTodaySummaryResponse.parse(buildTodaySummary(state)));
+});
+
+router.get("/customers/:customerId/contract", async (req, res) => {
+  const { customerId } = req.params;
+  if (!knownCustomer(customerId)) {
+    res.status(404).json({ error: "Unknown customer" });
+    return;
+  }
+  const state = await liveState(customerId);
+  res.json(GetContractStoryResponse.parse(buildContractStory(state)));
+});
+
+router.get("/customers/:customerId/statements", (req, res) => {
+  if (!knownCustomer(req.params.customerId)) {
+    res.status(404).json({ error: "Unknown customer" });
+    return;
+  }
+  res.json(ListStatementsResponse.parse(STATEMENTS));
+});
+
+router.get("/customers/:customerId/statements/:statementId", (req, res) => {
+  const explanation = buildStatementExplanation(req.params.statementId);
+  if (!knownCustomer(req.params.customerId) || !explanation) {
+    res.status(404).json({ error: "Statement not found" });
+    return;
+  }
+  res.json(GetStatementExplanationResponse.parse(explanation));
+});
+
+router.get("/customers/:customerId/documents", (req, res) => {
+  if (!knownCustomer(req.params.customerId)) {
+    res.status(404).json({ error: "Unknown customer" });
+    return;
+  }
+  res.json(ListDocumentsResponse.parse(DOCUMENTS.map(withSyntheticLabel)));
+});
+
+router.get("/documents/:documentId", (req, res) => {
+  const doc = DOCUMENTS.find((d) => d.id === req.params.documentId);
+  if (!doc) {
+    res.status(404).json({ error: "Document not found" });
+    return;
+  }
+  res.json(GetDocumentResponse.parse(withSyntheticLabel(doc)));
+});
+
+router.get("/customers/:customerId/profile", async (req, res) => {
+  const { customerId } = req.params;
+  if (!knownCustomer(customerId)) {
+    res.status(404).json({ error: "Unknown customer" });
+    return;
+  }
+  const [state, consents] = await Promise.all([
+    liveState(customerId),
+    db.select().from(consentsTable).where(eq(consentsTable.customerId, customerId)),
+  ]);
+  res.json(GetProfileResponse.parse(buildProfile(state, consents)));
+});
+
+router.patch("/customers/:customerId/consents", async (req, res) => {
+  const { customerId } = req.params;
+  if (!knownCustomer(customerId)) {
+    res.status(404).json({ error: "Unknown customer" });
+    return;
+  }
+  const body = UpdateConsentBody.parse(req.body);
+  const rowId = `${customerId}:${body.consentId}`;
+  const [updated] = await db
+    .update(consentsTable)
+    .set({ granted: body.granted, updatedAt: new Date() })
+    .where(eq(consentsTable.id, rowId))
+    .returning();
+  if (!updated) {
+    res.status(404).json({ error: "Unknown consent" });
+    return;
+  }
+  await db.insert(auditEventsTable).values({
+    timestamp: new Date(),
+    actor: "Linda Walker",
+    role: "customer",
+    action: body.granted ? "Granted consent" : "Withdrew consent",
+    target: updated.label,
+    detail: `Preference "${updated.label}" set to ${body.granted ? "on" : "off"} from the profile screen.`,
+    channel: "digital",
+  });
+  res.json(
+    UpdateConsentResponse.parse({
+      id: updated.consentId,
+      label: updated.label,
+      description: updated.description,
+      granted: updated.granted,
+      updatedAt: updated.updatedAt.toISOString(),
+    }),
+  );
+});
+
+export default router;

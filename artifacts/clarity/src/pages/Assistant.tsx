@@ -1,0 +1,216 @@
+import { useState, useRef, useEffect } from 'react';
+import { useListConversations, useCreateConversation, useGetConversation, getGetConversationQueryKey, useSendMessage, useCreateHandoff, ChatMessage, SourceRef } from '@workspace/api-client-react';
+import { useAppStore, CUSTOMER_ID } from '@/lib/store';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Bot, User, Send, FileText, Phone, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link } from 'wouter';
+import { useToast } from '@/hooks/use-toast';
+
+export default function AssistantPage() {
+  const { activePersonaId } = useAppStore();
+  const { data: conversations, isLoading: listLoading } = useListConversations(CUSTOMER_ID);
+  const createConv = useCreateConversation();
+  const [activeConvId, setActiveConvId] = useState<string | null>(null);
+
+  // Auto-load or create conversation
+  useEffect(() => {
+    if (!listLoading && conversations) {
+      if (conversations.length > 0 && !activeConvId) {
+        setActiveConvId(conversations[0].id);
+      } else if (conversations.length === 0 && !createConv.isPending && !activeConvId) {
+        createConv.mutate({ customerId: CUSTOMER_ID, data: {} }, {
+          onSuccess: (data) => setActiveConvId(data.id)
+        });
+      }
+    }
+  }, [listLoading, conversations, activeConvId, activePersonaId, createConv]);
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 py-8 md:py-12 pb-24 h-[calc(100vh-80px)] flex flex-col">
+      <div className="mb-6 shrink-0">
+        <h1 className="text-3xl font-serif mb-2">Document Assistant</h1>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground bg-info/10 text-info border border-info/20 px-3 py-2 rounded-md inline-flex">
+          <ShieldCheck className="w-4 h-4" />
+          <span>Answers come <strong>only</strong> from your verified contract documents, with exact citations.</span>
+        </div>
+      </div>
+
+      <Card className="flex-1 overflow-hidden flex flex-col bg-white shadow-md border-border/60">
+        {activeConvId ? (
+          <ChatInterface convId={activeConvId} />
+        ) : (
+          <div className="flex-1 flex items-center justify-center p-8">
+            <Skeleton className="w-12 h-12 rounded-full mb-4" />
+            <Skeleton className="h-6 w-48" />
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+function ChatInterface({ convId }: { convId: string }) {
+  const { activePersonaId } = useAppStore();
+  const { data: conv, isLoading } = useGetConversation(convId, { query: { queryKey: getGetConversationQueryKey(convId), refetchInterval: 5000 }}); // simple polling for demo
+  const sendMsg = useSendMessage();
+  const [input, setInput] = useState('');
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [conv?.messages]);
+
+  const handleSend = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!input.trim() || sendMsg.isPending) return;
+    
+    const userText = input;
+    setInput('');
+    
+    sendMsg.mutate({
+      conversationId: convId,
+      data: { content: userText }
+    }, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['getConversation'] });
+      }
+    });
+  };
+
+  if (isLoading || !conv) {
+    return <div className="p-8 space-y-8"><Skeleton className="h-24 w-3/4" /><Skeleton className="h-24 w-3/4 ml-auto" /></div>;
+  }
+
+  return (
+    <>
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-8 bg-slate-50/50">
+        {conv.messages.map((msg) => (
+          <MessageBubble key={msg.id} message={msg} />
+        ))}
+        {sendMsg.isPending && (
+          <div className="flex gap-4 animate-pulse">
+            <div className="w-8 h-8 rounded-full bg-secondary/20 flex items-center justify-center shrink-0">
+              <Bot className="w-4 h-4 text-secondary" />
+            </div>
+            <div className="bg-white border rounded-2xl rounded-tl-none p-4 shadow-sm inline-block min-w-[100px]">
+              <div className="flex gap-1">
+                <div className="w-2 h-2 rounded-full bg-muted-foreground/30 animate-bounce"></div>
+                <div className="w-2 h-2 rounded-full bg-muted-foreground/30 animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                <div className="w-2 h-2 rounded-full bg-muted-foreground/30 animate-bounce" style={{ animationDelay: '300ms' }}></div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+      
+      <div className="p-4 bg-white border-t">
+        <form onSubmit={handleSend} className="relative flex items-center">
+          <Input 
+            value={input}
+            onChange={e => setInput(e.target.value)}
+            placeholder="Ask a question about your contract..."
+            className="pr-12 py-6 text-base rounded-full bg-muted/30 border-muted-foreground/20 focus-visible:ring-secondary/30"
+          />
+          <Button 
+            type="submit" 
+            size="icon" 
+            disabled={!input.trim() || sendMsg.isPending}
+            className="absolute right-1.5 rounded-full w-9 h-9 bg-secondary hover:bg-secondary/90 text-white transition-all"
+          >
+            <Send className="w-4 h-4" />
+          </Button>
+        </form>
+      </div>
+    </>
+  );
+}
+
+function MessageBubble({ message }: { message: ChatMessage }) {
+  const isUser = message.role === 'user';
+  const { activePersonaId } = useAppStore();
+  const createHandoff = useCreateHandoff();
+  const { toast } = useToast();
+
+  const handleHandoff = () => {
+    createHandoff.mutate({
+      customerId: CUSTOMER_ID,
+      data: {
+        question: "I need human assistance following a bot conversation.",
+        kind: "service_case",
+        consent: true
+      }
+    }, {
+      onSuccess: () => {
+        toast({
+          title: "Handoff complete",
+          description: "Your conversation context has been sent to our team. A representative will review it before calling."
+        });
+      }
+    });
+  };
+
+  return (
+    <div className={`flex gap-3 sm:gap-4 ${isUser ? 'flex-row-reverse' : ''}`}>
+      <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isUser ? 'bg-primary text-primary-foreground' : 'bg-secondary/10 text-secondary border border-secondary/20'}`}>
+        {isUser ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+      </div>
+      
+      <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} max-w-[85%]`}>
+        <div className={`p-4 sm:p-5 text-[15px] leading-relaxed shadow-sm ${
+          isUser 
+            ? 'bg-primary text-primary-foreground rounded-2xl rounded-tr-none' 
+            : message.refused 
+              ? 'bg-white border-2 border-warning/50 rounded-2xl rounded-tl-none' 
+              : 'bg-white border border-border/60 rounded-2xl rounded-tl-none'
+        }`}>
+          {message.content}
+          
+          {!isUser && message.refused && (
+            <div className="mt-4 pt-4 border-t border-warning/20">
+              <Button variant="outline" className="w-full bg-white border-warning/30 hover:bg-warning/5" onClick={handleHandoff}>
+                <Phone className="w-4 h-4 mr-2" /> Connect me to a person
+              </Button>
+              <p className="text-xs text-muted-foreground text-center mt-2">You won't have to explain your situation again.</p>
+            </div>
+          )}
+
+          {!isUser && message.citations.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {message.citations.map((cite, i) => (
+                <Link 
+                  key={i} 
+                  href={`/documents?doc=${cite.documentId}&sec=${cite.sectionId}`}
+                  className="inline-flex items-center gap-1.5 bg-muted hover:bg-muted/80 text-foreground px-2.5 py-1 rounded text-xs font-medium border transition-colors"
+                >
+                  <FileText className="w-3 h-3 text-secondary" />
+                  {cite.documentTitle} {cite.sectionTitle ? `- ${cite.sectionTitle}` : ''}
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {!isUser && message.nextAction && (
+             <div className="mt-4 pt-4 border-t border-border/50">
+               <Link href={message.nextAction.target} className="inline-flex items-center text-sm font-medium text-secondary hover:underline">
+                 {message.nextAction.label} <ArrowRight className="w-3 h-3 ml-1" />
+               </Link>
+             </div>
+          )}
+        </div>
+        
+        {!isUser && message.confidence && !message.refused && (
+          <span className="text-[10px] uppercase tracking-wider text-muted-foreground mt-2 ml-2 font-medium flex items-center">
+            <ShieldCheck className="w-3 h-3 mr-1 opacity-70" /> Grounded • Confidence: {message.confidence}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}

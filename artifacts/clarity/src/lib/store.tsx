@@ -1,0 +1,68 @@
+import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { Persona, useListPersonas } from '@workspace/api-client-react';
+
+interface AppStoreContextType {
+  activePersonaId: string | null;
+  activePersona: Persona | null;
+  setActivePersonaId: (id: string | null) => void;
+  simplifyPage: boolean;
+  setSimplifyPage: (val: boolean) => void;
+  personas: Persona[];
+}
+
+const AppStoreContext = createContext<AppStoreContextType | undefined>(undefined);
+
+export function AppStoreProvider({ children }: { children: ReactNode }) {
+  const [activePersonaId, _setActivePersonaId] = useState<string | null>(() => {
+    return localStorage.getItem('clarity_persona_id');
+  });
+
+  const [simplifyPage, _setSimplifyPage] = useState<boolean>(() => {
+    return localStorage.getItem('clarity_simplify') === 'true';
+  });
+
+  const { data: personas = [] } = useListPersonas();
+  const activePersona = personas.find(p => p.id === activePersonaId) || null;
+
+  const setActivePersonaId = (id: string | null) => {
+    if (id) {
+      localStorage.setItem('clarity_persona_id', id);
+    } else {
+      localStorage.removeItem('clarity_persona_id');
+    }
+    _setActivePersonaId(id);
+  };
+
+  const setSimplifyPage = (val: boolean) => {
+    localStorage.setItem('clarity_simplify', val ? 'true' : 'false');
+    _setSimplifyPage(val);
+  };
+
+  return (
+    <AppStoreContext.Provider
+      value={{
+        activePersonaId,
+        activePersona,
+        setActivePersonaId,
+        simplifyPage,
+        setSimplifyPage,
+        personas
+      }}
+    >
+      {children}
+    </AppStoreContext.Provider>
+  );
+}
+
+export function useAppStore() {
+  const context = useContext(AppStoreContext);
+  if (!context) {
+    throw new Error('useAppStore must be used within AppStoreProvider');
+  }
+  return context;
+}
+
+// Canonical demo persona IDs — the synthetic world has exactly one customer,
+// one advisor. Pages fetch by these so deep links work before a persona is chosen.
+export const CUSTOMER_ID = 'linda-walker';
+export const ADVISOR_ID = 'robert-chen';

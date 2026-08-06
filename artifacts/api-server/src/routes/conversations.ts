@@ -1,0 +1,202 @@
+import { Router, type IRouter } from "express";
+import { desc, eq } from "drizzle-orm";
+import {
+  CreateConversationBody,
+  CreateConversationResponse,
+  CreateHandoffBody,
+  CreateHandoffResponse,
+  GetConversationResponse,
+  GetHandoffResponse,
+  ListConversationsResponse,
+  ListHandoffsResponse,
+  SendMessageBody,
+  SendMessageResponse,
+} from "@workspace/api-zod";
+import {
+  aiAuditEntriesTable,
+  auditEventsTable,
+  conversationsTable,
+  db,
+  handoffsTable,
+  interactionEventsTable,
+  scenariosTable,
+  serviceRequestsTable,
+} from "@workspace/db";
+import { answerQuestion, auditFor, userMessage } from "../lib/clarity/assistant";
+import { newId } from "../lib/clarity/ids";
+import {
+  buildHandoffData,
+  serializeConversation,
+  serializeHandoff,
+} from "../lib/clarity/serialize";
+import type { ChatMessage } from "../lib/clarity/types";
+import { ADVISOR_ID } from "../lib/clarity/world";
+
+const router: IRouter = Router();
+
+/* ------------------------------- conversations ------------------------------- */
+
+router.get("/customers/:customerId/conversations", async (req, res) => {
+  const rows = await db
+    .select()
+    .from(conversationsTable)
+    .where(eq(conversationsTable.customerId, req.params.customerId))
+    .orderBy(desc(conversationsTable.createdAt));
+  res.json(ListConversationsResponse.parse(rows.map(serializeConversation)));
+});
+
+router.post("/customers/:customerId/conversations", async (req, res) => {
+  const body = CreateConversationBody.parse(req.body ?? {});
+  const [row] = await db
+    .insert(conversationsTable)
+    .values({
+      id: newId("conv"),
+      customerId: req.params.customerId,
+      topic: body.topic ?? null,
+      messages: [],
+    })
+    .returning();
+  res.status(201).json(CreateConversationResponse.parse(serializeConversation(row!)));
+});
+
+router.get("/conversations/:conversationId", async (req, res) => {
+  const [row] = await db
+    .select()
+    .from(conversationsTable)
+    .where(eq(conversationsTable.id, req.params.conversationId));
+  if (!row) {
+    res.status(404).json({ error: "Conversation not found" });
+    return;
+  }
+  res.json(GetConversationResponse.parse(serializeConversation(row)));
+});
+
+router.post("/conversations/:conversationId/messages", async (req, res) => {
+  const body = SendMessageBody.parse(req.body);
+  const [row] = await db
+    .select()
+    .from(conversationsTable)
+    .where(eq(conversationsTable.id, req.params.conversationId));
+  if (!row) {
+    res.status(404).json({ error: "Conversation not found" });
+    return;
+  }
+
+  const question = body.content.trim();
+  const uMsg = userMessage(question);
+  const aMsg = answerQuestion(question);
+  const messages = [...(((row.messages ?? []) as ChatMessage[])), uMsg, aMsg];
+
+  await Promise.all([
+    db
+      .update(conversationsTable)
+      .set({ messages, topic: row.topic ?? question.slice(0, 60) })
+      .where(eq(conversationsTable.id, row.id)),
+    db.insert(aiAuditEntriesTable).values({
+      timestamp: new Date(),
+      ...auditFor(question, aMsg),
+    }),
+    db.insert(interactionEventsTable).values({
+      customerId: row.customerId,
+      eventType: aMsg.refused ? "assistant_refusal" : "message_sent",
+      route: "/assistant",
+      metadata: { refused: String(aMsg.refused) },
+    }),
+  ]);
+
+  res
+    .status(201)
+    .json(SendMessageResponse.parse({ userMessage: uMsg, assistantMessage: aMsg }));
+});
+
+/* --------------------------------- handoffs --------------------------------- */
+
+router.get("/customers/:customerId/handoffs", async (req, res) => {
+  const rows = await db
+    .select()
+    .from(handoffsTable)
+    .where(eq(handoffsTable.customerId, req.params.customerId))
+    .orderBy(desc(handoffsTable.createdAt));
+  res.json(ListHandoffsResponse.parse(rows.map(serializeHandoff)));
+});
+
+router.post("/customers/:customerId/handoffs", async (req, res) => {
+  const { customerId } = req.params;
+  const body = CreateHandoffBody.parse(req.body);
+  if (!body.consent) {
+    res.status(400).json({
+      message: "Creating a handoff requires your explicit consent to share context.",
+    });
+    return;
+  }
+
+  const [scenarios, requests] = await Promise.all([
+    db
+      .select()
+      .from(scenariosTable)
+      .where(eq(scenariosTable.customerId, customerId))
+      .orderBy(desc(scenariosTable.createdAt)),
+    db
+      .select()
+      .from(serviceRequestsTable)
+      .where(eq(serviceRequestsTable.customerId, customerId))
+      .orderBy(desc(serviceRequestsTable.createdAt)),
+  ]);
+
+  const relevantScenarios = body.scenarioIds?.length
+    ? scenarios.filter((s) => body.scenarioIds!.includes(s.id))
+    : scenarios;
+
+  const data = buildHandoffData({
+    question: body.question,
+    kind: body.kind ?? "advisor_question",
+    urgency: body.urgency ?? "normal",
+    scenarios: relevantScenarios,
+    requests,
+  });
+
+  const [handoff] = await db
+    .insert(handoffsTable)
+    .values({
+      id: newId("hoff"),
+      customerId,
+      advisorId: ADVISOR_ID,
+      data,
+    })
+    .returning();
+
+  await Promise.all([
+    db.insert(interactionEventsTable).values({
+      customerId,
+      eventType: "handoff_created",
+      route: "/assistant",
+      metadata: { kind: data.kind },
+    }),
+    db.insert(auditEventsTable).values({
+      timestamp: new Date(),
+      actor: "Linda Walker",
+      role: "customer",
+      action: "Created human handoff brief",
+      target: data.destinationTeam,
+      detail:
+        "Full context brief generated with her consent: question, facts, documents reviewed, scenarios, and service activity.",
+      channel: "digital",
+    }),
+  ]);
+
+  res.status(201).json(CreateHandoffResponse.parse(serializeHandoff(handoff!)));
+});
+
+router.get("/handoffs/:handoffId", async (req, res) => {
+  const [row] = await db
+    .select()
+    .from(handoffsTable)
+    .where(eq(handoffsTable.id, req.params.handoffId));
+  if (!row) {
+    res.status(404).json({ error: "Handoff not found" });
+    return;
+  }
+  res.json(GetHandoffResponse.parse(serializeHandoff(row)));
+});
+
+export default router;

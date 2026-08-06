@@ -1,44 +1,66 @@
-# [Project name]
+# Brighthouse Clarity
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+An independent concept prototype of a personalized understanding-and-action layer for (fictional) Brighthouse Financial annuity customers: "Know what you have. Know what changed. Know what to do next." All data is synthetic; every surface is labeled as a demonstration.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- Workflows: `artifacts/api-server: API Server` (Express, mounted at `/api`) and `artifacts/clarity: web` (React+Vite at `/`)
+- The API server dev script **compiles once at startup (no watch)** — restart its workflow after backend edits
 - `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
+- `pnpm --filter @workspace/api-spec run codegen` — regenerate hooks (`@workspace/api-client-react`) and Zod schemas (`@workspace/api-zod`) from `lib/api-spec/openapi.yaml`
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- After changing `lib/db` schema: run `pnpm exec tsc --build lib/db` (or root typecheck) so dependent packages see fresh declarations
+- `POST /api/demo/reset` — wipe + reseed the synthetic world (also available from the Demo page "Reset Environment" button)
+- Required env: `DATABASE_URL`
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- API: Express 5 · DB: PostgreSQL + Drizzle ORM · Zod validation on every route response
+- API codegen: Orval from OpenAPI spec (spec-first: edit `lib/api-spec/openapi.yaml`, then codegen)
+- Frontend: React 18 + Vite + TanStack Query (generated hooks only — no hand-written fetches)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — source of truth for the API contract (14 route groups)
+- `lib/db/src/schema/` — 9 tables: consents, service_requests, scenarios, conversations, handoffs, interaction_events, comprehension_records, audit_events, ai_audit_entries
+- `artifacts/api-server/src/lib/clarity/` — the synthetic world + engines:
+  - `world.ts` — ALL synthetic facts (contract values, personas, documents, statements, intents, clients, product rules). Never re-hardcode a number elsewhere; import from here.
+  - `rules.ts` — deterministic scenario engine (5 scenario types, no LLM)
+  - `assistant.ts` — curated Q&A retrieval with citations + advice-boundary refusals; every answer logged to `ai_audit_entries`
+  - `customer.ts` / `advisor.ts` / `insights.ts` / `demo.ts` — per-surface builders (live-adaptive: DB state changes ripple into responses)
+  - `seed.ts` — `seedIfNeeded()` on boot, `resetDemo()`
+  - `serialize.ts` — DB row → API response mapping + handoff brief builder
+- `artifacts/api-server/src/routes/` — thin route files; every response is `.parse()`d against `@workspace/api-zod`
+- `artifacts/clarity/src/pages/` — Landing, Today, Contract, Statements, Explore, Actions, Assistant, AdvisorDashboard, AdvisorClient, Insights, Admin (in components), Demo
+- `docs/research/` — condensed discovery/validation repository (assumptions, interview guides, risks, measurement, pilot)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- **Deterministic over generative**: the assistant is curated retrieval + regex matching with citations and refusal boundaries — no LLM call — so every answer is auditable and the advice line is enforceable by construction.
+- **One synthetic world**: in-app "today" is Aug 6, 2026; Linda Walker (`linda-walker`) is the only live customer, Robert Chen (`robert-chen`) the only advisor. Personas are a client-side lens (localStorage), not auth.
+- **Live ripple**: submitting the beneficiary request flips Today status → ok, appears in the contract story, advisor dashboard, CX metrics narrative, and audit log — all derived from the same DB rows.
+- **Canonical IDs in pages**: customer pages fetch `CUSTOMER_ID`, advisor pages `ADVISOR_ID` (from `@/lib/store`) so deep links work in a fresh browser; `activePersonaId` is only UI chrome.
+- **OpenAPI spec uses `type: number` (never `integer`)** — orval emits zod-v4-only `.int()` calls that break the zod-3 workspace.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **/today, /contract, /statements, /explore, /actions, /assistant** — Linda's surfaces: plain-English status, contract story, statement explainers, scenario studio, guided service requests with tracker + call-ready cards, cited Q&A with human handoff briefs.
+- **/advisor** — Robert's workspace: attention queue, shared scenarios, client book, explanation composer (draft-for-review, disclosures attached).
+- **/insights** — executive CX intelligence: comprehension lift, funnel, friction, voice of customer, opportunity backlog (all labeled simulated; live signals from real in-app events).
+- **/admin** — governance: product rules registry, AI audit (every assistant answer with citations/validation), tamper-evident-style audit log, access roles.
+- **/demo** — 10-minute guided walkthrough with presenter notes and environment reset.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Time-to-first-output prioritized for the first build; no session plan / e2e testing round requested.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Educational-only tone everywhere: the product never says "you should" — keep copy educational, cite sources, and preserve refusal behavior in `assistant.ts`.
+- Every page carries the "Independent concept demonstration — synthetic data" label; keep it on new surfaces.
+- Restart the API Server workflow after backend changes (no file watch).
+- `zod.parse()` strips unknown keys — intentional (e.g. INTENTS' internal `fields[]` never leaves the API).
 
 ## Pointers
 
