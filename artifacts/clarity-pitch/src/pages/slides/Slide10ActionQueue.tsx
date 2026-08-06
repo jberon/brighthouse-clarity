@@ -90,7 +90,7 @@ export default function Slide10ActionQueue() {
           Brighthouse Clarity · Concept prototype
         </p>
         <p className="font-body uppercase tracking-[0.18em] text-[1.5vw] text-muted">
-          All data synthetic — 07
+          All data synthetic — 08
         </p>
       </div>
     </div>

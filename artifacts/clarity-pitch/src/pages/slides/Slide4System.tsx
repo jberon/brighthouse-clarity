@@ -18,8 +18,9 @@ export default function Slide4System() {
             Customer
           </p>
           <p className="mt-[1.4vh] font-body text-[2vw] leading-[1.45] text-primary">
-            A plain-English contract story, a cited assistant that refuses to
-            advise, and guided actions with live trackers.
+            A plain-English contract story, a real AI assistant — grounded,
+            cited, audited, and unable to advise — and guided actions with
+            live trackers.
           </p>
         </div>
         <div className="bg-white rounded-md border border-primary/10 px-[2vw] py-[3vh] shadow-sm">
@@ -36,8 +37,8 @@ export default function Slide4System() {
             Executive
           </p>
           <p className="mt-[1.4vh] font-body text-[2vw] leading-[1.45] text-primary">
-            Comprehension lift, call deflection, and friction signals —
-            measured, not testimonial-shaped.
+            Comprehension lift, call deflection, and friction signals — with a
+            live band reporting only what prototype sign-ins actually did.
           </p>
         </div>
         <div className="bg-white rounded-md border border-primary/10 px-[2vw] py-[3vh] shadow-sm">

@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BookOpen, CheckCircle2, Flag, ScrollText, ShieldCheck, Users } from 'lucide-react';
+import { Link } from 'wouter';
 
 function formatTimestamp(iso: string): string {
   const d = new Date(iso);
@@ -100,7 +101,14 @@ export default function AdminPage() {
                   {entry.citations.length > 0 && (
                     <p className="text-sm text-muted-foreground">
                       <span className="font-medium text-foreground">Citations:</span>{' '}
-                      {entry.citations.map((c) => `${c.documentTitle} — ${c.sectionTitle}${c.page ? ` (${c.page})` : ''}`).join(' · ')}
+                      {entry.citations.map((c, i) => (
+                        <span key={`${c.documentId}-${c.sectionId ?? i}`}>
+                          {i > 0 && ' · '}
+                          <Link href={`/documents?doc=${c.documentId}&sec=${c.sectionId ?? ''}`} className="text-secondary hover:underline" data-testid={`link-citation-${c.documentId}`}>
+                            {c.documentTitle} — {c.sectionTitle}{c.page ? ` (${c.page})` : ''}
+                          </Link>
+                        </span>
+                      ))}
                     </p>
                   )}
                   {entry.validationNotes.length > 0 && (

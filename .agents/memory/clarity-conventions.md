@@ -13,3 +13,5 @@ description: Rules that keep the Brighthouse Clarity synthetic-world prototype c
 - Shield copy framing: the −7.4% decline is measured from outcome-period start and protection applies at period end — say "currently absorbed," never that a quarter's loss "was absorbed" or is final early.
 - Every analytics payload carries a `simulatedLabel`; any UI section that surfaces those figures must visibly render it. **Why:** unlabeled simulated stats read as actual results — a credibility risk in front of executives and the one recurring review failure.
 - Analytics framing: Brighthouse distributes through independent financial professionals — enterprise analytics must treat the advisor channel as a customer (adoption, response times, assisted completion), and every metric row should carry an owner + recommended action.
+
+- Express routers are mounted in sequence in `routes/index.ts`; a duplicate path added in a later-mounted router is silently dead (first match wins). Grep existing route paths before adding endpoints — document/statement reads already live in the customers router.

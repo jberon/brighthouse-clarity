@@ -61,9 +61,10 @@ export default function Slide6Scoreboard() {
 
       <div className="absolute left-[7vw] right-[7vw] bottom-[14vh] bg-[#c09a58]/10 rounded-md px-[2.4vw] py-[2.4vh]">
         <p className="font-body text-[1.8vw] leading-[1.45] text-primary">
-          The honest caveat: these are simulated targets, not results. Each
-          metric has a formula, an instrument, and a condition that would
-          falsify it — deflection without comprehension does not count.
+          The honest caveat: these are simulated targets, not results. Each has
+          a formula, an instrument, and a falsifying condition. The live product
+          draws the line on screen — a "Measured, not modeled" band reports only
+          what signed-in users of this prototype have actually done.
         </p>
       </div>
 

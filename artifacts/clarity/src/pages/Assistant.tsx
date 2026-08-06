@@ -67,6 +67,12 @@ function ChatInterface({ convId }: { convId: string }) {
     }
   }, [conv?.messages]);
 
+  const scrollToBottom = () => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  };
+
   const handleSend = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!input.trim() || sendMsg.isPending) return;
@@ -92,7 +98,7 @@ function ChatInterface({ convId }: { convId: string }) {
     <>
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-8 bg-slate-50/50">
         {conv.messages.map((msg) => (
-          <MessageBubble key={msg.id} message={msg} />
+          <MessageBubble key={msg.id} message={msg} onReveal={scrollToBottom} />
         ))}
         {sendMsg.isPending && (
           <div className="flex gap-4 animate-pulse">
@@ -132,11 +138,36 @@ function ChatInterface({ convId }: { convId: string }) {
   );
 }
 
-function MessageBubble({ message }: { message: ChatMessage }) {
+function MessageBubble({ message, onReveal }: { message: ChatMessage; onReveal?: () => void }) {
   const isUser = message.role === 'user';
   const { activePersonaId } = useAppStore();
   const createHandoff = useCreateHandoff();
   const { toast } = useToast();
+
+  // Reveal brand-new assistant answers progressively. The answer is fully
+  // validated, cited, and audited server-side before it ever reaches the
+  // client — this is purely presentation. Refusals stay instant, and
+  // history renders complete.
+  const [animate] = useState(() => {
+    if (message.role !== 'assistant' || message.refused) return false;
+    const age = Date.now() - Date.parse(message.createdAt);
+    // Invalid timestamps (NaN) and clock skew (negative age) render instantly.
+    return age >= 0 && age < 10_000;
+  });
+  const [visibleChars, setVisibleChars] = useState(
+    animate ? 0 : message.content.length,
+  );
+  const revealDone = visibleChars >= message.content.length;
+
+  useEffect(() => {
+    if (!animate || revealDone) return;
+    const step = Math.max(2, Math.ceil(message.content.length / 90));
+    const timer = window.setInterval(() => {
+      setVisibleChars((n) => Math.min(message.content.length, n + step));
+      onReveal?.();
+    }, 24);
+    return () => window.clearInterval(timer);
+  }, [animate, revealDone, message.content.length, onReveal]);
 
   const handleHandoff = () => {
     createHandoff.mutate({
@@ -170,7 +201,14 @@ function MessageBubble({ message }: { message: ChatMessage }) {
               ? 'bg-white border-2 border-warning/50 rounded-2xl rounded-tl-none' 
               : 'bg-white border border-border/60 rounded-2xl rounded-tl-none'
         }`}>
-          {message.content}
+          {animate && !revealDone ? (
+            <>
+              {message.content.slice(0, visibleChars)}
+              <span className="inline-block w-[2px] h-[1em] align-middle bg-secondary/70 animate-pulse ml-0.5" />
+            </>
+          ) : (
+            message.content
+          )}
           
           {!isUser && message.refused && (
             <div className="mt-4 pt-4 border-t border-warning/20">
@@ -181,7 +219,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
             </div>
           )}
 
-          {!isUser && message.citations.length > 0 && (
+          {!isUser && revealDone && message.citations.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
               {message.citations.map((cite, i) => (
                 <Link 
@@ -196,7 +234,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
             </div>
           )}
 
-          {!isUser && message.nextAction && (
+          {!isUser && revealDone && message.nextAction && (
              <div className="mt-4 pt-4 border-t border-border/50">
                <Link href={message.nextAction.target} className="inline-flex items-center text-sm font-medium text-secondary hover:underline">
                  {message.nextAction.label} <ArrowRight className="w-3 h-3 ml-1" />
@@ -205,7 +243,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
           )}
         </div>
         
-        {!isUser && message.confidence && !message.refused && (
+        {!isUser && revealDone && message.confidence && !message.refused && (
           <span className="text-xs uppercase tracking-wider text-muted-foreground mt-2 ml-2 font-medium flex items-center">
             <ShieldCheck className="w-3 h-3 mr-1 opacity-70" /> Grounded • Confidence: {message.confidence}
           </span>

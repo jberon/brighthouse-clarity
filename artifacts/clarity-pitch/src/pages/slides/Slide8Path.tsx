@@ -63,7 +63,7 @@ export default function Slide8Path() {
           Brighthouse Clarity · Concept prototype
         </p>
         <p className="font-body uppercase tracking-[0.2em] text-[1.5vw] text-muted/80">
-          All data synthetic — 09
+          All data synthetic — 10
         </p>
       </div>
     </div>

@@ -15,7 +15,7 @@ export default function Slide1Title() {
       <div className="absolute left-[7vw] top-[12vh] flex items-center gap-[1vw]">
         <div className="w-[3vw] h-[2px] bg-brass" />
         <p className="font-body font-semibold uppercase tracking-[0.28em] text-[1.5vw] text-[#c09a58]">
-          Brighthouse Financial · Concept Prototype · August 2026
+          Brighthouse Financial · Working Prototype · August 2026
         </p>
       </div>
 
@@ -36,7 +36,7 @@ export default function Slide1Title() {
           </p>
         </div>
         <p className="font-body text-[1.5vw] text-[#fcfbf9]/60">
-          A working demonstration, not a product
+          A live product you can sign into — every number synthetic
         </p>
       </div>
     </div>

@@ -21,6 +21,7 @@ import AdvisorClientPage from '@/pages/AdvisorClient';
 import InsightsPage from '@/pages/Insights';
 import AdminPage from '@/pages/Admin';
 import DemoPage from '@/pages/Demo';
+import DocumentsPage from '@/pages/Documents';
 
 const queryClient = new QueryClient();
 
@@ -48,7 +49,7 @@ function Router() {
         <Route path="/admin" component={AdminPage} />
 
         {/* Simple placeholders for docs/profile which weren't specifically detailed in core flows */}
-        <Route path="/documents"><div className="p-12 text-center text-muted-foreground">Documents library placeholder</div></Route>
+        <Route path="/documents" component={DocumentsPage} />
         <Route path="/profile"><div className="p-12 text-center text-muted-foreground">Profile & Consents placeholder</div></Route>
 
         <Route component={NotFound} />
