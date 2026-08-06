@@ -129,7 +129,7 @@ export function buildTodaySummary(state: LiveState) {
         "Michael is your only beneficiary. If he couldn't receive the benefit, your $421,850 would go through probate. Adding a backup takes about five minutes.",
       severity: "warning",
       actionLabel: "Add a backup beneficiary",
-      actionTarget: "/actions",
+      actionTarget: "/actions/flow/add-beneficiary",
       dueDate: null,
     });
   }

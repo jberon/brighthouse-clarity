@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --color-primary: var(--slide-primary);
+  --color-accent: var(--slide-accent);
+  --color-brass: var(--slide-brass);
+  --color-teal: var(--slide-teal);
+  --color-paper: var(--slide-bg);
+  --color-bg: var(--slide-bg);
+  --color-text: var(--slide-text);
+  --color-muted: var(--slide-muted);
+  --font-display: var(--font-display-family);
+  --font-body: var(--font-body-family);
+}
+
+:root {
+  /* Brighthouse Clarity — Editorial Reassurance */
+  --slide-primary: #0a192f; /* deep navy ink */
+  --slide-accent: #8a6829; /* brass, dark enough for text on paper */
+  --slide-brass: #c09a58; /* decorative brass for rules and shapes */
+  --slide-teal: #0f5f59; /* deep teal secondary */
+  --slide-bg: #fcfbf9; /* warm paper */
+  --slide-text: #0a192f;
+  --slide-muted: #5b6b7f; /* gray-blue for captions */
+  --font-display-family: 'Fraunces', Georgia, serif;
+  --font-body-family: 'Public Sans', system-ui, sans-serif;
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--slide-bg);
+  color: var(--slide-text);
+  font-family: var(--font-body-family);
+}
+
+.slide {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.slide-viewer {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}

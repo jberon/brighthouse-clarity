@@ -136,7 +136,7 @@ export default function ContractPage() {
       {contract.beneficiaryGapMessage && (
         <div className="mb-16 bg-warning/10 border border-warning/20 p-6 rounded-xl flex flex-col sm:flex-row gap-6 justify-between items-start sm:items-center">
           <div>
-            <h3 className="text-lg font-medium text-warning-foreground mb-1">Beneficiary Review</h3>
+            <h3 className="text-lg font-medium text-foreground mb-1">Beneficiary Review</h3>
             <p className="text-muted-foreground">{contract.beneficiaryGapMessage}</p>
           </div>
           <Link href="/actions" className="shrink-0 bg-white text-foreground hover:bg-muted font-medium px-4 py-2 rounded-md border shadow-sm transition-colors">

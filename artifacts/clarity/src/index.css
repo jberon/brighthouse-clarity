@@ -121,16 +121,16 @@
   --muted: 45 10% 95%;
   --muted-foreground: 215 19% 35%;
 
-  /* Brass / ochre accent */
-  --accent: 38 45% 55%;
+  /* Brass / ochre accent — darkened for WCAG AA contrast with white text (4.8:1) */
+  --accent: 38 45% 38%;
   --accent-foreground: 0 0% 100%;
 
   /* Dignified crimson for urgent/destructive */
   --destructive: 354 70% 35%;
   --destructive-foreground: 0 0% 100%;
 
-  /* Amber/ochre for warning */
-  --warning: 32 95% 44%;
+  /* Amber/ochre for warning — darkened for WCAG AA contrast as text on paper (4.8:1) */
+  --warning: 32 95% 34%;
   --warning-foreground: 0 0% 100%;
 
   /* Teal for info */
@@ -194,11 +194,11 @@
   --secondary-foreground: 0 0% 100%;
   --muted: 45 10% 95%;
   --muted-foreground: 215 19% 35%;
-  --accent: 38 45% 55%;
+  --accent: 38 45% 38%;
   --accent-foreground: 0 0% 100%;
   --destructive: 354 70% 35%;
   --destructive-foreground: 0 0% 100%;
-  --warning: 32 95% 44%;
+  --warning: 32 95% 34%;
   --warning-foreground: 0 0% 100%;
   --info: 176 69% 22%;
   --info-foreground: 0 0% 100%;
@@ -218,5 +218,11 @@
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif font-normal;
+  }
+  /* Visible keyboard focus for plain links (buttons/inputs get rings from the component library) */
+  a:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 }

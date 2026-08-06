@@ -13,9 +13,11 @@ import StatementsPage from '@/pages/Statements';
 import ExplorePage from '@/pages/Explore';
 import ActionsPage from '@/pages/Actions';
 import AssistantPage from '@/pages/Assistant';
+import ActionFlowPage from '@/pages/ActionFlow';
 import AdvisorDashboardPage from '@/pages/AdvisorDashboard';
 import AdvisorClientPage from '@/pages/AdvisorClient';
 import InsightsPage from '@/pages/Insights';
+import AdminPage from '@/pages/Admin';
 import DemoPage from '@/pages/Demo';
 
 const queryClient = new QueryClient();
@@ -31,6 +33,7 @@ function Router() {
         <Route path="/statements" component={StatementsPage} />
         <Route path="/explore" component={ExplorePage} />
         <Route path="/actions" component={ActionsPage} />
+        <Route path="/actions/flow/:intentId" component={ActionFlowPage} />
         <Route path="/assistant" component={AssistantPage} />
         
         <Route path="/advisor" component={AdvisorDashboardPage} />
@@ -40,10 +43,11 @@ function Router() {
         
         <Route path="/demo" component={DemoPage} />
         
-        {/* Simple placeholders for docs/profile/admin which weren't specifically detailed in core flows but required */}
+        <Route path="/admin" component={AdminPage} />
+
+        {/* Simple placeholders for docs/profile which weren't specifically detailed in core flows */}
         <Route path="/documents"><div className="p-12 text-center text-muted-foreground">Documents library placeholder</div></Route>
         <Route path="/profile"><div className="p-12 text-center text-muted-foreground">Profile & Consents placeholder</div></Route>
-        <Route path="/admin"><div className="p-12 text-center text-muted-foreground">Governance Admin placeholder</div></Route>
         
         <Route component={NotFound} />
       </Switch>

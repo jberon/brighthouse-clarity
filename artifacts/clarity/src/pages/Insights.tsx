@@ -21,7 +21,7 @@ export default function InsightsPage() {
           <div key={sig.id} className="shrink-0 flex items-center bg-white border shadow-sm px-4 py-2 rounded-full text-sm">
             <span className="font-medium mr-2">{sig.event}:</span>
             <span className="text-muted-foreground">{sig.detail}</span>
-            <span className="text-[10px] ml-3 text-muted-foreground opacity-60">{sig.time}</span>
+            <span className="text-xs ml-3 text-muted-foreground opacity-60">{sig.time}</span>
           </div>
         ))}
       </div>
@@ -66,7 +66,7 @@ export default function InsightsPage() {
                   </div>
                   <div className="text-right">
                     <div className="text-sm font-medium text-secondary">{term.clarityGain}</div>
-                    <div className="text-[10px] uppercase text-muted-foreground">Post-explanation clarity</div>
+                    <div className="text-xs uppercase text-muted-foreground">Post-explanation clarity</div>
                   </div>
                 </div>
               ))}

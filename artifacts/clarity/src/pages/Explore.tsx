@@ -250,7 +250,7 @@ function ScenarioOutput({ result }: { result: ScenarioResult }) {
   return (
     <div className="bg-white border rounded-xl shadow-lg overflow-hidden animate-in fade-in slide-in-from-bottom-4">
       {/* Education Banner */}
-      <div className="bg-warning/10 border-b border-warning/20 px-6 py-3 flex gap-3 items-center text-sm text-warning-foreground">
+      <div className="bg-warning/10 border-b border-warning/20 px-6 py-3 flex gap-3 items-center text-sm text-foreground">
         <AlertTriangle className="w-5 h-5 shrink-0" />
         <p><strong>Estimate only.</strong> These figures are simulated for educational purposes and do not guarantee future performance.</p>
       </div>
@@ -263,7 +263,7 @@ function ScenarioOutput({ result }: { result: ScenarioResult }) {
           {result.outcomes.map((outcome, i) => (
             <div key={i} className="border p-5 rounded-lg bg-muted/10 relative overflow-hidden">
               {outcome.isEstimate && (
-                <div className="absolute top-0 right-0 bg-muted px-2 py-1 text-[10px] uppercase tracking-wider font-medium text-muted-foreground rounded-bl">
+                <div className="absolute top-0 right-0 bg-muted px-2 py-1 text-xs uppercase tracking-wider font-medium text-muted-foreground rounded-bl">
                   Estimate
                 </div>
               )}

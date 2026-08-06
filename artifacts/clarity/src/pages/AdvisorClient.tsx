@@ -140,7 +140,7 @@ export default function AdvisorClientPage() {
                 <div key={i} className="p-4 hover:bg-muted/20">
                   <div className="flex justify-between items-start mb-1">
                     <span className="font-medium text-sm">{s.title}</span>
-                    <span className="text-[10px] text-muted-foreground">{s.date}</span>
+                    <span className="text-xs text-muted-foreground">{s.date}</span>
                   </div>
                   <p className="text-xs text-muted-foreground">{s.headline}</p>
                 </div>

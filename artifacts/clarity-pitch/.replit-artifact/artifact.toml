@@ -1,0 +1,28 @@
+kind = "slides"
+previewPath = "/clarity-pitch/"
+title = "Clarity Executive Pitch"
+description = "An executive pitch deck for the Brighthouse Clarity concept prototype: the anxiety-driven-call problem, Linda's story, the four connected surfaces, the ripple demo moment, simulated outcome metrics with honest caveats, the risk register, and the validation-plan ask. Matches the app's Editorial Reassurance visual language."
+version = "1.0.0"
+id = "artifacts/clarity-pitch"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/clarity-pitch/" ]
+localPort = 24270
+
+[services.development]
+run = "pnpm --filter @workspace/clarity-pitch run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/clarity-pitch", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/clarity-pitch/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24270"
+BASE_PATH = "/clarity-pitch/"

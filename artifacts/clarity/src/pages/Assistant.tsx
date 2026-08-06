@@ -206,7 +206,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
         </div>
         
         {!isUser && message.confidence && !message.refused && (
-          <span className="text-[10px] uppercase tracking-wider text-muted-foreground mt-2 ml-2 font-medium flex items-center">
+          <span className="text-xs uppercase tracking-wider text-muted-foreground mt-2 ml-2 font-medium flex items-center">
             <ShieldCheck className="w-3 h-3 mr-1 opacity-70" /> Grounded • Confidence: {message.confidence}
           </span>
         )}

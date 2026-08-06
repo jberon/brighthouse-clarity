@@ -54,7 +54,7 @@ export default function AdvisorDashboardPage() {
                       <div>
                         <div className="flex items-center gap-2 mb-1">
                           <span className="font-medium text-foreground">{item.clientName}</span>
-                          <Badge variant="outline" className="text-[10px] py-0">{item.category}</Badge>
+                          <Badge variant="outline" className="text-xs py-0">{item.category}</Badge>
                         </div>
                         <p className="text-sm text-muted-foreground">{item.reason}</p>
                       </div>
@@ -87,7 +87,7 @@ export default function AdvisorDashboardPage() {
                       </div>
                     </div>
                     <div className="text-right">
-                      {activity.shared && <Badge variant="secondary" className="mb-1 text-[10px]">Shared with you</Badge>}
+                      {activity.shared && <Badge variant="secondary" className="mb-1 text-xs">Shared with you</Badge>}
                       <p className="text-xs text-muted-foreground">{activity.date}</p>
                     </div>
                   </div>
@@ -112,7 +112,7 @@ export default function AdvisorDashboardPage() {
                   <div key={i} className="p-4">
                     <div className="flex justify-between items-start mb-2">
                       <Link href={`/advisor/client/${q.clientId}`} className="font-medium text-sm hover:underline">{q.clientName}</Link>
-                      <span className="text-[10px] text-muted-foreground">{q.date}</span>
+                      <span className="text-xs text-muted-foreground">{q.date}</span>
                     </div>
                     <p className="text-sm text-muted-foreground italic">"{q.question}"</p>
                   </div>

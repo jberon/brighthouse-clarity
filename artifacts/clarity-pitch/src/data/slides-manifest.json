@@ -1,0 +1,74 @@
+[
+  {
+    "id": "a1c42f6e-9b3d-4e8a-b5f1-2c7d80914a01",
+    "position": 1,
+    "filepath": "src/pages/slides/Slide1Title.tsx",
+    "title": "Brighthouse Clarity",
+    "description": "Title slide: concept prototype, tagline, synthetic-data disclosure.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "b2d53a7f-0c4e-4f9b-c6a2-3d8e91025b02",
+    "position": 2,
+    "filepath": "src/pages/slides/Slide2Gap.tsx",
+    "title": "The gap",
+    "description": "The understanding gap behind anxiety-driven servicing calls.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c3e64b80-1d5f-4a0c-d7b3-4e9fa2136c03",
+    "position": 3,
+    "filepath": "src/pages/slides/Slide3Customer.tsx",
+    "title": "The customer",
+    "description": "Linda Walker's story and her contract numbers.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "d4f75c91-2e60-4b1d-e8c4-5f0ab3247d04",
+    "position": 4,
+    "filepath": "src/pages/slides/Slide4System.tsx",
+    "title": "The system",
+    "description": "Four connected surfaces on one synthetic data spine.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e5086da2-3f71-4c2e-f9d5-601bc4358e05",
+    "position": 5,
+    "filepath": "src/pages/slides/Slide5Ripple.tsx",
+    "title": "The ripple",
+    "description": "The connected-flow demo moment: one update ripples across all surfaces.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "f6197eb3-4082-4d3f-0ae6-712cd5469f06",
+    "position": 6,
+    "filepath": "src/pages/slides/Slide6Scoreboard.tsx",
+    "title": "The scoreboard",
+    "description": "Simulated outcome metrics with the honest caveat.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "072a8fc4-5193-4e40-1bf7-823de6570a07",
+    "position": 7,
+    "filepath": "src/pages/slides/Slide7Risks.tsx",
+    "title": "The risks",
+    "description": "Top risks, built-in mitigations, and pre-agreed kill criteria.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "183b90d5-62a4-4f51-2c08-934ef7681b08",
+    "position": 8,
+    "filepath": "src/pages/slides/Slide8Path.tsx",
+    "title": "The path",
+    "description": "Interviews, then a 90-day randomized pilot, then a pre-registered readout.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "294ca1e6-73b5-4062-3d19-a45f08792c09",
+    "position": 9,
+    "filepath": "src/pages/slides/Slide9Ask.tsx",
+    "title": "The ask",
+    "description": "Fund the interview sprint; the pilot team if it earns the green light.",
+    "speakerNotes": ""
+  }
+]

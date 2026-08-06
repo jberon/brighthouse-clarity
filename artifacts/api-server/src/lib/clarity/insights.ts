@@ -137,9 +137,9 @@ export const FUNNEL = {
     {
       stage: "explored",
       label: "Ran a what-if scenario",
-      count: 7,
+      count: 7090,
       conversionFromPrevious: "54%",
-      dropoffNote: "placeholder",
+      dropoffNote: "Withdrawal and income-timing scenarios dominate.",
     },
     {
       stage: "started",
@@ -169,15 +169,6 @@ export const FUNNEL = {
     { segment: "Under 60", completionRate: "78%", note: "Most likely to complete beneficiary updates end-to-end." },
     { segment: "Advisor-assisted", completionRate: "81%", note: "Shared scenarios correlate with completion." },
   ],
-};
-
-// Fix the placeholder above with real values.
-FUNNEL.stages[2] = {
-  stage: "explored",
-  label: "Ran a what-if scenario",
-  count: 7090,
-  conversionFromPrevious: "54%",
-  dropoffNote: "Withdrawal and income-timing scenarios dominate.",
 };
 
 export const FRICTION = {

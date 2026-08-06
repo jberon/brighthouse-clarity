@@ -1,4 +1,5 @@
 import { useGetDemoScript, useResetDemo } from '@workspace/api-client-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import { useAppStore } from '@/lib/store';
 export default function DemoPage() {
   const { data: script, isLoading } = useGetDemoScript();
   const resetMutation = useResetDemo();
+  const queryClient = useQueryClient();
   const { toast } = useToast();
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
   const { setActivePersonaId } = useAppStore();
@@ -23,6 +25,9 @@ export default function DemoPage() {
   const handleReset = () => {
     resetMutation.mutate(undefined, {
       onSuccess: () => {
+        // Drop every cached server response so no pre-reset data (drafts, attention items,
+        // audit entries) survives the reset anywhere in the app.
+        queryClient.invalidateQueries();
         toast({ title: "Demo environment reset", description: "All synthetic data restored to baseline." });
         setCurrentStepIdx(0);
         setActivePersonaId(null);

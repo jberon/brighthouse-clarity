@@ -168,7 +168,7 @@ function StatementDetail({ statementId }: { statementId: string }) {
       {/* Action Needed */}
       {detail.actionNeeded.required && (
         <div className="bg-warning/10 border-l-4 border-warning p-5 rounded-r-lg mb-8">
-          <h4 className="font-medium text-warning-foreground flex items-center gap-2 mb-2">
+          <h4 className="font-medium text-foreground flex items-center gap-2 mb-2">
             <Info className="w-5 h-5" />
             Action Requested
           </h4>

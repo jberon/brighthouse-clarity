@@ -1,15 +1,12 @@
-import { useState } from 'react';
-import { useListIntents, useListServiceRequests, useCreateServiceRequest, ServiceRequest, Intent } from '@workspace/api-client-react';
+import { useListIntents, useListServiceRequests, ServiceRequest, Intent } from '@workspace/api-client-react';
 import { useAppStore, CUSTOMER_ID } from '@/lib/store';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Phone, Clock, FileText, CheckCircle2, ChevronRight, AlertCircle, FileEdit, HelpCircle, Minus } from 'lucide-react';
-import { useQueryClient } from '@tanstack/react-query';
-import { useToast } from '@/hooks/use-toast';
-import { Link } from 'wouter';
+import { Phone, Clock, FileText, CheckCircle2, ChevronRight, AlertCircle, FileEdit, Minus } from 'lucide-react';
+import { useLocation } from 'wouter';
 
 export default function ActionsPage() {
   const { activePersonaId } = useAppStore();
@@ -70,7 +67,7 @@ function RequestTrackerCard({ request }: { request: ServiceRequest }) {
           <h3 className="font-serif text-xl font-medium">{request.intentTitle}</h3>
           {request.confirmationNumber && <p className="text-xs font-mono text-muted-foreground mt-1">Ref: {request.confirmationNumber}</p>}
         </div>
-        <Badge variant={isUrgent ? 'destructive' : isDone ? 'default' : 'secondary'} className="uppercase tracking-wider text-[10px]">
+        <Badge variant={isUrgent ? 'destructive' : isDone ? 'default' : 'secondary'} className="uppercase tracking-wider text-xs">
           {request.statusLabel}
         </Badge>
       </div>
@@ -155,28 +152,10 @@ function RequestTrackerCard({ request }: { request: ServiceRequest }) {
 }
 
 function IntentCard({ intent }: { intent: Intent }) {
-  const { activePersonaId } = useAppStore();
-  const createMutation = useCreateServiceRequest();
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
+  const [, navigate] = useLocation();
 
   const handleStart = () => {
-    // In a real app this would route to a specific flow form
-    // For demo, we just create a draft request
-    createMutation.mutate({
-      customerId: CUSTOMER_ID,
-      data: {
-        intentId: intent.id,
-        draft: true,
-        payload: {}
-      }
-    }, {
-      onSuccess: () => {
-        toast({ title: "Flow started", description: "Navigating to guided form..." });
-        queryClient.invalidateQueries({ queryKey: ['listServiceRequests'] });
-        // Simulating routing by switching tabs via reload is clunky, just toast for demo
-      }
-    });
+    navigate(`/actions/flow/${intent.id}`);
   };
 
   return (
@@ -200,7 +179,6 @@ function IntentCard({ intent }: { intent: Intent }) {
           variant={intent.digitalEligible ? "default" : "secondary"} 
           className="w-full justify-between"
           onClick={handleStart}
-          disabled={createMutation.isPending}
         >
           {intent.digitalEligible ? "Start Online" : "View Call Guide"}
           <ChevronRight className="w-4 h-4 opacity-50" />
