@@ -21,6 +21,7 @@ import type {
 
 import type {
   AccessRole,
+  AdvisorChannelReport,
   AdvisorDashboard,
   AiAuditEntry,
   AuditEvent,
@@ -2680,6 +2681,77 @@ export function useListOpportunities<TData = Awaited<ReturnType<typeof listOppor
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListOpportunitiesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdvisorChannelUrl = () => {
+
+
+
+
+  return `/api/insights/advisor-channel`
+}
+
+export const getAdvisorChannel = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdvisorChannelReport> => {
+
+  return customFetch<AdvisorChannelReport>(getGetAdvisorChannelUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdvisorChannelQueryKey = () => {
+    return [
+    `/api/insights/advisor-channel`
+    ] as const;
+    }
+
+
+export const getGetAdvisorChannelQueryOptions = <TData = Awaited<ReturnType<typeof getAdvisorChannel>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdvisorChannel>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdvisorChannelQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdvisorChannel>>> = ({ signal }) => getAdvisorChannel({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdvisorChannel>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdvisorChannelQueryResult = NonNullable<Awaited<ReturnType<typeof getAdvisorChannel>>>
+export type GetAdvisorChannelQueryError = ErrorType<unknown>
+
+
+
+export function useGetAdvisorChannel<TData = Awaited<ReturnType<typeof getAdvisorChannel>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdvisorChannel>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdvisorChannelQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

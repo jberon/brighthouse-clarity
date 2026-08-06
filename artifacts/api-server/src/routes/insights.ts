@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { desc } from "drizzle-orm";
 import {
+  GetAdvisorChannelResponse,
   GetInsightsFrictionResponse,
   GetInsightsFunnelResponse,
   GetInsightsOverviewResponse,
@@ -10,6 +11,7 @@ import {
 } from "@workspace/api-zod";
 import { db, interactionEventsTable } from "@workspace/db";
 import {
+  ADVISOR_CHANNEL,
   FRICTION,
   FUNNEL,
   JOURNEYS,
@@ -106,6 +108,10 @@ router.get("/insights/opportunities", (_req, res) => {
 
 router.get("/insights/journeys", (_req, res) => {
   res.json(ListJourneysResponse.parse(JOURNEYS));
+});
+
+router.get("/insights/advisor-channel", (_req, res) => {
+  res.json(GetAdvisorChannelResponse.parse(ADVISOR_CHANNEL));
 });
 
 export default router;

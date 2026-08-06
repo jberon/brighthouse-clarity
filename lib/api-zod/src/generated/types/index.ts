@@ -8,6 +8,11 @@
 
 export * from './accessRole';
 export * from './actionLink';
+export * from './advisorChannelReport';
+export * from './advisorChannelReportHeadline';
+export * from './advisorChannelStat';
+export * from './advisorChannelStatTone';
+export * from './advisorChannelStatTrend';
 export * from './advisorDashboard';
 export * from './advisorDashboardAdvisor';
 export * from './advisorDashboardAttentionQueueItem';

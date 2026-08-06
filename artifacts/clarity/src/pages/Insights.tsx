@@ -1,13 +1,24 @@
-import { useGetInsightsOverview, useGetInsightsVoice } from '@workspace/api-client-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Activity, TrendingUp, TrendingDown, Users, Zap, MessageSquare } from 'lucide-react';
-import { ResponsiveContainer, LineChart, Line, Tooltip } from 'recharts'; // generic usage
+import {
+  useGetInsightsOverview,
+  useGetInsightsVoice,
+  useListOpportunities,
+  useGetInsightsFunnel,
+  useGetAdvisorChannel,
+} from '@workspace/api-client-react';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Activity, TrendingUp, TrendingDown, Users, Zap, MessageSquare, ArrowRight } from 'lucide-react';
 
 export default function InsightsPage() {
   const { data: overview, isLoading } = useGetInsightsOverview();
   const { data: voice } = useGetInsightsVoice();
+  const { data: opportunities } = useListOpportunities();
+  const { data: funnel } = useGetInsightsFunnel();
+  const { data: advisorChannel } = useGetAdvisorChannel();
 
   if (isLoading || !overview) return <div className="p-8">Loading insights...</div>;
+
+  const rankedOpportunities = [...(opportunities ?? [])].sort((a, b) => b.score - a.score);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 bg-slate-50 min-h-screen pb-24">
@@ -37,7 +48,7 @@ export default function InsightsPage() {
             <CardContent className="p-6">
               <div className="flex justify-between items-start mb-4">
                 <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{metric.label}</span>
-                {metric.trend === 'up' ? <TrendingUp className="w-4 h-4 text-secondary" /> : <TrendingDown className="w-4 h-4 text-warning" />}
+                {metric.trend === 'up' ? <TrendingUp className="w-4 h-4 text-secondary" aria-hidden="true" /> : <TrendingDown className="w-4 h-4 text-warning" aria-hidden="true" />}
               </div>
               <div className="text-3xl font-serif mb-1">{metric.value}</div>
               <div className="text-sm flex justify-between items-center">
@@ -51,17 +62,129 @@ export default function InsightsPage() {
         ))}
       </div>
 
+      {/* The Action Queue — every signal ends in an assignment */}
+      <Card className="mb-12 shadow-sm border-t-4 border-t-secondary" data-testid="card-action-queue">
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-serif text-2xl flex items-center gap-2">
+              <Zap className="w-5 h-5 text-secondary" aria-hidden="true" />
+              The Action Queue
+            </h2>
+            <span className="text-sm text-muted-foreground">
+              Ranked by expected experience return · {rankedOpportunities[0]?.simulatedLabel ?? 'Simulated data'}
+            </span>
+          </div>
+          <p className="text-muted-foreground mt-1">
+            No metric ships without an owner and a next step. This queue is reviewed monthly with Service, Distribution, and Compliance.
+          </p>
+        </CardHeader>
+        <CardContent>
+          <div className="divide-y">
+            {rankedOpportunities.map((opp) => (
+              <div key={opp.id} className="py-5 grid md:grid-cols-[72px_1fr_300px] gap-4 items-start" data-testid={`row-opportunity-${opp.id}`}>
+                <div className="flex md:flex-col items-center md:items-start gap-2">
+                  <div className="text-3xl font-serif text-secondary" aria-label={`Priority score ${opp.score} of 100`}>{opp.score}</div>
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground">Score</div>
+                </div>
+                <div>
+                  <h3 className="font-medium text-lg mb-1">{opp.title}</h3>
+                  <p className="text-sm text-muted-foreground mb-2">{opp.description}</p>
+                  <p className="text-sm flex items-start gap-2">
+                    <ArrowRight className="w-4 h-4 mt-0.5 shrink-0 text-secondary" aria-hidden="true" />
+                    <span><span className="font-semibold">Do next:</span> {opp.recommendedAction}</span>
+                  </p>
+                </div>
+                <div className="space-y-2 md:text-right">
+                  <div className="text-sm font-medium text-secondary">{opp.estimatedImpact}</div>
+                  <div className="text-xs text-muted-foreground">Cost of inaction: {opp.operationalCost}</div>
+                  <Badge variant="outline" className="text-xs">{opp.owner}</Badge>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Advisor channel — the distribution customer */}
+      {advisorChannel && (
+        <div className="mb-12" data-testid="section-advisor-channel">
+          <div className="mb-5">
+            <h2 className="text-3xl font-serif mb-2 flex items-center gap-3">
+              <Users className="w-6 h-6 text-secondary" aria-hidden="true" />
+              {advisorChannel.headline.title}
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-4xl">{advisorChannel.headline.detail}</p>
+            <p className="text-sm text-muted-foreground mt-1">{advisorChannel.simulatedLabel}</p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6">
+            {advisorChannel.stats.map(stat => (
+              <Card key={stat.id} className="bg-white shadow-sm border-border/60" data-testid={`card-advisor-${stat.id}`}>
+                <CardContent className="p-6">
+                  <div className="flex justify-between items-start mb-4">
+                    <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{stat.label}</span>
+                    {stat.trend === 'up'
+                      ? <TrendingUp className={`w-4 h-4 ${stat.tone === 'positive' ? 'text-secondary' : 'text-warning'}`} aria-hidden="true" />
+                      : <TrendingDown className={`w-4 h-4 ${stat.tone === 'positive' ? 'text-secondary' : 'text-warning'}`} aria-hidden="true" />}
+                  </div>
+                  <div className="text-3xl font-serif mb-1">{stat.value}</div>
+                  <div className="text-sm text-secondary font-medium mb-2">{stat.change}</div>
+                  <p className="text-sm text-muted-foreground">{stat.detail}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          <p className="mt-4 text-sm text-muted-foreground">{advisorChannel.note}</p>
+        </div>
+      )}
+
+      {/* Journey funnel */}
+      {funnel && (
+        <Card className="mb-12 shadow-sm" data-testid="card-funnel">
+          <CardHeader>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-serif text-2xl">Where journeys thin out</h2>
+              <span className="text-sm text-muted-foreground">{funnel.simulatedLabel}</span>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="grid md:grid-cols-6 gap-4 mb-8">
+              {funnel.stages.map((stage, i) => (
+                <div key={stage.stage} className="relative">
+                  <div className="text-2xl font-serif mb-1">{stage.count.toLocaleString()}</div>
+                  <div className="text-sm font-medium mb-1">{stage.label}</div>
+                  {i > 0 && (
+                    <Badge variant="secondary" className="mb-2 text-xs">{stage.conversionFromPrevious} from previous</Badge>
+                  )}
+                  <p className="text-xs text-muted-foreground">{stage.dropoffNote}</p>
+                </div>
+              ))}
+            </div>
+            <div className="border-t pt-5 grid md:grid-cols-4 gap-4">
+              {funnel.segments.map(seg => (
+                <div key={seg.segment} className="bg-muted/30 rounded-lg p-4">
+                  <div className="flex justify-between items-baseline mb-1">
+                    <span className="font-medium text-sm">{seg.segment}</span>
+                    <span className="text-lg font-serif text-secondary">{seg.completionRate}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{seg.note}</p>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       <div className="grid lg:grid-cols-2 gap-8 mb-12">
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle className="font-serif text-xl">Top Clarification Needs</CardTitle>
+            <h2 className="font-serif text-xl">Top Clarification Needs</h2>
           </CardHeader>
           <CardContent>
             <div className="space-y-6">
               {overview.misunderstoodTerms.map((term, i) => (
                 <div key={i} className="flex justify-between items-center">
                   <div>
-                    <h4 className="font-medium">{term.term}</h4>
+                    <h3 className="font-medium">{term.term}</h3>
                     <p className="text-xs text-muted-foreground">{term.lookups} inquiries</p>
                   </div>
                   <div className="text-right">
@@ -76,17 +199,17 @@ export default function InsightsPage() {
 
         <Card className="shadow-sm border-l-4 border-l-secondary">
           <CardHeader>
-            <CardTitle className="font-serif text-xl flex items-center gap-2">
-              <MessageSquare className="w-5 h-5 text-secondary" />
+            <h2 className="font-serif text-xl flex items-center gap-2">
+              <MessageSquare className="w-5 h-5 text-secondary" aria-hidden="true" />
               Voice of Customer Themes
-            </CardTitle>
+            </h2>
           </CardHeader>
           <CardContent>
             <div className="space-y-8">
               {voice?.themes.slice(0,3).map(theme => (
                 <div key={theme.id}>
                   <div className="flex justify-between items-end mb-3 border-b pb-2">
-                    <h4 className="font-medium text-lg">{theme.theme}</h4>
+                    <h3 className="font-medium text-lg">{theme.theme}</h3>
                     <span className="text-sm text-muted-foreground">{theme.sentiment} sentiment</span>
                   </div>
                   <div className="bg-muted/20 p-4 rounded-lg border border-border/50 text-sm font-serif italic text-foreground leading-relaxed">

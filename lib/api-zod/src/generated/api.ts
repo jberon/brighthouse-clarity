@@ -1396,9 +1396,29 @@ export const ListOpportunitiesResponseItem = zod.object({
   "score": zod.number(),
   "recommendedAction": zod.string(),
   "estimatedImpact": zod.string(),
+  "owner": zod.string(),
   "simulatedLabel": zod.string()
 })
 export const ListOpportunitiesResponse = zod.array(ListOpportunitiesResponseItem)
+
+
+export const GetAdvisorChannelResponse = zod.object({
+  "simulatedLabel": zod.string(),
+  "headline": zod.object({
+  "title": zod.string(),
+  "detail": zod.string()
+}),
+  "stats": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "value": zod.string(),
+  "change": zod.string(),
+  "trend": zod.enum(['up', 'down']),
+  "tone": zod.enum(['positive', 'negative', 'neutral']),
+  "detail": zod.string()
+})),
+  "note": zod.string()
+})
 
 
 export const ListJourneysResponseItem = zod.object({

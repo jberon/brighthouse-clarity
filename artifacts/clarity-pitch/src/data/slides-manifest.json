@@ -48,8 +48,16 @@
     "speakerNotes": ""
   },
   {
-    "id": "072a8fc4-5193-4e40-1bf7-823de6570a07",
+    "id": "3a5db2f7-84c6-4173-4e2a-b56019803d10",
     "position": 7,
+    "filepath": "src/pages/slides/Slide10ActionQueue.tsx",
+    "title": "The action queue",
+    "description": "Analytics that end in an assignment: top scored actions with owners and impact, plus the advisor channel.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "072a8fc4-5193-4e40-1bf7-823de6570a07",
+    "position": 8,
     "filepath": "src/pages/slides/Slide7Risks.tsx",
     "title": "The risks",
     "description": "Top risks, built-in mitigations, and pre-agreed kill criteria.",
@@ -57,7 +65,7 @@
   },
   {
     "id": "183b90d5-62a4-4f51-2c08-934ef7681b08",
-    "position": 8,
+    "position": 9,
     "filepath": "src/pages/slides/Slide8Path.tsx",
     "title": "The path",
     "description": "Interviews, then a 90-day randomized pilot, then a pre-registered readout.",
@@ -65,7 +73,7 @@
   },
   {
     "id": "294ca1e6-73b5-4062-3d19-a45f08792c09",
-    "position": 9,
+    "position": 10,
     "filepath": "src/pages/slides/Slide9Ask.tsx",
     "title": "The ask",
     "description": "Fund the interview sprint; the pilot team if it earns the green light.",

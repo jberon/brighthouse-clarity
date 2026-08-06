@@ -404,6 +404,7 @@ export const OPPORTUNITIES = [
     score: 92,
     recommendedAction: "Pilot in-session verification for address and bank changes next quarter.",
     estimatedImpact: "+14 pts digital completion; −22% verification callbacks",
+    owner: "Service Ops + Security",
     simulatedLabel: SIMULATED_LABEL,
   },
   {
@@ -422,6 +423,7 @@ export const OPPORTUNITIES = [
     score: 88,
     recommendedAction: "Quarterly statement insert + advisor queue flag for every gap.",
     estimatedImpact: "Close 12,000+ gaps in 12 months",
+    owner: "Lifecycle Marketing + Distribution",
     simulatedLabel: SIMULATED_LABEL,
   },
   {
@@ -440,6 +442,7 @@ export const OPPORTUNITIES = [
     score: 81,
     recommendedAction: "Ship the timing sentence into statements, Today cards, and advisor scripts.",
     estimatedImpact: "−35% shield-timing repeat questions",
+    owner: "Content + Compliance",
     simulatedLabel: SIMULATED_LABEL,
   },
   {
@@ -458,6 +461,7 @@ export const OPPORTUNITIES = [
     score: 74,
     recommendedAction: "Auto-attach the income comparison scenario to every specialist booking.",
     estimatedImpact: "−8 min per election call; higher decision confidence",
+    owner: "Specialist Desk",
     simulatedLabel: SIMULATED_LABEL,
   },
   {
@@ -476,6 +480,7 @@ export const OPPORTUNITIES = [
     score: 69,
     recommendedAction: "Design consented family-view pilot with compliance in the room from day one.",
     estimatedImpact: "−20% assisted-call volume in 80+ cohort",
+    owner: "Product + Legal",
     simulatedLabel: SIMULATED_LABEL,
   },
   {
@@ -494,9 +499,76 @@ export const OPPORTUNITIES = [
     score: 66,
     recommendedAction: "A/B the statement story email against the current 'your statement is ready' notice.",
     estimatedImpact: "−18% statement-week call spike",
+    owner: "Lifecycle Marketing",
     simulatedLabel: SIMULATED_LABEL,
   },
 ];
+
+export const ADVISOR_CHANNEL = {
+  simulatedLabel: SIMULATED_LABEL,
+  headline: {
+    title: "The channel is the customer, too",
+    detail:
+      "Brighthouse distributes through independent financial professionals — Clarity succeeds only if it makes their book easier to serve. Adoption below is the channel's verdict.",
+  },
+  stats: [
+    {
+      id: "adv-active",
+      label: "Advisors active monthly",
+      value: "2,847",
+      change: "69% of 4,120 appointed",
+      trend: "up" as const,
+      tone: "positive" as const,
+      detail: "1,904 weekly active. The attention queue is the most common entry point.",
+    },
+    {
+      id: "adv-coverage",
+      label: "Book coverage",
+      value: "58%",
+      change: "+16 pts QoQ",
+      trend: "up" as const,
+      tone: "positive" as const,
+      detail: "Share of in-force contracts in the simulated block served by a Clarity-active advisor.",
+    },
+    {
+      id: "adv-completion",
+      label: "Advisor-assisted completion",
+      value: "81%",
+      change: "vs. 68% self-serve",
+      trend: "up" as const,
+      tone: "positive" as const,
+      detail: "Shared scenarios are the strongest completion correlate anywhere in the funnel.",
+    },
+    {
+      id: "adv-response",
+      label: "Median response to a client share",
+      value: "1.4 days",
+      change: "−2.1 days vs. email-first baseline",
+      trend: "down" as const,
+      tone: "positive" as const,
+      detail: "Attention queue plus one-click composer — and the advisor stays the sender.",
+    },
+    {
+      id: "adv-prep",
+      label: "Prep time per client conversation",
+      value: "12 min",
+      change: "−23 min with shared context",
+      trend: "down" as const,
+      tone: "positive" as const,
+      detail: "Consented context replaces re-discovery. Advisors report reallocating time to planning.",
+    },
+    {
+      id: "adv-nps",
+      label: "Advisor NPS for Clarity",
+      value: "+62",
+      change: "+18 QoQ",
+      trend: "up" as const,
+      tone: "positive" as const,
+      detail: "Top verbatim: 'My clients stopped calling me scared.'",
+    },
+  ],
+  note: "Advisor analytics live in the same governance frame as customer data — every access is logged, and clients control what is shared.",
+};
 
 export const JOURNEYS = [
   {

@@ -1110,6 +1110,45 @@ export interface VoiceOfCustomer {
   themes: VoiceOfCustomerThemesItem[];
 }
 
+export type AdvisorChannelStatTrend = typeof AdvisorChannelStatTrend[keyof typeof AdvisorChannelStatTrend];
+
+
+export const AdvisorChannelStatTrend = {
+  up: 'up',
+  down: 'down',
+} as const;
+
+export type AdvisorChannelStatTone = typeof AdvisorChannelStatTone[keyof typeof AdvisorChannelStatTone];
+
+
+export const AdvisorChannelStatTone = {
+  positive: 'positive',
+  negative: 'negative',
+  neutral: 'neutral',
+} as const;
+
+export interface AdvisorChannelStat {
+  id: string;
+  label: string;
+  value: string;
+  change: string;
+  trend: AdvisorChannelStatTrend;
+  tone: AdvisorChannelStatTone;
+  detail: string;
+}
+
+export type AdvisorChannelReportHeadline = {
+  title: string;
+  detail: string;
+};
+
+export interface AdvisorChannelReport {
+  simulatedLabel: string;
+  headline: AdvisorChannelReportHeadline;
+  stats: AdvisorChannelStat[];
+  note: string;
+}
+
 export interface Opportunity {
   id: string;
   title: string;
@@ -1125,6 +1164,7 @@ export interface Opportunity {
   score: number;
   recommendedAction: string;
   estimatedImpact: string;
+  owner: string;
   simulatedLabel: string;
 }
 

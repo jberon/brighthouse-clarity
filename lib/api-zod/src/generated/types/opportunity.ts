@@ -21,5 +21,6 @@ export interface Opportunity {
   score: number;
   recommendedAction: string;
   estimatedImpact: string;
+  owner: string;
   simulatedLabel: string;
 }

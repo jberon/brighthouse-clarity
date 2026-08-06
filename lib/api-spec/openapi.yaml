@@ -616,6 +616,17 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Opportunity"
+  /insights/advisor-channel:
+    get:
+      operationId: getAdvisorChannel
+      tags: [insights]
+      responses:
+        "200":
+          description: Advisor distribution channel adoption and impact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdvisorChannelReport"
   /insights/journeys:
     get:
       operationId: listJourneys
@@ -1888,6 +1899,37 @@ components:
                   required: [quote, context, journeyId]
             required: [id, theme, volume, sentiment, movement, insight, quotes]
       required: [simulatedLabel, themes]
+    AdvisorChannelStat:
+      type: object
+      properties:
+        id: { type: string }
+        label: { type: string }
+        value: { type: string }
+        change: { type: string }
+        trend:
+          type: string
+          enum: [up, down]
+        tone:
+          type: string
+          enum: [positive, negative, neutral]
+        detail: { type: string }
+      required: [id, label, value, change, trend, tone, detail]
+    AdvisorChannelReport:
+      type: object
+      properties:
+        simulatedLabel: { type: string }
+        headline:
+          type: object
+          properties:
+            title: { type: string }
+            detail: { type: string }
+          required: [title, detail]
+        stats:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdvisorChannelStat"
+        note: { type: string }
+      required: [simulatedLabel, headline, stats, note]
     Opportunity:
       type: object
       properties:
@@ -1905,9 +1947,10 @@ components:
         score: { type: number }
         recommendedAction: { type: string }
         estimatedImpact: { type: string }
+        owner: { type: string }
         simulatedLabel: { type: string }
       required:
-        [id, title, description, volume, effort, repeatContact, emotionalSeverity, risk, digitalPotential, operationalCost, complexity, score, recommendedAction, estimatedImpact, simulatedLabel]
+        [id, title, description, volume, effort, repeatContact, emotionalSeverity, risk, digitalPotential, operationalCost, complexity, score, recommendedAction, estimatedImpact, owner, simulatedLabel]
     JourneyReplay:
       type: object
       properties:
