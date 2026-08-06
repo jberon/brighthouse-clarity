@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import {
   CreateServiceRequestBody,
   CreateServiceRequestResponse,
@@ -17,6 +17,7 @@ import {
   type ServiceRequestRow,
 } from "@workspace/db";
 import { newId } from "../lib/clarity/ids";
+import { requireOwner } from "../lib/owner";
 import { serializeRequest, STATUS_LABELS } from "../lib/clarity/serialize";
 import { INTENTS, type WorldIntent } from "../lib/clarity/world";
 
@@ -27,10 +28,12 @@ router.get("/intents", (_req, res) => {
 });
 
 router.get("/customers/:customerId/requests", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const rows = await db
     .select()
     .from(serviceRequestsTable)
-    .where(eq(serviceRequestsTable.customerId, req.params.customerId))
+    .where(and(eq(serviceRequestsTable.ownerId, ownerId), eq(serviceRequestsTable.customerId, req.params.customerId)))
     .orderBy(desc(serviceRequestsTable.createdAt));
   res.json(ListServiceRequestsResponse.parse(rows.map(serializeRequest)));
 });
@@ -97,6 +100,8 @@ function nextActionFor(intent: WorldIntent, status: string): string {
 }
 
 router.post("/customers/:customerId/requests", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const { customerId } = req.params;
   const body = CreateServiceRequestBody.parse(req.body);
   const intent = INTENTS.find((i) => i.id === body.intentId);
@@ -136,6 +141,7 @@ router.post("/customers/:customerId/requests", async (req, res) => {
     .insert(serviceRequestsTable)
     .values({
       id: newId(`req-${intent.id}`),
+      ownerId,
       customerId,
       intentId: intent.id,
       intentTitle: intent.title,
@@ -156,12 +162,14 @@ router.post("/customers/:customerId/requests", async (req, res) => {
 
   await Promise.all([
     db.insert(interactionEventsTable).values({
+      ownerId,
       customerId,
       eventType: isDraft ? "request_created" : "request_submitted",
       route: "/actions",
       metadata: { intentId: intent.id },
     }),
     db.insert(auditEventsTable).values({
+      ownerId,
       timestamp: now,
       actor: "Linda Walker",
       role: "customer",
@@ -178,10 +186,12 @@ router.post("/customers/:customerId/requests", async (req, res) => {
 });
 
 router.get("/requests/:requestId", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const [row] = await db
     .select()
     .from(serviceRequestsTable)
-    .where(eq(serviceRequestsTable.id, req.params.requestId));
+    .where(and(eq(serviceRequestsTable.ownerId, ownerId), eq(serviceRequestsTable.id, req.params.requestId)));
   if (!row) {
     res.status(404).json({ error: "Request not found" });
     return;
@@ -199,11 +209,13 @@ router.get("/requests/:requestId", async (req, res) => {
 const CANCELLABLE = new Set(["draft", "submitted", "in_review", "action_needed"]);
 
 router.patch("/requests/:requestId", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const body = UpdateServiceRequestBody.parse(req.body);
   const [row] = await db
     .select()
     .from(serviceRequestsTable)
-    .where(eq(serviceRequestsTable.id, req.params.requestId));
+    .where(and(eq(serviceRequestsTable.ownerId, ownerId), eq(serviceRequestsTable.id, req.params.requestId)));
   if (!row) {
     res.status(404).json({ error: "Request not found" });
     return;
@@ -342,6 +354,7 @@ router.patch("/requests/:requestId", async (req, res) => {
 
   if (auditAction) {
     await db.insert(auditEventsTable).values({
+      ownerId,
       timestamp: now,
       actor: "Linda Walker",
       role: "customer",

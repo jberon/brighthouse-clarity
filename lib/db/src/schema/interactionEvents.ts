@@ -4,6 +4,8 @@ import { z } from "zod/v4";
 
 export const interactionEventsTable = pgTable("interaction_events", {
   id: serial("id").primaryKey(),
+  /** Auth user who owns this row — every signed-in user has an isolated world. */
+  ownerId: text("owner_id").notNull(),
   customerId: text("customer_id"),
   eventType: text("event_type").notNull(),
   route: text("route"),

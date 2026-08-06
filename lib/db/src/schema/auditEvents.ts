@@ -4,6 +4,8 @@ import { z } from "zod/v4";
 
 export const auditEventsTable = pgTable("audit_events", {
   id: serial("id").primaryKey(),
+  /** Auth user who owns this row — every signed-in user has an isolated world. */
+  ownerId: text("owner_id").notNull(),
   timestamp: timestamp("timestamp", { withTimezone: true })
     .notNull()
     .defaultNow(),

@@ -5,8 +5,11 @@ import express, {
   type Response,
 } from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
 import router from "./routes";
+import { authMiddleware } from "./middlewares/authMiddleware";
+import { ensureSeeded } from "./lib/clarity/seed";
 import { logger } from "./lib/logger";
 
 const app: Express = express();
@@ -30,9 +33,22 @@ app.use(
     },
   }),
 );
-app.use(cors());
+app.use(cors({ credentials: true, origin: true }));
+app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(authMiddleware);
+// First authenticated touch provisions the user's own isolated demo world.
+app.use(async (req, _res, next) => {
+  try {
+    if (req.isAuthenticated()) {
+      await ensureSeeded(req.user.id);
+    }
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 app.use("/api", router);
 

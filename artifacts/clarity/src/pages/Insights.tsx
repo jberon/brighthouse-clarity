@@ -4,6 +4,7 @@ import {
   useListOpportunities,
   useGetInsightsFunnel,
   useGetAdvisorChannel,
+  useGetLivePilot,
 } from '@workspace/api-client-react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +16,7 @@ export default function InsightsPage() {
   const { data: opportunities } = useListOpportunities();
   const { data: funnel } = useGetInsightsFunnel();
   const { data: advisorChannel } = useGetAdvisorChannel();
+  const { data: livePilot } = useGetLivePilot();
 
   if (isLoading || !overview) return <div className="p-8">Loading insights...</div>;
 
@@ -41,6 +43,36 @@ export default function InsightsPage() {
         <h1 className="text-4xl font-serif mb-3">{overview.headline.title}</h1>
         <p className="text-xl text-muted-foreground">{overview.headline.detail}</p>
       </div>
+
+      {/* Live pilot telemetry — the one band measured from real usage, not simulation */}
+      {livePilot && (
+        <Card className="mb-12 bg-white shadow-sm border-2 border-secondary/40" data-testid="card-live-pilot">
+          <CardHeader className="pb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-serif text-2xl flex items-center gap-3">
+                <span className="relative flex h-3 w-3" aria-hidden="true">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-60"></span>
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-secondary"></span>
+                </span>
+                {livePilot.label}
+              </h2>
+              <Badge variant="outline" className="border-secondary text-secondary">Measured, not modeled</Badge>
+            </div>
+            <p className="text-sm text-muted-foreground mt-1">{livePilot.caveat}</p>
+          </CardHeader>
+          <CardContent>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              {livePilot.stats.map(s => (
+                <div key={s.id} className="rounded-lg border bg-muted/20 p-4" data-testid={`stat-live-${s.id}`}>
+                  <div className="text-3xl font-serif text-foreground mb-1">{s.value}</div>
+                  <div className="text-sm font-medium mb-1">{s.label}</div>
+                  <div className="text-xs text-muted-foreground leading-relaxed">{s.detail}</div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid md:grid-cols-4 gap-6 mb-12">
         {overview.metrics.map(metric => (

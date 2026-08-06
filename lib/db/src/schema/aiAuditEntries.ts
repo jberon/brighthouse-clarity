@@ -11,6 +11,8 @@ import { z } from "zod/v4";
 
 export const aiAuditEntriesTable = pgTable("ai_audit_entries", {
   id: serial("id").primaryKey(),
+  /** Auth user who owns this row — every signed-in user has an isolated world. */
+  ownerId: text("owner_id").notNull(),
   timestamp: timestamp("timestamp", { withTimezone: true })
     .notNull()
     .defaultNow(),

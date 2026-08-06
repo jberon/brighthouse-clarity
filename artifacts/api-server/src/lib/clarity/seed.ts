@@ -1,6 +1,12 @@
 /**
- * Idempotent seeding of Linda's live demo state, plus the demo reset.
+ * Per-user world seeding and reset.
+ *
+ * Every signed-in user owns a fully isolated copy of the synthetic world:
+ * the first authenticated request provisions it, and the demo reset only
+ * touches the caller's rows. Seeded primary keys are namespaced by owner so
+ * worlds never collide.
  */
+import { eq, sql } from "drizzle-orm";
 import { db } from "@workspace/db";
 import {
   aiAuditEntriesTable,
@@ -53,70 +59,73 @@ const SEED_CONSENTS = [
   },
 ];
 
-const ADDRESS_REQUEST = {
-  id: "req-address-0728",
-  customerId: CUSTOMER_ID,
-  intentId: "update-address",
-  intentTitle: "Change my address",
-  status: "action_needed",
-  confirmationNumber: "BH-2026-084213",
-  nextAction: "Complete identity verification to finish your address change.",
-  payload: {
-    street: "220 Harbor View Drive, Apt 304",
-    cityStateZip: "Sarasota, FL 34236",
-    effectiveDate: "2026-08-15",
-  },
-  stages: [
-    { stage: "Provide new address", state: "complete", date: "2026-07-28", detail: "Submitted online" },
-    {
-      stage: "Identity verification",
-      state: "current",
-      date: null,
-      detail: "State-to-state moves affect tax forms, so we confirm it's really you.",
+function addressRequest(ownerId: string) {
+  return {
+    id: `${ownerId}-req-address-0728`,
+    ownerId,
+    customerId: CUSTOMER_ID,
+    intentId: "update-address",
+    intentTitle: "Change my address",
+    status: "action_needed",
+    confirmationNumber: "BH-2026-084213",
+    nextAction: "Complete identity verification to finish your address change.",
+    payload: {
+      street: "220 Harbor View Drive, Apt 304",
+      cityStateZip: "Sarasota, FL 34236",
+      effectiveDate: "2026-08-15",
     },
-    { stage: "Processing", state: "upcoming", date: null, detail: null },
-    { stage: "Complete", state: "upcoming", date: null, detail: null },
-  ],
-  requirements: [
-    { id: "need-address", label: "New address details", state: "met", explanation: "Provided July 28." },
-    {
-      id: "need-idv",
-      label: "Identity verification",
-      state: "missing",
-      explanation: "Verify online in about a minute, or by a short phone call.",
-    },
-  ],
-  events: [
-    {
-      id: "ev-submit",
-      timestamp: "2026-07-28T14:22:00.000Z",
-      title: "Request submitted",
-      detail: "Confirmation BH-2026-084213 issued.",
-    },
-    {
-      id: "ev-verify",
-      timestamp: "2026-07-29T09:05:00.000Z",
-      title: "Verification requested",
-      detail: "Identity confirmation required for a state-to-state move.",
-    },
-  ],
-  callReady: {
-    department: "Contract Services",
-    phone: "(800) 555-0192",
-    hours: "Monday–Friday, 8:30 AM – 6:30 PM ET",
-    verificationItems: ["Contract number BH-448-2210-S2", "Date of birth", "Address currently on file"],
-    summary:
-      "I'm calling to complete identity verification for my address change, confirmation BH-2026-084213.",
-    questionsToAsk: [
-      "Is anything else needed after verification?",
-      "When will my new address take effect?",
-      "Will my state tax withholding forms update automatically?",
+    stages: [
+      { stage: "Provide new address", state: "complete", date: "2026-07-28", detail: "Submitted online" },
+      {
+        stage: "Identity verification",
+        state: "current",
+        date: null,
+        detail: "State-to-state moves affect tax forms, so we confirm it's really you.",
+      },
+      { stage: "Processing", state: "upcoming", date: null, detail: null },
+      { stage: "Complete", state: "upcoming", date: null, detail: null },
     ],
-    requestNumber: "BH-2026-084213",
-  },
-  createdAt: new Date("2026-07-28T14:22:00.000Z"),
-  updatedAt: new Date("2026-07-29T09:05:00.000Z"),
-};
+    requirements: [
+      { id: "need-address", label: "New address details", state: "met", explanation: "Provided July 28." },
+      {
+        id: "need-idv",
+        label: "Identity verification",
+        state: "missing",
+        explanation: "Verify online in about a minute, or by a short phone call.",
+      },
+    ],
+    events: [
+      {
+        id: "ev-submit",
+        timestamp: "2026-07-28T14:22:00.000Z",
+        title: "Request submitted",
+        detail: "Confirmation BH-2026-084213 issued.",
+      },
+      {
+        id: "ev-verify",
+        timestamp: "2026-07-29T09:05:00.000Z",
+        title: "Verification requested",
+        detail: "Identity confirmation required for a state-to-state move.",
+      },
+    ],
+    callReady: {
+      department: "Contract Services",
+      phone: "(800) 555-0192",
+      hours: "Monday–Friday, 8:30 AM – 6:30 PM ET",
+      verificationItems: ["Contract number BH-448-2210-S2", "Date of birth", "Address currently on file"],
+      summary:
+        "I'm calling to complete identity verification for my address change, confirmation BH-2026-084213.",
+      questionsToAsk: [
+        "Is anything else needed after verification?",
+        "When will my new address take effect?",
+        "Will my state tax withholding forms update automatically?",
+      ],
+      requestNumber: "BH-2026-084213",
+    },
+    createdAt: new Date("2026-07-28T14:22:00.000Z"),
+    updatedAt: new Date("2026-07-29T09:05:00.000Z"),
+  };
+}
 
 const SEED_AUDIT_EVENTS = [
   {
@@ -193,19 +202,24 @@ const SEED_AUDIT_EVENTS = [
   },
 ];
 
-export async function isSeeded(): Promise<boolean> {
-  const rows = await db.select().from(consentsTable).limit(1);
+export async function isSeeded(ownerId: string): Promise<boolean> {
+  const rows = await db
+    .select({ id: consentsTable.id })
+    .from(consentsTable)
+    .where(eq(consentsTable.ownerId, ownerId))
+    .limit(1);
   return rows.length > 0;
 }
 
 /** Works on the live db or inside a transaction. */
 type Executor = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-export async function seed(executor: Executor = db): Promise<void> {
+export async function seed(executor: Executor, ownerId: string): Promise<void> {
   // Consents
   await executor.insert(consentsTable).values(
     SEED_CONSENTS.map((c) => ({
-      id: `${CUSTOMER_ID}:${c.consentId}`,
+      id: `${ownerId}:${c.consentId}`,
+      ownerId,
       customerId: CUSTOMER_ID,
       consentId: c.consentId,
       label: c.label,
@@ -216,13 +230,14 @@ export async function seed(executor: Executor = db): Promise<void> {
   );
 
   // Open address-change request
-  await executor.insert(serviceRequestsTable).values(ADDRESS_REQUEST);
+  await executor.insert(serviceRequestsTable).values(addressRequest(ownerId));
 
   // A previously run + shared withdrawal scenario
   const result = runScenario("withdrawal", { amount: "25000" });
   result.calculationTimestamp = "2026-08-03T16:40:00.000Z";
   await executor.insert(scenariosTable).values({
-    id: "scn-withdrawal-0803",
+    id: `${ownerId}-scn-withdrawal-0803`,
+    ownerId,
     customerId: CUSTOMER_ID,
     scenarioTypeId: "withdrawal",
     result,
@@ -231,7 +246,8 @@ export async function seed(executor: Executor = db): Promise<void> {
     createdAt: new Date("2026-08-03T16:40:00.000Z"),
   });
 
-  // A prior assistant conversation
+  // A prior assistant conversation (seeded with the curated engine so
+  // provisioning is instant and deterministic — no model call at sign-in).
   const q1 = "Why did my value barely change this quarter?";
   const u1 = userMessage(q1);
   u1.id = "msg-seed-u1";
@@ -247,7 +263,8 @@ export async function seed(executor: Executor = db): Promise<void> {
   a2.id = "msg-seed-a2";
   a2.createdAt = "2026-07-16T15:17:04.000Z";
   await executor.insert(conversationsTable).values({
-    id: "conv-seed-1",
+    id: `${ownerId}-conv-seed-1`,
+    ownerId,
     customerId: CUSTOMER_ID,
     topic: "Understanding my statement",
     messages: [u1, a1, u2, a2],
@@ -257,14 +274,17 @@ export async function seed(executor: Executor = db): Promise<void> {
   // AI audit entries for the seeded conversation (and one refusal example)
   await executor.insert(aiAuditEntriesTable).values([
     {
+      ownerId,
       timestamp: new Date("2026-07-16T15:14:05.000Z"),
       ...auditFor(q1, a1),
     },
     {
+      ownerId,
       timestamp: new Date("2026-07-16T15:17:04.000Z"),
       ...auditFor(q2, a2),
     },
     {
+      ownerId,
       timestamp: new Date("2026-07-21T11:03:00.000Z"),
       question: "Should I move everything to cash before the election?",
       answerSummary:
@@ -282,38 +302,60 @@ export async function seed(executor: Executor = db): Promise<void> {
   ]);
 
   // Governance/audit trail
-  await executor.insert(auditEventsTable).values(SEED_AUDIT_EVENTS);
+  await executor
+    .insert(auditEventsTable)
+    .values(SEED_AUDIT_EVENTS.map((e) => ({ ...e, ownerId })));
 }
 
-export async function seedIfNeeded(): Promise<void> {
-  if (!(await isSeeded())) {
-    await db.transaction(async (tx) => {
-      await seed(tx);
-    });
-  }
-}
+/**
+ * Provision the caller's world on their first authenticated touch.
+ * The in-memory set only saves a query per request; the DB check is the
+ * source of truth, so multiple server restarts stay correct.
+ */
+const knownSeededOwners = new Set<string>();
 
-export async function resetDemo(): Promise<void> {
-  // Atomic: a failure mid-reset rolls back to the pre-reset state instead of
-  // leaving a partially wiped demo.
+export async function ensureSeeded(ownerId: string): Promise<void> {
+  if (knownSeededOwners.has(ownerId)) return;
   await db.transaction(async (tx) => {
-    await tx.delete(interactionEventsTable);
-    await tx.delete(comprehensionRecordsTable);
-    await tx.delete(handoffsTable);
-    await tx.delete(conversationsTable);
-    await tx.delete(scenariosTable);
-    await tx.delete(serviceRequestsTable);
-    await tx.delete(consentsTable);
-    await tx.delete(aiAuditEntriesTable);
-    await tx.delete(auditEventsTable);
-    await seed(tx);
+    // Serialize provisioning (and resets) per owner: a first sign-in fires
+    // several API calls at once, and without this lock two of them could both
+    // observe "not seeded" and collide on the deterministic primary keys.
+    await tx.execute(
+      sql`SELECT pg_advisory_xact_lock(hashtext(${ownerId}))`,
+    );
+    if (await isSeeded(ownerId)) return;
+    await seed(tx, ownerId);
+  });
+  knownSeededOwners.add(ownerId);
+}
+
+export async function resetDemo(ownerId: string): Promise<void> {
+  // Atomic, and scoped strictly to the caller's world: a failure mid-reset
+  // rolls back instead of leaving a partially wiped demo.
+  await db.transaction(async (tx) => {
+    // Same per-owner lock as ensureSeeded, so a reset can't interleave with
+    // first-touch provisioning.
+    await tx.execute(
+      sql`SELECT pg_advisory_xact_lock(hashtext(${ownerId}))`,
+    );
+    await tx.delete(interactionEventsTable).where(eq(interactionEventsTable.ownerId, ownerId));
+    await tx.delete(comprehensionRecordsTable).where(eq(comprehensionRecordsTable.ownerId, ownerId));
+    await tx.delete(handoffsTable).where(eq(handoffsTable.ownerId, ownerId));
+    await tx.delete(conversationsTable).where(eq(conversationsTable.ownerId, ownerId));
+    await tx.delete(scenariosTable).where(eq(scenariosTable.ownerId, ownerId));
+    await tx.delete(serviceRequestsTable).where(eq(serviceRequestsTable.ownerId, ownerId));
+    await tx.delete(consentsTable).where(eq(consentsTable.ownerId, ownerId));
+    await tx.delete(aiAuditEntriesTable).where(eq(aiAuditEntriesTable.ownerId, ownerId));
+    await tx.delete(auditEventsTable).where(eq(auditEventsTable.ownerId, ownerId));
+    await seed(tx, ownerId);
     await tx.insert(auditEventsTable).values({
+      ownerId,
       timestamp: new Date(),
       actor: "Demo presenter",
       role: "admin",
       action: "Demo reset",
-      target: "All synthetic demo state",
-      detail: "Live demo data cleared and reseeded to the opening state.",
+      target: "This account's synthetic demo state",
+      detail: "Your demo data was cleared and reseeded to the opening state. Other accounts were untouched.",
       channel: "demo",
     });
   });

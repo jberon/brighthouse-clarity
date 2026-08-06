@@ -25,10 +25,17 @@ interface CuratedAnswer {
 const HIGH = "High — every statement above is grounded in the cited sections";
 const MEDIUM = "Medium — grounded in your documents, but your situation may involve details they don't cover";
 
+/**
+ * Deterministic advice boundary — shared with the generative path, where it
+ * runs BEFORE the model so decision questions never reach an LLM.
+ */
+export const ADVICE_PATTERN =
+  /\bshould i\b|good idea|recommend|advis(e|able)|advice|what would you do|best (choice|option|thing)|smart move|worth it\b/i;
+
 const ANSWERS: CuratedAnswer[] = [
   {
     id: "advice-boundary",
-    test: /\bshould i\b|good idea|recommend|advis(e|able)|advice|what would you do|best (choice|option|thing)|smart move|worth it\b/i,
+    test: ADVICE_PATTERN,
     content:
       "That's a decision question, and it deserves more than a document lookup — it depends on your health, your other income, and what you want the money to do. I'm built to explain what your contract says and show you the math, not to tell you what to choose. What I can do: run the numbers side by side in the scenario explorer, or send everything you've been looking at to Robert Chen so he can weigh in without you having to explain it again.",
     facts: [],
@@ -40,6 +47,26 @@ const ANSWERS: CuratedAnswer[] = [
       label: "Compare the options in the scenario explorer",
       target: "/explore",
       description: "Educational estimates using your contract's actual rules",
+    },
+  },
+  {
+    id: "ownership-transition",
+    test: /aquarian|acquisi|acquir|new owner|ownership|merger|being (sold|bought)|sale of (the )?company|who owns|company (is )?(sold|changing hands)|takeover/i,
+    content:
+      "You may have seen news that Brighthouse Financial's acquisition by Aquarian Capital is pending. Here's what your documents say matters for you: your contract's guarantees — the shield, the cap, and your lifetime income rider — are contractual obligations of the issuing insurance company itself. They don't change when the company's owner changes. The transaction can't close until state insurance regulators approve it, and their review exists to protect policyholders like you. There is nothing you need to do: your contract, your beneficiaries, and how you access your money all stay exactly as they are. If anything ever did require action, you'd be notified directly in writing.",
+    facts: [
+      "Your guarantees are obligations of the issuing insurer — unchanged by a change of ownership",
+      "State insurance regulators must approve the transaction before it closes",
+      "Nothing is required from you; any future action would come in writing",
+    ],
+    estimates: [],
+    citations: [REFS.transitionGuarantees(), REFS.transitionProcess(), REFS.transitionActions()],
+    confidence: HIGH,
+    refused: false,
+    nextAction: {
+      label: "Read the ownership transition guide",
+      target: "/documents",
+      description: "Plain-English answers to the most common questions",
     },
   },
   {

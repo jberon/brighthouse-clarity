@@ -37,8 +37,9 @@ An independent concept prototype of a personalized understanding-and-action laye
 
 ## Architecture decisions
 
-- **Deterministic over generative**: the assistant is curated retrieval + regex matching with citations and refusal boundaries — no LLM call — so every answer is auditable and the advice line is enforceable by construction.
-- **One synthetic world**: in-app "today" is Aug 6, 2026; Linda Walker (`linda-walker`) is the only live customer, Robert Chen (`robert-chen`) the only advisor. Personas are a client-side lens (localStorage), not auth.
+- **Generative with a deterministic cage**: `assistantAI.ts` answers with a real model (`gpt-5.6-terra` via the workspace AI integration) but inside hard guardrails — advice-refusal regex runs BEFORE the model, retrieval limits it to the synthetic corpus, citations are verified to exist, a post-generation advice scan runs, and ANY failure falls back to the curated engine in `assistant.ts`. Every answer (and refusal) is audited in `ai_audit_entries`.
+- **Real accounts, per-user worlds**: the whole API sits behind Replit Auth (cookie `sid` or `Authorization: Bearer <sid>`); every signed-in user gets an isolated copy of the synthetic world (owner_id on all 9 mutable tables), provisioned on first authenticated touch (`ensureSeeded`), reset scoped to the caller. For curl testing, insert a `users` + `sessions` row and pass the sid as a Bearer token.
+- **One synthetic world per owner**: in-app "today" is Aug 6, 2026; Linda Walker (`linda-walker`) is the only live customer, Robert Chen (`robert-chen`) the only advisor. Personas remain a client-side lens (localStorage) *within* your own sandbox — auth decides whose world, persona decides which surface.
 - **Live ripple**: submitting the beneficiary request flips Today status → ok, appears in the contract story, advisor dashboard, CX metrics narrative, and audit log — all derived from the same DB rows.
 - **Canonical IDs in pages**: customer pages fetch `CUSTOMER_ID`, advisor pages `ADVISOR_ID` (from `@/lib/store`) so deep links work in a fresh browser; `activePersonaId` is only UI chrome.
 - **OpenAPI spec uses `type: number` (never `integer`)** — orval emits zod-v4-only `.int()` calls that break the zod-3 workspace.
@@ -61,6 +62,8 @@ An independent concept prototype of a personalized understanding-and-action laye
 - Every page carries the "Independent concept demonstration — synthetic data" label; keep it on new surfaces.
 - Restart the API Server workflow after backend changes (no file watch).
 - `zod.parse()` strips unknown keys — intentional (e.g. INTENTS' internal `fields[]` never leaves the API).
+- **Live-pilot honesty rule**: `/insights/live-pilot` counts only activity with timestamps on/after the world's fixed "today" (Aug 6, 2026). Anything seeded into a demo world must be dated BEFORE that, or it pollutes the "measured, not modeled" band.
+- The OpenAPI spec must avoid `type: integer` and `format: email`/`format: uri` — orval emits zod-v4-only code for them and the workspace pins zod 3.
 
 ## Pointers
 

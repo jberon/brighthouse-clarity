@@ -4,6 +4,8 @@ import { z } from "zod/v4";
 
 export const serviceRequestsTable = pgTable("service_requests", {
   id: text("id").primaryKey(),
+  /** Auth user who owns this row — every signed-in user has an isolated world. */
+  ownerId: text("owner_id").notNull(),
   customerId: text("customer_id").notNull(),
   intentId: text("intent_id").notNull(),
   intentTitle: text("intent_title").notNull(),

@@ -145,6 +145,8 @@ export const DOC_TITLES: Record<string, string> = {
   "stmt-2025-q4": "Quarterly Statement — Q4 2025",
   "stmt-2025-q3": "Quarterly Statement — Q3 2025",
   "doc-confirm-2022": "Purchase Confirmation (April 2022)",
+  "doc-transition": "Ownership Transition — What It Means for Your Contract",
+  "doc-product-family": "Product Family Guide — Shield, SecureKey, and Companions",
 };
 
 export function ref(
@@ -193,6 +195,16 @@ export const REFS = {
   fees: () => ref("doc-prospectus", "sec-fees", "Fees and Charges", "p. 61"),
   risks: () => ref("doc-prospectus", "sec-risks", "Principal Risks", "p. 12"),
   glossary: () => ref("doc-guide", "sec-guide-glossary", "Plain-Language Glossary", "p. 8"),
+  transitionGuarantees: () =>
+    ref("doc-transition", "sec-transition-guarantees", "Your Guarantees Do Not Change", "p. 1"),
+  transitionProcess: () =>
+    ref("doc-transition", "sec-transition-process", "What Is Happening and When", "p. 2"),
+  transitionActions: () =>
+    ref("doc-transition", "sec-transition-actions", "What You Need To Do", "p. 3"),
+  shieldMechanics: () =>
+    ref("doc-product-family", "sec-shield-mechanics", "How Shield Level II Annuities Work", "p. 2"),
+  performanceLock: () =>
+    ref("doc-product-family", "sec-performance-lock", "The Performance Lock Feature", "p. 4"),
 };
 
 /* ------------------------------------------------------------------ */
@@ -261,6 +273,84 @@ interface WorldDocument {
 }
 
 export const DOCUMENTS: WorldDocument[] = [
+  {
+    id: "doc-transition",
+    title: DOC_TITLES["doc-transition"]!,
+    category: "Company updates",
+    docType: "Plain-language guide",
+    dateLabel: "Published August 4, 2026",
+    description:
+      "Brighthouse Financial's pending acquisition by Aquarian Capital, explained for contract owners: what changes, what can't change, and what — if anything — you need to do.",
+    sections: [
+      {
+        id: "sec-transition-guarantees",
+        heading: "Your Guarantees Do Not Change",
+        page: "p. 1",
+        content:
+          "The shield rate, cap rate, and lifetime income rider in contract BH-448-2210-S2 are contractual obligations of the issuing insurance company. A change in who owns that company does not amend, reduce, or reprice any term of your contract. The reserves the insurer is required by regulation to hold for your benefit remain in place through and after any change of ownership.",
+      },
+      {
+        id: "sec-transition-process",
+        heading: "What Is Happening and When",
+        page: "p. 2",
+        content:
+          "An acquisition of Brighthouse Financial by Aquarian Capital was announced in August 2025 and approved by stockholders. The transaction cannot close until state insurance regulators complete their review — a process designed specifically to protect policyholders. Until it closes, and after, the company continues normal operations: statements, service requests, income payments, and claims all proceed as usual.",
+      },
+      {
+        id: "sec-transition-actions",
+        heading: "What You Need To Do",
+        page: "p. 3",
+        content:
+          "Nothing. Your contract number, beneficiary designations, withdrawal rights, and how you access your money are all unchanged. If any step were ever required from you, you would be notified directly in writing. Be cautious of anyone who urges you to exchange or surrender a contract because of ownership news — that decision deserves the same careful, personal review as any other, with your financial professional.",
+      },
+      {
+        id: "sec-transition-contacts",
+        heading: "Questions and Who To Call",
+        page: "p. 4",
+        content:
+          "For what your documents say, ask the Clarity assistant — every answer cites its source. For what a decision would mean for you personally, talk to your financial professional, Robert Chen. For service matters, Contract Services is at (800) 555-0192, Monday–Friday, 8:30 AM – 6:30 PM ET.",
+      },
+    ],
+  },
+  {
+    id: "doc-product-family",
+    title: DOC_TITLES["doc-product-family"]!,
+    category: "Educational guides",
+    docType: "Product education",
+    dateLabel: "Updated July 15, 2026",
+    description:
+      "How the current product generation works — Shield Level II mechanics, the Performance Lock feature, SecureKey fixed indexed annuities, and income and long-term-care companions.",
+    sections: [
+      {
+        id: "sec-shield-mechanics",
+        heading: "How Shield Level II Annuities Work",
+        page: "p. 2",
+        content:
+          "Shield Level II annuities are registered index-linked annuities offered with 1-, 2-, 3-, and 6-year terms tracking indices such as the S&P 500, Russell 2000, MSCI EAFE, and Nasdaq-100. The Shield Rate — typically 10%, 15%, or 25% — is the portion of index loss the company absorbs at the end of a term. Growth is credited by one of several methods: a Cap Rate (up to a stated maximum), a Step Rate (a fixed credit if the index is flat or up), Step Rate Edge, or a Participation Rate. New rates are declared around the 1st and 15th of each month. Your contract is the 6-Year version tracking the S&P 500 with a 10% Shield Rate and an 18% Cap Rate.",
+      },
+      {
+        id: "sec-performance-lock",
+        heading: "The Performance Lock Feature",
+        page: "p. 4",
+        content:
+          "Newer Shield contracts include Performance Lock: once per term, the owner can lock in the current interim value, ending that term's market tracking early. Locking trades away the rest of the term's upside for certainty. Your 2022 contract predates this feature and does not include it — your outcome is measured once, at the end of your six-year term on March 31, 2028.",
+      },
+      {
+        id: "sec-securekey",
+        heading: "SecureKey Fixed Indexed Annuities",
+        page: "p. 6",
+        content:
+          "SecureKey is a fixed indexed annuity: principal is fully protected from index losses — the trade-off is lower growth potential than a Shield contract. An optional ReadyPay rider adds a guaranteed lifetime withdrawal benefit. Shield and SecureKey answer different needs: partial protection with more upside, versus full protection with less. Which fits a given person is a decision question for them and their financial professional.",
+      },
+      {
+        id: "sec-flexchoice-smartcare",
+        heading: "Income and Long-Term-Care Companions",
+        page: "p. 8",
+        content:
+          "The broader product family includes variable annuities with the FlexChoice Access lifetime income rider, and life insurance designed around long-term care: SmartCare, a hybrid policy that pairs a death benefit with long-term-care benefits, and SmartGuard Plus. These appear here for education only — this guide describes how products work, never which one anyone should choose.",
+      },
+    ],
+  },
   {
     id: "doc-contract",
     title: DOC_TITLES["doc-contract"]!,

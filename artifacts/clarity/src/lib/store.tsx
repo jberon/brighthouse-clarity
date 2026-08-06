@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { Persona, useListPersonas } from '@workspace/api-client-react';
+import { Persona, useListPersonas, getListPersonasQueryKey } from '@workspace/api-client-react';
+import { useAuth, type AuthUser } from '@workspace/replit-auth-web';
 
 interface AppStoreContextType {
   activePersonaId: string | null;
@@ -8,6 +9,10 @@ interface AppStoreContextType {
   simplifyPage: boolean;
   setSimplifyPage: (val: boolean) => void;
   personas: Persona[];
+  authUser: AuthUser | null;
+  authLoading: boolean;
+  login: () => void;
+  logout: () => void;
 }
 
 const AppStoreContext = createContext<AppStoreContextType | undefined>(undefined);
@@ -21,7 +26,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     return localStorage.getItem('clarity_simplify') === 'true';
   });
 
-  const { data: personas = [] } = useListPersonas();
+  const { user: authUser, isLoading: authLoading, login, logout } = useAuth();
+
+  // Only fetch world data once signed in — every API surface is account-scoped.
+  const { data: personas = [] } = useListPersonas({
+    query: { queryKey: getListPersonasQueryKey(), enabled: !!authUser },
+  });
   const activePersona = personas.find(p => p.id === activePersonaId) || null;
 
   const setActivePersonaId = (id: string | null) => {
@@ -46,7 +56,11 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         setActivePersonaId,
         simplifyPage,
         setSimplifyPage,
-        personas
+        personas,
+        authUser,
+        authLoading,
+        login,
+        logout
       }}
     >
       {children}

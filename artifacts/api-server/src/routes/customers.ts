@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import {
   GetContractStoryResponse,
   GetDocumentResponse,
@@ -18,6 +18,7 @@ import {
   scenariosTable,
   serviceRequestsTable,
 } from "@workspace/db";
+import { requireOwner } from "../lib/owner";
 import {
   buildContractStory,
   buildProfile,
@@ -35,17 +36,17 @@ function withSyntheticLabel<T extends object>(doc: T): T & { syntheticLabel: str
   return { ...doc, syntheticLabel: SYNTHETIC_DOC_LABEL };
 }
 
-async function liveState(customerId: string) {
+async function liveState(ownerId: string, customerId: string) {
   const [requests, scenarios] = await Promise.all([
     db
       .select()
       .from(serviceRequestsTable)
-      .where(eq(serviceRequestsTable.customerId, customerId))
+      .where(and(eq(serviceRequestsTable.ownerId, ownerId), eq(serviceRequestsTable.customerId, customerId)))
       .orderBy(desc(serviceRequestsTable.createdAt)),
     db
       .select()
       .from(scenariosTable)
-      .where(eq(scenariosTable.customerId, customerId))
+      .where(and(eq(scenariosTable.ownerId, ownerId), eq(scenariosTable.customerId, customerId)))
       .orderBy(desc(scenariosTable.createdAt)),
   ]);
   return { requests, scenarios };
@@ -56,26 +57,31 @@ function knownCustomer(customerId: string): boolean {
 }
 
 router.get("/customers/:customerId/today", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const { customerId } = req.params;
   if (!knownCustomer(customerId)) {
     res.status(404).json({ error: "Unknown customer" });
     return;
   }
-  const state = await liveState(customerId);
+  const state = await liveState(ownerId, customerId);
   res.json(GetTodaySummaryResponse.parse(buildTodaySummary(state)));
 });
 
 router.get("/customers/:customerId/contract", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const { customerId } = req.params;
   if (!knownCustomer(customerId)) {
     res.status(404).json({ error: "Unknown customer" });
     return;
   }
-  const state = await liveState(customerId);
+  const state = await liveState(ownerId, customerId);
   res.json(GetContractStoryResponse.parse(buildContractStory(state)));
 });
 
 router.get("/customers/:customerId/statements", (req, res) => {
+  if (!requireOwner(req, res)) return;
   if (!knownCustomer(req.params.customerId)) {
     res.status(404).json({ error: "Unknown customer" });
     return;
@@ -84,6 +90,7 @@ router.get("/customers/:customerId/statements", (req, res) => {
 });
 
 router.get("/customers/:customerId/statements/:statementId", (req, res) => {
+  if (!requireOwner(req, res)) return;
   const explanation = buildStatementExplanation(req.params.statementId);
   if (!knownCustomer(req.params.customerId) || !explanation) {
     res.status(404).json({ error: "Statement not found" });
@@ -93,6 +100,7 @@ router.get("/customers/:customerId/statements/:statementId", (req, res) => {
 });
 
 router.get("/customers/:customerId/documents", (req, res) => {
+  if (!requireOwner(req, res)) return;
   if (!knownCustomer(req.params.customerId)) {
     res.status(404).json({ error: "Unknown customer" });
     return;
@@ -101,6 +109,7 @@ router.get("/customers/:customerId/documents", (req, res) => {
 });
 
 router.get("/documents/:documentId", (req, res) => {
+  if (!requireOwner(req, res)) return;
   const doc = DOCUMENTS.find((d) => d.id === req.params.documentId);
   if (!doc) {
     res.status(404).json({ error: "Document not found" });
@@ -110,26 +119,33 @@ router.get("/documents/:documentId", (req, res) => {
 });
 
 router.get("/customers/:customerId/profile", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const { customerId } = req.params;
   if (!knownCustomer(customerId)) {
     res.status(404).json({ error: "Unknown customer" });
     return;
   }
   const [state, consents] = await Promise.all([
-    liveState(customerId),
-    db.select().from(consentsTable).where(eq(consentsTable.customerId, customerId)),
+    liveState(ownerId, customerId),
+    db
+      .select()
+      .from(consentsTable)
+      .where(and(eq(consentsTable.ownerId, ownerId), eq(consentsTable.customerId, customerId))),
   ]);
   res.json(GetProfileResponse.parse(buildProfile(state, consents)));
 });
 
 router.patch("/customers/:customerId/consents", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const { customerId } = req.params;
   if (!knownCustomer(customerId)) {
     res.status(404).json({ error: "Unknown customer" });
     return;
   }
   const body = UpdateConsentBody.parse(req.body);
-  const rowId = `${customerId}:${body.consentId}`;
+  const rowId = `${ownerId}:${body.consentId}`;
   const [updated] = await db
     .update(consentsTable)
     .set({ granted: body.granted, updatedAt: new Date() })
@@ -140,6 +156,7 @@ router.patch("/customers/:customerId/consents", async (req, res) => {
     return;
   }
   await db.insert(auditEventsTable).values({
+    ownerId,
     timestamp: new Date(),
     actor: "Linda Walker",
     role: "customer",

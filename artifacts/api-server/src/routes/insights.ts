@@ -1,7 +1,8 @@
 import { Router, type IRouter } from "express";
-import { desc } from "drizzle-orm";
+import { count, desc, eq, gte } from "drizzle-orm";
 import {
   GetAdvisorChannelResponse,
+  GetLivePilotResponse,
   GetInsightsFrictionResponse,
   GetInsightsFunnelResponse,
   GetInsightsOverviewResponse,
@@ -9,7 +10,15 @@ import {
   ListJourneysResponse,
   ListOpportunitiesResponse,
 } from "@workspace/api-zod";
-import { db, interactionEventsTable } from "@workspace/db";
+import {
+  aiAuditEntriesTable,
+  db,
+  interactionEventsTable,
+  scenariosTable,
+  serviceRequestsTable,
+  usersTable,
+} from "@workspace/db";
+import { requireOwner } from "../lib/owner";
 import {
   ADVISOR_CHANNEL,
   FRICTION,
@@ -23,6 +32,14 @@ import {
 } from "../lib/clarity/insights";
 
 const router: IRouter = Router();
+
+/**
+ * The pilot's fixed start instant — the synthetic world's "today". Everything
+ * seeded into a demo world is deliberately dated before this, so live-pilot
+ * counts taken from here forward contain only real user activity, and the
+ * cutoff never drifts as the real calendar advances.
+ */
+const PILOT_START = new Date("2026-08-06T00:00:00.000Z");
 
 const BASELINE_SIGNALS = [
   {
@@ -57,10 +74,15 @@ function formatTime(d: Date): string {
   });
 }
 
-router.get("/insights/overview", async (_req, res) => {
+router.get("/insights/overview", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
+  // Live signals are strictly the caller's own activity — the only
+  // cross-account surface is /insights/live-pilot, which exposes bare counts.
   const events = await db
     .select()
     .from(interactionEventsTable)
+    .where(eq(interactionEventsTable.ownerId, ownerId))
     .orderBy(desc(interactionEventsTable.createdAt))
     .limit(8);
 
@@ -90,28 +112,95 @@ router.get("/insights/overview", async (_req, res) => {
   );
 });
 
-router.get("/insights/funnel", (_req, res) => {
+router.get("/insights/funnel", (req, res) => {
+  if (!requireOwner(req, res)) return;
   res.json(GetInsightsFunnelResponse.parse(FUNNEL));
 });
 
-router.get("/insights/friction", (_req, res) => {
+router.get("/insights/friction", (req, res) => {
+  if (!requireOwner(req, res)) return;
   res.json(GetInsightsFrictionResponse.parse(FRICTION));
 });
 
-router.get("/insights/voice", (_req, res) => {
+router.get("/insights/voice", (req, res) => {
+  if (!requireOwner(req, res)) return;
   res.json(GetInsightsVoiceResponse.parse(VOICE));
 });
 
-router.get("/insights/opportunities", (_req, res) => {
+router.get("/insights/opportunities", (req, res) => {
+  if (!requireOwner(req, res)) return;
   res.json(ListOpportunitiesResponse.parse(OPPORTUNITIES));
 });
 
-router.get("/insights/journeys", (_req, res) => {
+router.get("/insights/journeys", (req, res) => {
+  if (!requireOwner(req, res)) return;
   res.json(ListJourneysResponse.parse(JOURNEYS));
 });
 
-router.get("/insights/advisor-channel", (_req, res) => {
+router.get("/insights/advisor-channel", (req, res) => {
+  if (!requireOwner(req, res)) return;
   res.json(GetAdvisorChannelResponse.parse(ADVISOR_CHANNEL));
+});
+
+router.get("/insights/live-pilot", async (req, res) => {
+  if (!requireOwner(req, res)) return;
+  const liveSince = PILOT_START;
+  const [owners, events, answers, requestRows, scenarioRows] = await Promise.all([
+    db.select({ n: count() }).from(usersTable),
+    db.select({ n: count() }).from(interactionEventsTable),
+    db
+      .select({ n: count() })
+      .from(aiAuditEntriesTable)
+      .where(gte(aiAuditEntriesTable.timestamp, liveSince)),
+    db
+      .select({ n: count() })
+      .from(serviceRequestsTable)
+      .where(gte(serviceRequestsTable.createdAt, liveSince)),
+    db
+      .select({ n: count() })
+      .from(scenariosTable)
+      .where(gte(scenariosTable.createdAt, liveSince)),
+  ]);
+  const fmt = (v: number | null | undefined) => String(v ?? 0);
+  res.json(
+    GetLivePilotResponse.parse({
+      label: "Live pilot telemetry — real usage of this prototype",
+      caveat:
+        "Real counts from signed-in accounts in this deployment, each with its own isolated demo world. Seeded demo history is excluded — only activity since the pilot began is counted. Small numbers, honestly measured.",
+      stats: [
+        {
+          id: "evaluators",
+          label: "Pilot accounts",
+          value: fmt(owners[0]?.n),
+          detail: "Signed-in users, each provisioned with an isolated demo world",
+        },
+        {
+          id: "events",
+          label: "Interactions captured",
+          value: fmt(events[0]?.n),
+          detail: "Screens, guided flows, scenarios, and questions across all pilot accounts",
+        },
+        {
+          id: "answers",
+          label: "Assistant answers logged",
+          value: fmt(answers[0]?.n),
+          detail: "Every answer grounded, cited, and written to the AI audit trail — refusals included",
+        },
+        {
+          id: "requests",
+          label: "Service requests tracked",
+          value: fmt(requestRows[0]?.n),
+          detail: "Digital-first requests moving through plain-English status tracking",
+        },
+        {
+          id: "scenarios",
+          label: "Scenarios explored",
+          value: fmt(scenarioRows[0]?.n),
+          detail: "Educational what-if estimates run through the deterministic rules engine",
+        },
+      ],
+    }),
+  );
 });
 
 export default router;

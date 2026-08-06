@@ -7,3 +7,4 @@ export * from "./interactionEvents";
 export * from "./comprehensionRecords";
 export * from "./auditEvents";
 export * from "./aiAuditEntries";
+export * from "./auth";

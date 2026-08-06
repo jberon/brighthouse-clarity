@@ -21,7 +21,7 @@ interface ShellProps {
 }
 
 export function Shell({ children }: ShellProps) {
-  const { activePersona, simplifyPage, setSimplifyPage, personas, setActivePersonaId } = useAppStore();
+  const { activePersona, simplifyPage, setSimplifyPage, personas, setActivePersonaId, authUser, logout } = useAppStore();
   const [, setLocation] = useLocation();
 
   useEffect(() => {
@@ -156,15 +156,18 @@ export function Shell({ children }: ShellProps) {
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuContent align="end" className="w-64">
               <DropdownMenuLabel>
                 <div className="flex flex-col space-y-1">
                   <p className="text-sm font-medium leading-none">{activePersona.name}</p>
                   <p className="text-xs leading-none text-muted-foreground">{activePersona.title}</p>
+                  <p className="text-xs leading-none text-muted-foreground pt-1.5 border-t mt-1.5">
+                    Your account: {authUser?.firstName || authUser?.email || 'Signed in'} · private world
+                  </p>
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-xs text-muted-foreground uppercase tracking-wider">Switch Role</DropdownMenuLabel>
+              <DropdownMenuLabel className="text-xs text-muted-foreground uppercase tracking-wider">Switch View</DropdownMenuLabel>
               {personas.map(p => (
                 <DropdownMenuItem
                   key={p.id}
@@ -181,7 +184,10 @@ export function Shell({ children }: ShellProps) {
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => { setActivePersonaId(null); setLocation('/'); }} className="text-destructive cursor-pointer">
+              <DropdownMenuItem onClick={() => { setActivePersonaId(null); setLocation('/'); }} className="cursor-pointer">
+                Leave demo view
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={logout} className="text-destructive cursor-pointer">
                 Sign out
               </DropdownMenuItem>
             </DropdownMenuContent>

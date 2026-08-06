@@ -28,7 +28,7 @@ export default function DemoPage() {
         // Drop every cached server response so no pre-reset data (drafts, attention items,
         // audit entries) survives the reset anywhere in the app.
         queryClient.invalidateQueries();
-        toast({ title: "Demo environment reset", description: "All synthetic data restored to baseline." });
+        toast({ title: "Your world has been reset", description: "Your private copy of the synthetic world is back to baseline — other accounts are untouched." });
         setCurrentStepIdx(0);
         setActivePersonaId(null);
       }
@@ -43,7 +43,7 @@ export default function DemoPage() {
           <p className="text-muted-foreground">{script.subtitle}</p>
         </div>
         <Button variant="outline" onClick={handleReset} disabled={resetMutation.isPending} className="bg-white">
-          <RefreshCw className="w-4 h-4 mr-2" /> Reset Environment
+          <RefreshCw className="w-4 h-4 mr-2" /> Reset my world
         </Button>
       </div>
 

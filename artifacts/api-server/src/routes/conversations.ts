@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import {
   CreateConversationBody,
   CreateConversationResponse,
@@ -22,7 +22,9 @@ import {
   scenariosTable,
   serviceRequestsTable,
 } from "@workspace/db";
-import { answerQuestion, auditFor, userMessage } from "../lib/clarity/assistant";
+import { userMessage } from "../lib/clarity/assistant";
+import { respondTo } from "../lib/clarity/assistantAI";
+import { requireOwner } from "../lib/owner";
 import { newId } from "../lib/clarity/ids";
 import {
   buildHandoffData,
@@ -37,20 +39,25 @@ const router: IRouter = Router();
 /* ------------------------------- conversations ------------------------------- */
 
 router.get("/customers/:customerId/conversations", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const rows = await db
     .select()
     .from(conversationsTable)
-    .where(eq(conversationsTable.customerId, req.params.customerId))
+    .where(and(eq(conversationsTable.ownerId, ownerId), eq(conversationsTable.customerId, req.params.customerId)))
     .orderBy(desc(conversationsTable.createdAt));
   res.json(ListConversationsResponse.parse(rows.map(serializeConversation)));
 });
 
 router.post("/customers/:customerId/conversations", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const body = CreateConversationBody.parse(req.body ?? {});
   const [row] = await db
     .insert(conversationsTable)
     .values({
       id: newId("conv"),
+      ownerId,
       customerId: req.params.customerId,
       topic: body.topic ?? null,
       messages: [],
@@ -60,10 +67,12 @@ router.post("/customers/:customerId/conversations", async (req, res) => {
 });
 
 router.get("/conversations/:conversationId", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const [row] = await db
     .select()
     .from(conversationsTable)
-    .where(eq(conversationsTable.id, req.params.conversationId));
+    .where(and(eq(conversationsTable.ownerId, ownerId), eq(conversationsTable.id, req.params.conversationId)));
   if (!row) {
     res.status(404).json({ error: "Conversation not found" });
     return;
@@ -72,11 +81,13 @@ router.get("/conversations/:conversationId", async (req, res) => {
 });
 
 router.post("/conversations/:conversationId/messages", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const body = SendMessageBody.parse(req.body);
   const [row] = await db
     .select()
     .from(conversationsTable)
-    .where(eq(conversationsTable.id, req.params.conversationId));
+    .where(and(eq(conversationsTable.ownerId, ownerId), eq(conversationsTable.id, req.params.conversationId)));
   if (!row) {
     res.status(404).json({ error: "Conversation not found" });
     return;
@@ -84,8 +95,9 @@ router.post("/conversations/:conversationId/messages", async (req, res) => {
 
   const question = body.content.trim();
   const uMsg = userMessage(question);
-  const aMsg = answerQuestion(question);
-  const messages = [...(((row.messages ?? []) as ChatMessage[])), uMsg, aMsg];
+  const prior = (row.messages ?? []) as ChatMessage[];
+  const { message: aMsg, audit } = await respondTo(question, prior);
+  const messages = [...prior, uMsg, aMsg];
 
   await Promise.all([
     db
@@ -93,10 +105,12 @@ router.post("/conversations/:conversationId/messages", async (req, res) => {
       .set({ messages, topic: row.topic ?? question.slice(0, 60) })
       .where(eq(conversationsTable.id, row.id)),
     db.insert(aiAuditEntriesTable).values({
+      ownerId,
       timestamp: new Date(),
-      ...auditFor(question, aMsg),
+      ...audit,
     }),
     db.insert(interactionEventsTable).values({
+      ownerId,
       customerId: row.customerId,
       eventType: aMsg.refused ? "assistant_refusal" : "message_sent",
       route: "/assistant",
@@ -112,15 +126,19 @@ router.post("/conversations/:conversationId/messages", async (req, res) => {
 /* --------------------------------- handoffs --------------------------------- */
 
 router.get("/customers/:customerId/handoffs", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const rows = await db
     .select()
     .from(handoffsTable)
-    .where(eq(handoffsTable.customerId, req.params.customerId))
+    .where(and(eq(handoffsTable.ownerId, ownerId), eq(handoffsTable.customerId, req.params.customerId)))
     .orderBy(desc(handoffsTable.createdAt));
   res.json(ListHandoffsResponse.parse(rows.map(serializeHandoff)));
 });
 
 router.post("/customers/:customerId/handoffs", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const { customerId } = req.params;
   const body = CreateHandoffBody.parse(req.body);
   if (!body.consent) {
@@ -134,12 +152,12 @@ router.post("/customers/:customerId/handoffs", async (req, res) => {
     db
       .select()
       .from(scenariosTable)
-      .where(eq(scenariosTable.customerId, customerId))
+      .where(and(eq(scenariosTable.ownerId, ownerId), eq(scenariosTable.customerId, customerId)))
       .orderBy(desc(scenariosTable.createdAt)),
     db
       .select()
       .from(serviceRequestsTable)
-      .where(eq(serviceRequestsTable.customerId, customerId))
+      .where(and(eq(serviceRequestsTable.ownerId, ownerId), eq(serviceRequestsTable.customerId, customerId)))
       .orderBy(desc(serviceRequestsTable.createdAt)),
   ]);
 
@@ -159,6 +177,7 @@ router.post("/customers/:customerId/handoffs", async (req, res) => {
     .insert(handoffsTable)
     .values({
       id: newId("hoff"),
+      ownerId,
       customerId,
       advisorId: ADVISOR_ID,
       data,
@@ -167,12 +186,14 @@ router.post("/customers/:customerId/handoffs", async (req, res) => {
 
   await Promise.all([
     db.insert(interactionEventsTable).values({
+      ownerId,
       customerId,
       eventType: "handoff_created",
       route: "/assistant",
       metadata: { kind: data.kind },
     }),
     db.insert(auditEventsTable).values({
+      ownerId,
       timestamp: new Date(),
       actor: "Linda Walker",
       role: "customer",
@@ -188,10 +209,12 @@ router.post("/customers/:customerId/handoffs", async (req, res) => {
 });
 
 router.get("/handoffs/:handoffId", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const [row] = await db
     .select()
     .from(handoffsTable)
-    .where(eq(handoffsTable.id, req.params.handoffId));
+    .where(and(eq(handoffsTable.ownerId, ownerId), eq(handoffsTable.id, req.params.handoffId)));
   if (!row) {
     res.status(404).json({ error: "Handoff not found" });
     return;

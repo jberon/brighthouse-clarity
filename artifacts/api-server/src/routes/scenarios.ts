@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import {
   ListScenarioTypesResponse,
   ListScenariosResponse,
@@ -17,6 +17,7 @@ import {
   serviceRequestsTable,
 } from "@workspace/db";
 import { newId } from "../lib/clarity/ids";
+import { requireOwner } from "../lib/owner";
 import { runScenario, SCENARIO_TYPES } from "../lib/clarity/rules";
 import {
   buildHandoffData,
@@ -33,15 +34,19 @@ router.get("/scenario-types", (_req, res) => {
 });
 
 router.get("/customers/:customerId/scenarios", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const rows = await db
     .select()
     .from(scenariosTable)
-    .where(eq(scenariosTable.customerId, req.params.customerId))
+    .where(and(eq(scenariosTable.ownerId, ownerId), eq(scenariosTable.customerId, req.params.customerId)))
     .orderBy(desc(scenariosTable.createdAt));
   res.json(ListScenariosResponse.parse(rows.map(serializeScenario)));
 });
 
 router.post("/customers/:customerId/scenarios", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const { customerId } = req.params;
   const body = RunScenarioBody.parse(req.body);
   const type = SCENARIO_TYPES.find((t) => t.id === body.scenarioTypeId);
@@ -54,6 +59,7 @@ router.post("/customers/:customerId/scenarios", async (req, res) => {
     .insert(scenariosTable)
     .values({
       id: newId("scn"),
+      ownerId,
       customerId,
       scenarioTypeId: body.scenarioTypeId,
       result,
@@ -63,12 +69,14 @@ router.post("/customers/:customerId/scenarios", async (req, res) => {
     .returning();
   await Promise.all([
     db.insert(interactionEventsTable).values({
+      ownerId,
       customerId,
       eventType: "scenario_run",
       route: "/explore",
       metadata: { scenarioTypeId: body.scenarioTypeId },
     }),
     db.insert(auditEventsTable).values({
+      ownerId,
       timestamp: new Date(),
       actor: "Linda Walker",
       role: "customer",
@@ -84,6 +92,8 @@ router.post("/customers/:customerId/scenarios", async (req, res) => {
 router.post(
   "/customers/:customerId/scenarios/:scenarioId/share",
   async (req, res) => {
+    const ownerId = requireOwner(req, res);
+    if (!ownerId) return;
     const { customerId, scenarioId } = req.params;
     const body = ShareScenarioBody.parse(req.body);
     if (!body.consent) {
@@ -95,7 +105,7 @@ router.post(
     const [scenario] = await db
       .select()
       .from(scenariosTable)
-      .where(eq(scenariosTable.id, scenarioId));
+      .where(and(eq(scenariosTable.ownerId, ownerId), eq(scenariosTable.id, scenarioId)));
     if (!scenario || scenario.customerId !== customerId) {
       res.status(404).json({ error: "Scenario not found" });
       return;
@@ -103,14 +113,14 @@ router.post(
     const [updated] = await db
       .update(scenariosTable)
       .set({ sharedWithAdvisor: true, sharedNote: body.note ?? null })
-      .where(eq(scenariosTable.id, scenarioId))
+      .where(and(eq(scenariosTable.ownerId, ownerId), eq(scenariosTable.id, scenarioId)))
       .returning();
 
     const result = scenario.result as ScenarioResultPayload;
     const requests = await db
       .select()
       .from(serviceRequestsTable)
-      .where(eq(serviceRequestsTable.customerId, customerId));
+      .where(and(eq(serviceRequestsTable.ownerId, ownerId), eq(serviceRequestsTable.customerId, customerId)));
     const data = buildHandoffData({
       question: `Sharing a scenario with you: ${result.title}`,
       kind: "advisor_question",
@@ -126,6 +136,7 @@ router.post(
       .insert(handoffsTable)
       .values({
         id: newId("hoff"),
+        ownerId,
         customerId,
         advisorId: ADVISOR_ID,
         data,
@@ -134,12 +145,14 @@ router.post(
 
     await Promise.all([
       db.insert(interactionEventsTable).values({
+        ownerId,
         customerId,
         eventType: "scenario_shared",
         route: "/explore",
         metadata: { scenarioId },
       }),
       db.insert(auditEventsTable).values({
+        ownerId,
         timestamp: new Date(),
         actor: "Linda Walker",
         role: "customer",

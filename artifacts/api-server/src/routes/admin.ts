@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import {
   ListAccessRolesResponse,
   ListAiAuditEntriesResponse,
@@ -7,18 +7,23 @@ import {
   ListProductRulesResponse,
 } from "@workspace/api-zod";
 import { aiAuditEntriesTable, auditEventsTable, db } from "@workspace/db";
+import { requireOwner } from "../lib/owner";
 import { ACCESS_ROLES, PRODUCT_RULES } from "../lib/clarity/world";
 
 const router: IRouter = Router();
 
-router.get("/admin/product-rules", (_req, res) => {
+router.get("/admin/product-rules", (req, res) => {
+  if (!requireOwner(req, res)) return;
   res.json(ListProductRulesResponse.parse(PRODUCT_RULES));
 });
 
-router.get("/admin/ai-audit", async (_req, res) => {
+router.get("/admin/ai-audit", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const rows = await db
     .select()
     .from(aiAuditEntriesTable)
+    .where(eq(aiAuditEntriesTable.ownerId, ownerId))
     .orderBy(desc(aiAuditEntriesTable.timestamp))
     .limit(100);
   res.json(
@@ -39,10 +44,13 @@ router.get("/admin/ai-audit", async (_req, res) => {
   );
 });
 
-router.get("/admin/audit-log", async (_req, res) => {
+router.get("/admin/audit-log", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   const rows = await db
     .select()
     .from(auditEventsTable)
+    .where(eq(auditEventsTable.ownerId, ownerId))
     .orderBy(desc(auditEventsTable.timestamp))
     .limit(200);
   res.json(
@@ -61,7 +69,8 @@ router.get("/admin/audit-log", async (_req, res) => {
   );
 });
 
-router.get("/admin/access", (_req, res) => {
+router.get("/admin/access", (req, res) => {
+  if (!requireOwner(req, res)) return;
   res.json(ListAccessRolesResponse.parse(ACCESS_ROLES));
 });
 

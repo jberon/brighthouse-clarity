@@ -4,6 +4,8 @@ import { z } from "zod/v4";
 
 export const scenariosTable = pgTable("scenarios", {
   id: text("id").primaryKey(),
+  /** Auth user who owns this row — every signed-in user has an isolated world. */
+  ownerId: text("owner_id").notNull(),
   customerId: text("customer_id").notNull(),
   scenarioTypeId: text("scenario_type_id").notNull(),
   /** Full ScenarioResult payload as returned by the rules engine. */

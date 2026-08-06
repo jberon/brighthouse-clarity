@@ -4,6 +4,8 @@ import { z } from "zod/v4";
 
 export const handoffsTable = pgTable("handoffs", {
   id: text("id").primaryKey(),
+  /** Auth user who owns this row — every signed-in user has an isolated world. */
+  ownerId: text("owner_id").notNull(),
   customerId: text("customer_id").notNull(),
   advisorId: text("advisor_id").notNull(),
   /** Full Handoff payload (kind, status, summary, facts, citations, ...). */

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import {
   CreateClientExplanationBody,
   CreateClientExplanationResponse,
@@ -15,6 +15,7 @@ import {
   scenariosTable,
   serviceRequestsTable,
 } from "@workspace/db";
+import { requireOwner } from "../lib/owner";
 import {
   buildAdvisorDashboard,
   buildClientDetail,
@@ -26,44 +27,50 @@ import { CUSTOMER_ID } from "../lib/clarity/world";
 
 const router: IRouter = Router();
 
-async function advisorLiveState(): Promise<AdvisorLiveState> {
+async function advisorLiveState(ownerId: string): Promise<AdvisorLiveState> {
   const [requests, scenarios, conversations, handoffs] = await Promise.all([
     db
       .select()
       .from(serviceRequestsTable)
-      .where(eq(serviceRequestsTable.customerId, CUSTOMER_ID))
+      .where(and(eq(serviceRequestsTable.ownerId, ownerId), eq(serviceRequestsTable.customerId, CUSTOMER_ID)))
       .orderBy(desc(serviceRequestsTable.createdAt)),
     db
       .select()
       .from(scenariosTable)
-      .where(eq(scenariosTable.customerId, CUSTOMER_ID))
+      .where(and(eq(scenariosTable.ownerId, ownerId), eq(scenariosTable.customerId, CUSTOMER_ID)))
       .orderBy(desc(scenariosTable.createdAt)),
     db
       .select()
       .from(conversationsTable)
-      .where(eq(conversationsTable.customerId, CUSTOMER_ID))
+      .where(and(eq(conversationsTable.ownerId, ownerId), eq(conversationsTable.customerId, CUSTOMER_ID)))
       .orderBy(desc(conversationsTable.createdAt)),
     db
       .select()
       .from(handoffsTable)
-      .where(eq(handoffsTable.customerId, CUSTOMER_ID))
+      .where(and(eq(handoffsTable.ownerId, ownerId), eq(handoffsTable.customerId, CUSTOMER_ID)))
       .orderBy(desc(handoffsTable.createdAt)),
   ]);
   return { requests, scenarios, conversations, handoffs };
 }
 
-router.get("/advisors/:advisorId/dashboard", async (_req, res) => {
-  const state = await advisorLiveState();
+router.get("/advisors/:advisorId/dashboard", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
+  const state = await advisorLiveState(ownerId);
   res.json(GetAdvisorDashboardResponse.parse(buildAdvisorDashboard(state)));
 });
 
-router.get("/advisors/:advisorId/clients", async (_req, res) => {
-  const state = await advisorLiveState();
+router.get("/advisors/:advisorId/clients", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
+  const state = await advisorLiveState(ownerId);
   res.json(ListAdvisorClientsResponse.parse(listClients(state)));
 });
 
 router.get("/advisors/:advisorId/clients/:customerId", async (req, res) => {
-  const state = await advisorLiveState();
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
+  const state = await advisorLiveState(ownerId);
   const detail = buildClientDetail(req.params.customerId, state);
   if (!detail) {
     res.status(404).json({ error: "Client not found" });
@@ -75,9 +82,12 @@ router.get("/advisors/:advisorId/clients/:customerId", async (req, res) => {
 router.post(
   "/advisors/:advisorId/clients/:customerId/explanations",
   async (req, res) => {
+    const ownerId = requireOwner(req, res);
+    if (!ownerId) return;
     const body = CreateClientExplanationBody.parse(req.body);
     const explanation = buildClientExplanation(body.topic, body.audienceNote);
     await db.insert(aiAuditEntriesTable).values({
+      ownerId,
       timestamp: new Date(),
       question: `Advisor explanation draft: ${body.topic}`,
       answerSummary:

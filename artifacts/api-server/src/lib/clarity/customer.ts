@@ -150,6 +150,16 @@ export function buildTodaySummary(state: LiveState) {
       dueDate: null,
     });
   }
+  attentionItems.push({
+    id: "att-transition-news",
+    title: "In the news: Brighthouse's planned change of ownership",
+    detail:
+      "You may have seen coverage of the pending Aquarian transaction. Your guarantees are written into your contract and do not change with a change of owner — and there is nothing you need to do. Ask the assistant what it means for you, in plain English.",
+    severity: "info",
+    actionLabel: "Ask what this means for me",
+    actionTarget: "/assistant",
+    dueDate: null,
+  });
 
   const today = todayIso();
   const daysToAnniversary = daysBetween(today, "2027-04-01");
