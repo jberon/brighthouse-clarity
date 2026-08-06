@@ -64,7 +64,7 @@ export default function Slide6Scoreboard() {
           The honest caveat: these are simulated targets, not results. Each has
           a formula, an instrument, and a falsifying condition. The live product
           draws the line on screen — a "Measured, not modeled" band reports only
-          what signed-in users of this prototype have actually done.
+          what real visitors to this prototype have actually done.
         </p>
       </div>
 

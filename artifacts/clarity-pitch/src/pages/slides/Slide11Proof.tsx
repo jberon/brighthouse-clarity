@@ -15,10 +15,11 @@ export default function Slide11Proof() {
       <div className="absolute left-[7vw] right-[7vw] top-[23.5vh] space-y-[1.5vh]">
         <div className="bg-white rounded-md border border-primary/10 px-[2vw] py-[1.4vh] shadow-sm flex items-center justify-between gap-[2vw]">
           <p className="font-body text-[1.55vw] leading-[1.4] text-primary">
-            Sign in, and a private copy of the demo world is provisioned for you
+            Sign in or explore as a guest — a private demo world is provisioned
+            either way
           </p>
           <p className="font-body font-semibold uppercase tracking-[0.18em] text-[1.15vw] text-teal shrink-0">
-            Landing → Sign in and try it
+            Landing → Try it
           </p>
         </div>
         <div className="bg-white rounded-md border border-primary/10 px-[2vw] py-[1.4vh] shadow-sm flex items-center justify-between gap-[2vw]">
@@ -49,7 +50,7 @@ export default function Slide11Proof() {
         </div>
         <div className="bg-white rounded-md border border-primary/10 px-[2vw] py-[1.4vh] shadow-sm flex items-center justify-between gap-[2vw]">
           <p className="font-body text-[1.55vw] leading-[1.4] text-primary">
-            "Measured, not modeled" — live counts from real sign-ins to this
+            "Measured, not modeled" — live counts from real sign-ins and guest sessions in this
             prototype
           </p>
           <p className="font-body font-semibold uppercase tracking-[0.18em] text-[1.15vw] text-teal shrink-0">

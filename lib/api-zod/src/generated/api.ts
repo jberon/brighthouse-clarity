@@ -27,6 +27,21 @@ export const GetCurrentAuthUserResponse = zod.object({
 
 
 /**
+ * Creates a throwaway guest user with its own private copy of the synthetic world and sets the session cookie. Exists so evaluators can explore the prototype without going through OIDC login.
+ * @summary Start a guest demo session without an account
+ */
+export const StartGuestSessionResponse = zod.object({
+  "user": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string().nullable(),
+  "firstName": zod.string().nullable(),
+  "lastName": zod.string().nullable(),
+  "profileImageUrl": zod.string().nullable()
+}),zod.null()])
+})
+
+
+/**
  * @summary Start the browser OIDC login flow
  */
 export const BeginBrowserLoginQueryParams = zod.object({

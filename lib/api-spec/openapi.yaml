@@ -37,6 +37,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthUserEnvelope'
+  /auth/guest:
+    post:
+      tags: [Auth]
+      operationId: startGuestSession
+      summary: Start a guest demo session without an account
+      description: >-
+        Creates a throwaway guest user with its own private copy of the
+        synthetic world and sets the session cookie. Exists so evaluators can
+        explore the prototype without going through OIDC login.
+      responses:
+        '200':
+          description: Guest session created and session cookie set.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUserEnvelope'
   /login:
     get:
       tags: [Auth]

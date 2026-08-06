@@ -1,10 +1,14 @@
+import crypto from 'crypto';
+
 import {
   ExchangeMobileAuthorizationCodeBody,
   ExchangeMobileAuthorizationCodeResponse,
   GetCurrentAuthUserResponse,
   LogoutMobileSessionResponse,
+  StartGuestSessionResponse,
 } from '@workspace/api-zod';
 import { db, usersTable } from '@workspace/db';
+import { sql } from 'drizzle-orm';
 import { Router, type IRouter, type Request, type Response } from 'express';
 import * as oidc from 'openid-client';
 
@@ -13,6 +17,7 @@ import {
   createSession,
   deleteSession,
   getOidcConfig,
+  getSession,
   getSessionId,
   ISSUER_URL,
   SESSION_COOKIE,
@@ -55,7 +60,11 @@ function getSafeReturnTo(value: unknown): string {
   if (
     typeof value !== 'string' ||
     !value.startsWith('/') ||
-    value.startsWith('//')
+    value.startsWith('//') ||
+    // new URL() treats backslashes like forward slashes, so "/\\evil.example"
+    // would resolve cross-origin; control chars get stripped the same way.
+    value.includes('\\') ||
+    /[\u0000-\u001f]/.test(value)
   ) {
     return '/';
   }
@@ -128,6 +137,97 @@ router.get('/auth/user', (req: Request, res: Response) => {
       user: req.isAuthenticated() ? req.user : null,
     }),
   );
+});
+
+// ---- Guest access controls ------------------------------------------------
+// In-memory limiter — enough to stop casual scripting of the open demo
+// endpoint without external infrastructure. Resets on server restart.
+const GUEST_RATE_WINDOW_MS = 60_000;
+const GUEST_RATE_PER_IP = 5;
+const GUEST_RATE_GLOBAL = 30;
+const guestMintsByIp = new Map<string, number[]>();
+let guestMintsGlobal: number[] = [];
+
+function guestRateLimited(ip: string): boolean {
+  const cutoff = Date.now() - GUEST_RATE_WINDOW_MS;
+  guestMintsGlobal = guestMintsGlobal.filter((t) => t > cutoff);
+  const forIp = (guestMintsByIp.get(ip) ?? []).filter((t) => t > cutoff);
+  if (guestMintsGlobal.length >= GUEST_RATE_GLOBAL || forIp.length >= GUEST_RATE_PER_IP) {
+    guestMintsByIp.set(ip, forIp);
+    return true;
+  }
+  forIp.push(Date.now());
+  guestMintsGlobal.push(Date.now());
+  guestMintsByIp.set(ip, forIp);
+  if (guestMintsByIp.size > 1000) guestMintsByIp.clear();
+  return false;
+}
+
+// Guests are throwaway: once their session TTL has lapsed, remove the user,
+// any sessions, and every owner-scoped world row (discovered dynamically so
+// new world tables are covered automatically). Runs opportunistically at most
+// once an hour, after the response, never blocking a mint.
+let lastGuestCleanupAt = 0;
+async function cleanupStaleGuests(): Promise<void> {
+  if (Date.now() - lastGuestCleanupAt < 60 * 60 * 1000) return;
+  lastGuestCleanupAt = Date.now();
+  await db.execute(sql`
+    DO $do$
+    DECLARE t text; g record;
+    BEGIN
+      FOR g IN
+        SELECT id FROM users
+        WHERE id LIKE 'guest-%'
+          AND created_at < now() - make_interval(secs => ${SESSION_TTL / 1000})
+      LOOP
+        FOR t IN
+          SELECT DISTINCT table_name FROM information_schema.columns
+          WHERE column_name = 'owner_id' AND table_schema = 'public'
+        LOOP
+          EXECUTE format('DELETE FROM %I WHERE owner_id = %L', t, g.id);
+        END LOOP;
+        DELETE FROM sessions WHERE sess->'user'->>'id' = g.id;
+        DELETE FROM users WHERE id = g.id;
+      END LOOP;
+    END $do$;
+  `);
+}
+
+// Demo-only guest access: mints a real session for a throwaway user so
+// evaluators can explore the prototype without OIDC. Guests get the same
+// per-owner private synthetic world as signed-in accounts. No tokens are
+// issued; the session never needs refresh (no expires_at) and expires with
+// the sessions-table TTL like any other session.
+router.post('/auth/guest', async (req: Request, res: Response) => {
+  if (guestRateLimited(req.ip ?? 'unknown')) {
+    res.status(429).json({ error: 'Too many guest sessions started — try again in a minute.' });
+    return;
+  }
+
+  const guestId = `guest-${crypto.randomBytes(6).toString('hex')}`;
+  const dbUser = await upsertUser({
+    sub: guestId,
+    first_name: 'Guest',
+  });
+
+  const sessionData: SessionData = {
+    user: {
+      id: dbUser.id,
+      email: dbUser.email,
+      firstName: dbUser.firstName,
+      lastName: dbUser.lastName,
+      profileImageUrl: dbUser.profileImageUrl,
+    },
+    access_token: '',
+  };
+
+  const sid = await createSession(sessionData);
+  setSessionCookie(res, sid);
+  res.json(StartGuestSessionResponse.parse({ user: sessionData.user }));
+
+  cleanupStaleGuests().catch((err) => {
+    console.error('Stale-guest cleanup failed:', err);
+  });
 });
 
 router.get('/login', async (req: Request, res: Response) => {
@@ -226,14 +326,24 @@ router.get('/callback', async (req: Request, res: Response) => {
 });
 
 router.get('/logout', async (req: Request, res: Response) => {
-  const config = await getOidcConfig();
   const origin = getOrigin(req);
   const returnTo = getSafeReturnTo(req.query.returnTo);
   const postLogoutRedirectUrl = new URL(returnTo, `${origin}/`).href;
 
   const sid = getSessionId(req);
+  const session = sid ? await getSession(sid) : null;
   await clearSession(res, sid);
 
+  // Guest sessions have no upstream OIDC session to terminate — bouncing
+  // through the provider would only flash a foreign login screen. Redirect
+  // with the validated relative path so the target is same-origin by
+  // construction.
+  if (session?.user?.id?.startsWith('guest-')) {
+    res.redirect(returnTo);
+    return;
+  }
+
+  const config = await getOidcConfig();
   const endSessionUrl = oidc.buildEndSessionUrl(config, {
     client_id: process.env.REPL_ID!,
     post_logout_redirect_uri: postLogoutRedirectUrl,

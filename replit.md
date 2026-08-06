@@ -39,6 +39,7 @@ An independent concept prototype of a personalized understanding-and-action laye
 
 - **Generative with a deterministic cage**: `assistantAI.ts` answers with a real model (`gpt-5.6-terra` via the workspace AI integration) but inside hard guardrails — advice-refusal regex runs BEFORE the model, retrieval limits it to the synthetic corpus, citations are verified to exist, a post-generation advice scan runs, and ANY failure falls back to the curated engine in `assistant.ts`. Every answer (and refusal) is audited in `ai_audit_entries`.
 - **Real accounts, per-user worlds**: the whole API sits behind Replit Auth (cookie `sid` or `Authorization: Bearer <sid>`); every signed-in user gets an isolated copy of the synthetic world (owner_id on all 9 mutable tables), provisioned on first authenticated touch (`ensureSeeded`), reset scoped to the caller. For curl testing, insert a `users` + `sessions` row and pass the sid as a Bearer token.
+- **Guest mode**: `POST /api/auth/guest` mints a throwaway user (`guest-<hex>`) with a real session (no OIDC) — the landing page's primary "Explore the demo" CTA. Same per-owner world isolation. Guest logout redirects same-origin (relative path) instead of the OIDC end-session URL. Guards on the open endpoint: in-memory rate limit (5/min/IP, 30/min global) and opportunistic hourly cleanup of guests older than the session TTL (dynamic owner_id table discovery).
 - **One synthetic world per owner**: in-app "today" is Aug 6, 2026; Linda Walker (`linda-walker`) is the only live customer, Robert Chen (`robert-chen`) the only advisor. Personas remain a client-side lens (localStorage) *within* your own sandbox — auth decides whose world, persona decides which surface.
 - **Live ripple**: submitting the beneficiary request flips Today status → ok, appears in the contract story, advisor dashboard, CX metrics narrative, and audit log — all derived from the same DB rows.
 - **Canonical IDs in pages**: customer pages fetch `CUSTOMER_ID`, advisor pages `ADVISOR_ID` (from `@/lib/store`) so deep links work in a fresh browser; `activePersonaId` is only UI chrome.
@@ -62,7 +63,8 @@ An independent concept prototype of a personalized understanding-and-action laye
 - Every page carries the "Independent concept demonstration — synthetic data" label; keep it on new surfaces.
 - Restart the API Server workflow after backend changes (no file watch).
 - `zod.parse()` strips unknown keys — intentional (e.g. INTENTS' internal `fields[]` never leaves the API).
-- **Live-pilot honesty rule**: `/insights/live-pilot` counts only activity with timestamps on/after the world's fixed "today" (Aug 6, 2026). Anything seeded into a demo world must be dated BEFORE that, or it pollutes the "measured, not modeled" band.
+- **Live-pilot honesty rule**: `/insights/live-pilot` counts only activity with timestamps on/after the world's fixed "today" (Aug 6, 2026). Anything seeded into a demo world must be dated BEFORE that, or it pollutes the "measured, not modeled" band. Guests appear as a separate "Guest demo worlds" stat — never fold them into "Pilot accounts" or any "sign-in" claim (deck copy says "sign-ins and guest sessions").
+- `returnTo` validation in `routes/auth.ts` must keep rejecting backslashes/control chars — `new URL()` treats `\` as `/`, so `/\evil.example` would otherwise resolve cross-origin (open redirect).
 - The OpenAPI spec must avoid `type: integer` and `format: email`/`format: uri` — orval emits zod-v4-only code for them and the workspace pins zod 3.
 
 ## Pointers

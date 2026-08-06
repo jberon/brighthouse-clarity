@@ -12,6 +12,7 @@ interface AppStoreContextType {
   authUser: AuthUser | null;
   authLoading: boolean;
   login: () => void;
+  loginAsGuest: () => Promise<void>;
   logout: () => void;
 }
 
@@ -26,7 +27,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     return localStorage.getItem('clarity_simplify') === 'true';
   });
 
-  const { user: authUser, isLoading: authLoading, login, logout } = useAuth();
+  const { user: authUser, isLoading: authLoading, login, loginAsGuest, logout } = useAuth();
 
   // Only fetch world data once signed in — every API surface is account-scoped.
   const { data: personas = [] } = useListPersonas({
@@ -60,6 +61,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         authUser,
         authLoading,
         login,
+        loginAsGuest,
         logout
       }}
     >

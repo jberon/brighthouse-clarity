@@ -4,3 +4,4 @@
 - [TS project references stale declarations](ts-project-references.md) — after editing a composite lib (e.g. lib/db schema), rebuild it with `tsc --build` or dependents typecheck against stale dist `.d.ts`.
 - [Clarity demo conventions](clarity-conventions.md) — synthetic-world rules that keep the Brighthouse Clarity prototype coherent (single source of numbers, no-watch API server, educational-only copy).
 - [Brighthouse business facts](brighthouse-business.md) — real product lineup (Shield Level II, SecureKey, FlexChoice, SmartCare), independent-only distribution, FY25 $10.3B sales, pending Aquarian deal (Aug 2026).
+- [Backslash open redirect](url-backslash-open-redirect.md) — `new URL()` turns `/\evil.example` into `https://evil.example/`; returnTo checks must reject `\` and control chars, or redirect with the relative path.

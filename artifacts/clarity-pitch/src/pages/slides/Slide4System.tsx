@@ -38,7 +38,7 @@ export default function Slide4System() {
           </p>
           <p className="mt-[1.4vh] font-body text-[2vw] leading-[1.45] text-primary">
             Comprehension lift, call deflection, and friction signals — with a
-            live band reporting only what prototype sign-ins actually did.
+            live band reporting only what prototype visitors actually did.
           </p>
         </div>
         <div className="bg-white rounded-md border border-primary/10 px-[2vw] py-[3vh] shadow-sm">

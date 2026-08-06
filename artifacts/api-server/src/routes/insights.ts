@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { count, desc, eq, gte } from "drizzle-orm";
+import { count, desc, eq, gte, like, notLike } from "drizzle-orm";
 import {
   GetAdvisorChannelResponse,
   GetLivePilotResponse,
@@ -145,8 +145,9 @@ router.get("/insights/advisor-channel", (req, res) => {
 router.get("/insights/live-pilot", async (req, res) => {
   if (!requireOwner(req, res)) return;
   const liveSince = PILOT_START;
-  const [owners, events, answers, requestRows, scenarioRows] = await Promise.all([
-    db.select({ n: count() }).from(usersTable),
+  const [owners, guests, events, answers, requestRows, scenarioRows] = await Promise.all([
+    db.select({ n: count() }).from(usersTable).where(notLike(usersTable.id, "guest-%")),
+    db.select({ n: count() }).from(usersTable).where(like(usersTable.id, "guest-%")),
     db.select({ n: count() }).from(interactionEventsTable),
     db
       .select({ n: count() })
@@ -166,7 +167,7 @@ router.get("/insights/live-pilot", async (req, res) => {
     GetLivePilotResponse.parse({
       label: "Live pilot telemetry — real usage of this prototype",
       caveat:
-        "Real counts from signed-in accounts in this deployment, each with its own isolated demo world. Seeded demo history is excluded — only activity since the pilot began is counted. Small numbers, honestly measured.",
+        "Real counts from signed-in accounts and anonymous guest sessions in this deployment, each with its own isolated demo world. Seeded demo history is excluded — only activity since the pilot began is counted. Small numbers, honestly measured.",
       stats: [
         {
           id: "evaluators",
@@ -175,10 +176,16 @@ router.get("/insights/live-pilot", async (req, res) => {
           detail: "Signed-in users, each provisioned with an isolated demo world",
         },
         {
+          id: "guests",
+          label: "Guest demo worlds",
+          value: fmt(guests[0]?.n),
+          detail: "Anonymous evaluators exploring without an account — same isolated world, counted separately",
+        },
+        {
           id: "events",
           label: "Interactions captured",
           value: fmt(events[0]?.n),
-          detail: "Screens, guided flows, scenarios, and questions across all pilot accounts",
+          detail: "Screens, guided flows, scenarios, and questions across all pilot accounts and guest worlds",
         },
         {
           id: "answers",

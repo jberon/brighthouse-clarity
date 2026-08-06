@@ -8,6 +8,7 @@ interface AuthState {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: () => void;
+  loginAsGuest: () => Promise<void>;
   logout: () => void;
 }
 
@@ -50,6 +51,18 @@ export function useAuth(): AuthState {
     window.location.href = `/api/login?returnTo=${encodeURIComponent(base)}`;
   }, []);
 
+  // Demo-only path: mints a server-side guest session (no OIDC round-trip)
+  // and adopts the returned user. Throws on failure so callers can surface it.
+  const loginAsGuest = useCallback(async () => {
+    const res = await fetch('/api/auth/guest', {
+      method: 'POST',
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = (await res.json()) as { user: AuthUser | null };
+    setUser(data.user ?? null);
+  }, []);
+
   const logout = useCallback(() => {
     const base = getBasePath();
     window.location.href = `/api/logout?returnTo=${encodeURIComponent(base)}`;
@@ -60,6 +73,7 @@ export function useAuth(): AuthState {
     isLoading,
     isAuthenticated: !!user,
     login,
+    loginAsGuest,
     logout,
   };
 }

@@ -183,6 +183,78 @@ export function useGetCurrentAuthUser<TData = Awaited<ReturnType<typeof getCurre
 
 
 
+export const getStartGuestSessionUrl = () => {
+
+
+
+
+  return `/api/auth/guest`
+}
+
+/**
+ * Creates a throwaway guest user with its own private copy of the synthetic world and sets the session cookie. Exists so evaluators can explore the prototype without going through OIDC login.
+ * @summary Start a guest demo session without an account
+ */
+export const startGuestSession = async ( options?: Parameters<typeof customFetch>[1]): Promise<AuthUserEnvelope> => {
+
+  return customFetch<AuthUserEnvelope>(getStartGuestSessionUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getStartGuestSessionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startGuestSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startGuestSession>>, TError,void, TContext> => {
+
+const mutationKey = ['startGuestSession'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startGuestSession>>, void> = () => {
+
+
+          return  startGuestSession(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartGuestSessionMutationResult = NonNullable<Awaited<ReturnType<typeof startGuestSession>>>
+
+    export type StartGuestSessionMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Start a guest demo session without an account
+ */
+export const useStartGuestSession = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startGuestSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startGuestSession>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getStartGuestSessionMutationOptions(options));
+    }
+
 export const getBeginBrowserLoginUrl = (params?: BeginBrowserLoginParams,) => {
   const normalizedParams = new URLSearchParams();
 
