@@ -76,6 +76,7 @@ import type {
   StatementSummary,
   TodaySummary,
   TrackResult,
+  TransitionCenter,
   VoiceOfCustomer
 } from './api.schemas';
 
@@ -939,6 +940,77 @@ export function useGetTodaySummary<TData = Awaited<ReturnType<typeof getTodaySum
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetTodaySummaryQueryOptions(customerId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetTransitionCenterUrl = (customerId: string,) => {
+
+
+
+
+  return `/api/customers/${customerId}/transition`
+}
+
+export const getTransitionCenter = async (customerId: string, options?: Parameters<typeof customFetch>[1]): Promise<TransitionCenter> => {
+
+  return customFetch<TransitionCenter>(getGetTransitionCenterUrl(customerId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTransitionCenterQueryKey = (customerId: string,) => {
+    return [
+    `/api/customers/${customerId}/transition`
+    ] as const;
+    }
+
+
+export const getGetTransitionCenterQueryOptions = <TData = Awaited<ReturnType<typeof getTransitionCenter>>, TError = ErrorType<NotFoundResponse>>(customerId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTransitionCenter>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTransitionCenterQueryKey(customerId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTransitionCenter>>> = ({ signal }) => getTransitionCenter(customerId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: customerId !== null && customerId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTransitionCenter>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetTransitionCenterQueryResult = NonNullable<Awaited<ReturnType<typeof getTransitionCenter>>>
+export type GetTransitionCenterQueryError = ErrorType<NotFoundResponse>
+
+
+
+export function useGetTransitionCenter<TData = Awaited<ReturnType<typeof getTransitionCenter>>, TError = ErrorType<NotFoundResponse>>(
+ customerId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTransitionCenter>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetTransitionCenterQueryOptions(customerId,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

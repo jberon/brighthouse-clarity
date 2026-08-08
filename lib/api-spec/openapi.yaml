@@ -212,6 +212,21 @@ paths:
                 $ref: "#/components/schemas/TodaySummary"
         "404":
           $ref: "#/components/responses/NotFound"
+  /customers/{customerId}/transition:
+    get:
+      operationId: getTransitionCenter
+      tags: [customer]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      responses:
+        "200":
+          description: Ownership-transition center — what the acquisition means for this customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransitionCenter"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /customers/{customerId}/contract:
     get:
       operationId: getContractStory
@@ -1078,7 +1093,9 @@ components:
               tone:
                 type: string
                 enum: [positive, neutral, caution]
-            required: [id, title, detail, tone]
+              linkLabel: { type: ["string", "null"] }
+              linkTarget: { type: ["string", "null"] }
+            required: [id, title, detail, tone, linkLabel, linkTarget]
         attentionItems:
           type: array
           items:
@@ -1122,6 +1139,79 @@ components:
         prototypeLabel: { type: string }
       required:
         [greeting, headline, subheadline, statusLevel, lastUpdated, marketContext, whatChanged, attentionItems, nextMilestone, incomeStatus, keyValues, primaryAction, suggestedQuestions, prototypeLabel]
+    TransitionMilestone:
+      type: object
+      properties:
+        id: { type: string }
+        dateLabel: { type: string }
+        title: { type: string }
+        detail: { type: string }
+        status:
+          type: string
+          enum: [done, current, upcoming]
+      required: [id, dateLabel, title, detail, status]
+    TransitionExplainer:
+      type: object
+      properties:
+        id: { type: string }
+        question: { type: string }
+        answer: { type: string }
+        source:
+          $ref: "#/components/schemas/SourceRef"
+      required: [id, question, answer, source]
+    TransitionChange:
+      type: object
+      properties:
+        id: { type: string }
+        dateLabel: { type: string }
+        title: { type: string }
+        detail: { type: string }
+        tone:
+          type: string
+          enum: [positive, neutral, caution]
+      required: [id, dateLabel, title, detail, tone]
+    TransitionCenter:
+      type: object
+      properties:
+        headline: { type: string }
+        subheadline: { type: string }
+        statusBadge: { type: string }
+        asOfLabel: { type: string }
+        timeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/TransitionMilestone"
+        explainers:
+          type: array
+          items:
+            $ref: "#/components/schemas/TransitionExplainer"
+        whatStaysTheSame:
+          type: array
+          items: { type: string }
+        changeFeed:
+          type: array
+          items:
+            $ref: "#/components/schemas/TransitionChange"
+        handoff:
+          type: object
+          properties:
+            title: { type: string }
+            detail: { type: string }
+            advisorName: { type: string }
+            advisorFirm: { type: string }
+            advisorPhone: { type: string }
+            scheduleLabel: { type: string }
+            scheduleTarget: { type: string }
+            servicePhone: { type: string }
+            serviceHours: { type: string }
+            assistantLabel: { type: string }
+            assistantTarget: { type: string }
+          required:
+            [title, detail, advisorName, advisorFirm, advisorPhone, scheduleLabel, scheduleTarget, servicePhone, serviceHours, assistantLabel, assistantTarget]
+        comprehensionContext: { type: string }
+        prototypeLabel: { type: string }
+      required:
+        [headline, subheadline, statusBadge, asOfLabel, timeline, explainers, whatStaysTheSame, changeFeed, handoff, comprehensionContext, prototypeLabel]
     ContractStory:
       type: object
       properties:

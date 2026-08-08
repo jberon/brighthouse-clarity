@@ -6,6 +6,7 @@ import {
   GetProfileResponse,
   GetStatementExplanationResponse,
   GetTodaySummaryResponse,
+  GetTransitionCenterResponse,
   ListDocumentsResponse,
   ListStatementsResponse,
   UpdateConsentBody,
@@ -24,6 +25,7 @@ import {
   buildProfile,
   buildStatementExplanation,
   buildTodaySummary,
+  buildTransitionCenter,
 } from "../lib/clarity/customer";
 import { CUSTOMER_ID, DOCUMENTS, STATEMENTS } from "../lib/clarity/world";
 
@@ -66,6 +68,15 @@ router.get("/customers/:customerId/today", async (req, res) => {
   }
   const state = await liveState(ownerId, customerId);
   res.json(GetTodaySummaryResponse.parse(buildTodaySummary(state)));
+});
+
+router.get("/customers/:customerId/transition", (req, res) => {
+  if (!requireOwner(req, res)) return;
+  if (!knownCustomer(req.params.customerId)) {
+    res.status(404).json({ error: "Unknown customer" });
+    return;
+  }
+  res.json(GetTransitionCenterResponse.parse(buildTransitionCenter()));
 });
 
 router.get("/customers/:customerId/contract", async (req, res) => {

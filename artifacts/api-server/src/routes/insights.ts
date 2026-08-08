@@ -12,6 +12,7 @@ import {
 } from "@workspace/api-zod";
 import {
   aiAuditEntriesTable,
+  comprehensionRecordsTable,
   db,
   interactionEventsTable,
   scenariosTable,
@@ -145,7 +146,7 @@ router.get("/insights/advisor-channel", (req, res) => {
 router.get("/insights/live-pilot", async (req, res) => {
   if (!requireOwner(req, res)) return;
   const liveSince = PILOT_START;
-  const [owners, guests, events, answers, requestRows, scenarioRows] = await Promise.all([
+  const [owners, guests, events, answers, requestRows, scenarioRows, transitionChecks] = await Promise.all([
     db.select({ n: count() }).from(usersTable).where(notLike(usersTable.id, "guest-%")),
     db.select({ n: count() }).from(usersTable).where(like(usersTable.id, "guest-%")),
     db.select({ n: count() }).from(interactionEventsTable),
@@ -161,6 +162,10 @@ router.get("/insights/live-pilot", async (req, res) => {
       .select({ n: count() })
       .from(scenariosTable)
       .where(gte(scenariosTable.createdAt, liveSince)),
+    db
+      .select({ n: count() })
+      .from(comprehensionRecordsTable)
+      .where(like(comprehensionRecordsTable.context, "%transition%")),
   ]);
   const fmt = (v: number | null | undefined) => String(v ?? 0);
   res.json(
@@ -204,6 +209,13 @@ router.get("/insights/live-pilot", async (req, res) => {
           label: "Scenarios explored",
           value: fmt(scenarioRows[0]?.n),
           detail: "Educational what-if estimates run through the deterministic rules engine",
+        },
+        {
+          id: "transition-comprehension",
+          label: "Acquisition clarity check-ins",
+          value: fmt(transitionChecks[0]?.n),
+          detail:
+            "Before/after self-ratings on the ownership-transition explainer — comprehension measured on the exact topic driving customer anxiety right now",
         },
       ],
     }),

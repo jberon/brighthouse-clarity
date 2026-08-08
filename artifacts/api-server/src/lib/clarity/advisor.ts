@@ -17,6 +17,7 @@ import {
   CONTRACT,
   CUSTOMER_ID,
   REFS,
+  TRANSITION,
   usd,
 } from "./world";
 
@@ -217,6 +218,11 @@ export function buildAdvisorDashboard(state: AdvisorLiveState) {
     ],
     misunderstoodConcepts: [
       {
+        concept: "Ownership change (Aquarian) and guarantees",
+        count: 4,
+        note: "The August 7 press cycle is driving calls across the book. Talking points are on every client brief: guarantees are obligations of the issuing insurer and do not change with a change of owner.",
+      },
+      {
         concept: "Benefit base vs. contract value",
         count: 3,
         note: "Linda and two other clients looked this up recently — worth a plain-words explainer in your next newsletter.",
@@ -342,6 +348,7 @@ export function buildClientDetail(clientId: string, state: AdvisorLiveState) {
         "Her withdrawal scenario showed a $356 charge on $30k-level amounts; waiting 20 months makes any withdrawal charge-free.",
         "A tuition gift after March 2028 also avoids the benefit-base haircut landing on top of a charge.",
         "She rates her own understanding much higher after the explainers — lean on the same plain-language framing.",
+        ...TRANSITION.advisorTalkingPoints,
       ],
       sensitivities: [
         "Widowed 2019; sole financial decision-maker and carries that weight.",
@@ -408,8 +415,11 @@ function buildStaticClientDetail(client: (typeof CLIENTS)[number]) {
         ? ["Renewal options preview", "Compare new cap rates when published (~Aug 13)", "Income needs check-in"]
         : ["Annual review scheduling"],
       talkingPoints: isHarold
-        ? ["He is positioned to lock in a gain; frame renewal as a fresh six-year decision, not a rollover default."]
-        : ["Re-engagement outreach; statements unopened."],
+        ? [
+            "He is positioned to lock in a gain; frame renewal as a fresh six-year decision, not a rollover default.",
+            ...TRANSITION.advisorTalkingPoints,
+          ]
+        : ["Re-engagement outreach; statements unopened.", ...TRANSITION.advisorTalkingPoints],
       sensitivities: isHarold ? ["Decides slowly; dislikes feeling rushed near deadlines."] : [],
       preparedAt: new Date().toISOString(),
     },

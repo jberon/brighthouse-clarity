@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Menu, Home, FileText, PiggyBank, Sparkles, Inbox, MessageCircle, User, Activity, ShieldCheck, LayoutDashboard, Brain, BookOpen, Settings, Presentation } from 'lucide-react';
+import { Menu, Home, FileText, PiggyBank, Sparkles, Inbox, MessageCircle, User, Activity, ShieldCheck, LayoutDashboard, Brain, BookOpen, Settings, Presentation, Landmark } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 
 interface ShellProps {
@@ -42,6 +42,7 @@ export function Shell({ children }: ShellProps) {
     { href: '/today', label: 'Today', icon: Home },
     { href: '/contract', label: 'My Contract', icon: ShieldCheck },
     { href: '/statements', label: 'Statements', icon: FileText },
+    { href: '/transition', label: 'Ownership Change', icon: Landmark },
     { href: '/explore', label: 'Explore', icon: Sparkles },
     { href: '/actions', label: 'Actions', icon: Inbox },
     { href: '/documents', label: 'Documents', icon: BookOpen },

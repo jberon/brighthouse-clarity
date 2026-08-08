@@ -201,6 +201,8 @@ export const REFS = {
     ref("doc-transition", "sec-transition-process", "What Is Happening and When", "p. 2"),
   transitionActions: () =>
     ref("doc-transition", "sec-transition-actions", "What You Need To Do", "p. 3"),
+  transitionContacts: () =>
+    ref("doc-transition", "sec-transition-contacts", "Questions and Who To Call", "p. 4"),
   shieldMechanics: () =>
     ref("doc-product-family", "sec-shield-mechanics", "How Shield Level II Annuities Work", "p. 2"),
   performanceLock: () =>
@@ -1288,6 +1290,149 @@ export const ACCESS_ROLES = [
     status: "Active",
   },
 ];
+
+/* ------------------------------------------------------------------ */
+/* Ownership transition center                                         */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Single source of facts for the "What the acquisition means for you"
+ * center. All dates and framing must stay consistent with doc-transition
+ * above and with the assistant corpus.
+ */
+export const TRANSITION = {
+  headline: "What the acquisition means for you",
+  subheadline:
+    "Brighthouse Financial's planned acquisition by Aquarian Capital has been in the news. Here is what it means for your contract, in plain English: your guarantees are written into your contract, they do not change with a change of owner, and there is nothing you need to do.",
+  statusBadge: "Pending regulatory review — as of August 6, 2026",
+  asOfLabel: "Facts current as of August 6, 2026 (synthetic demonstration)",
+  comprehensionContext: "ownership_transition",
+  timeline: [
+    {
+      id: "tl-announced",
+      dateLabel: "August 2025",
+      title: "Acquisition announced",
+      detail:
+        "Aquarian Capital and Brighthouse Financial announced an agreement for Aquarian to acquire the company. Announcing a deal changes nothing about any contract.",
+      status: "done" as const,
+    },
+    {
+      id: "tl-stockholders",
+      dateLabel: "February 2026",
+      title: "Stockholders approved the transaction",
+      detail:
+        "Company stockholders voted to approve the acquisition. This is a vote about who owns the company's shares — not about the terms of any customer's contract.",
+      status: "done" as const,
+    },
+    {
+      id: "tl-regulators",
+      dateLabel: "Now — in progress",
+      title: "State insurance regulators are reviewing the deal",
+      detail:
+        "The transaction cannot close until state insurance regulators complete their review. That review exists specifically to protect policyholders like you. Until it closes — and after — statements, service, income payments, and claims all continue as usual.",
+      status: "current" as const,
+    },
+    {
+      id: "tl-close",
+      dateLabel: "After regulatory approval",
+      title: "Transaction closes",
+      detail:
+        "If regulators approve, ownership of the company changes. Your contract number, terms, guarantees, beneficiaries, and how you access your money remain exactly as they are today. If any step were ever required from you, you would be notified directly in writing.",
+      status: "upcoming" as const,
+    },
+  ],
+  explainers: [
+    {
+      id: "ex-guarantees",
+      question: "Do my guarantees change if the company is sold?",
+      answer:
+        "No. Your shield rate, cap rate, and lifetime income rider are contractual obligations of the issuing insurance company. A change in who owns that company does not amend, reduce, or reprice any term of your contract. The reserves the insurer is required by regulation to hold for your benefit remain in place through and after any change of ownership.",
+      source: REFS.transitionGuarantees(),
+    },
+    {
+      id: "ex-action",
+      question: "Do I need to do anything?",
+      answer:
+        "Nothing. Your contract number, beneficiary designations, withdrawal rights, and how you access your money are all unchanged. If any step were ever required from you, you would be notified directly in writing.",
+      source: REFS.transitionActions(),
+    },
+    {
+      id: "ex-timing",
+      question: "What is actually happening, and when?",
+      answer:
+        "The acquisition was announced in August 2025 and approved by stockholders. It cannot close until state insurance regulators finish their review — a process designed specifically to protect policyholders. Until then, and after, the company continues normal operations.",
+      source: REFS.transitionProcess(),
+    },
+    {
+      id: "ex-pressure",
+      question: "Someone suggested I exchange or surrender my contract because of the news. Should I?",
+      answer:
+        "Be cautious of anyone who urges you to exchange or surrender a contract because of ownership news. That decision deserves the same careful, personal review as any other — with your financial professional. This page explains what your documents say; it never tells you what to do.",
+      source: REFS.transitionActions(),
+    },
+    {
+      id: "ex-who",
+      question: "Who should I talk to about my situation?",
+      answer:
+        "For what your documents say, ask the Clarity assistant — every answer cites its source. For what a decision would mean for you personally, talk to your financial professional, Robert Chen. For service matters, Contract Services is available by phone.",
+      source: REFS.transitionContacts(),
+    },
+  ],
+  whatStaysTheSame: [
+    `Your contract number: ${CONTRACT.contractNumber}`,
+    "Your 10% shield rate and 18% cap rate — written into your contract",
+    `Your protected income base: ${usd(CONTRACT.benefitBase)}, still growing on every anniversary`,
+    "Your beneficiary designations",
+    `Your penalty-free withdrawal amount: ${usd(CONTRACT.freeWithdrawalAvailable)} this contract year`,
+    "How you access your money, your statements, and your service team",
+  ],
+  changeFeed: [
+    {
+      id: "chg-tr-press",
+      dateLabel: "August 7, 2026",
+      title: "New press coverage about the pending transaction",
+      detail:
+        "News reports discussed accounting questions raised during the review of the pending transaction. Press coverage of a corporate transaction does not change any term of your contract, and there is still nothing you need to do.",
+      tone: "neutral" as const,
+    },
+    {
+      id: "chg-tr-guide",
+      dateLabel: "August 4, 2026",
+      title: "Plain-language transition guide published",
+      detail:
+        "A four-page guide — what changes, what can't change, and what (if anything) you need to do — is now in your Documents.",
+      tone: "positive" as const,
+    },
+    {
+      id: "chg-tr-regulators",
+      dateLabel: "February 2026",
+      title: "Regulatory review underway",
+      detail:
+        "State insurance regulators began their review after the stockholder vote. Normal operations continue throughout.",
+      tone: "neutral" as const,
+    },
+  ],
+  handoff: {
+    title: "Prefer to talk it through with a person?",
+    detail:
+      "Anything you've read here can be shared with your financial professional first, so the conversation starts from the facts — not from scratch. For service questions, Contract Services can help directly.",
+    advisorName: ADVISOR.name,
+    advisorFirm: ADVISOR.firm,
+    advisorPhone: ADVISOR.phone,
+    scheduleLabel: "Schedule time with Robert Chen",
+    scheduleTarget: "/actions/flow/schedule-call",
+    servicePhone: "(800) 555-0192",
+    serviceHours: "Monday–Friday, 8:30 AM – 6:30 PM ET",
+    assistantLabel: "Ask the assistant what this means for me",
+    assistantTarget: "/assistant",
+  },
+  /** Matching talking points for the advisor surface. */
+  advisorTalkingPoints: [
+    "Ownership news: her guarantees are obligations of the issuing insurer — a change of owner cannot amend, reduce, or reprice them, and she needs to do nothing.",
+    "Regulators must approve before the Aquarian transaction closes — that review exists to protect policyholders; normal operations continue throughout.",
+    "If anyone urges an exchange or surrender because of the news, slow it down — that decision deserves the same careful review as any other.",
+  ],
+} as const;
 
 /* ------------------------------------------------------------------ */
 /* Misc shared copy                                                    */

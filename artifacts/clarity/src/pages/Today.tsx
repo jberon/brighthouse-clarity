@@ -97,6 +97,16 @@ export default function TodayPage() {
                 <div>
                   <h4 className="font-medium">{change.title}</h4>
                   <p className="text-sm text-muted-foreground">{change.detail}</p>
+                  {change.linkTarget && change.linkLabel && (
+                    <Link
+                      href={change.linkTarget}
+                      className="inline-flex items-center gap-1 text-sm font-medium text-info hover:underline mt-2"
+                      data-testid={`link-${change.id}`}
+                    >
+                      {change.linkLabel}
+                      <ChevronRight className="w-4 h-4" />
+                    </Link>
+                  )}
                 </div>
               </div>
             ))}

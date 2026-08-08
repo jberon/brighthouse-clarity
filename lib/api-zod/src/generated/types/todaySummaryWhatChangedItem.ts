@@ -12,4 +12,8 @@ export type TodaySummaryWhatChangedItem = {
   title: string;
   detail: string;
   tone: TodaySummaryWhatChangedItemTone;
+  /** @nullable */
+  linkLabel: string | null;
+  /** @nullable */
+  linkTarget: string | null;
 };

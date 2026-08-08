@@ -154,6 +154,10 @@ export type TodaySummaryWhatChangedItem = {
   title: string;
   detail: string;
   tone: TodaySummaryWhatChangedItemTone;
+  /** @nullable */
+  linkLabel: string | null;
+  /** @nullable */
+  linkTarget: string | null;
 };
 
 export type TodaySummaryAttentionItemsItemSeverity = typeof TodaySummaryAttentionItemsItemSeverity[keyof typeof TodaySummaryAttentionItemsItemSeverity];
@@ -204,6 +208,75 @@ export interface TodaySummary {
   keyValues: ExplainedValue[];
   primaryAction: ActionLink;
   suggestedQuestions: string[];
+  prototypeLabel: string;
+}
+
+export type TransitionMilestoneStatus = typeof TransitionMilestoneStatus[keyof typeof TransitionMilestoneStatus];
+
+
+export const TransitionMilestoneStatus = {
+  done: 'done',
+  current: 'current',
+  upcoming: 'upcoming',
+} as const;
+
+export interface TransitionMilestone {
+  id: string;
+  dateLabel: string;
+  title: string;
+  detail: string;
+  status: TransitionMilestoneStatus;
+}
+
+export interface TransitionExplainer {
+  id: string;
+  question: string;
+  answer: string;
+  source: SourceRef;
+}
+
+export type TransitionChangeTone = typeof TransitionChangeTone[keyof typeof TransitionChangeTone];
+
+
+export const TransitionChangeTone = {
+  positive: 'positive',
+  neutral: 'neutral',
+  caution: 'caution',
+} as const;
+
+export interface TransitionChange {
+  id: string;
+  dateLabel: string;
+  title: string;
+  detail: string;
+  tone: TransitionChangeTone;
+}
+
+export type TransitionCenterHandoff = {
+  title: string;
+  detail: string;
+  advisorName: string;
+  advisorFirm: string;
+  advisorPhone: string;
+  scheduleLabel: string;
+  scheduleTarget: string;
+  servicePhone: string;
+  serviceHours: string;
+  assistantLabel: string;
+  assistantTarget: string;
+};
+
+export interface TransitionCenter {
+  headline: string;
+  subheadline: string;
+  statusBadge: string;
+  asOfLabel: string;
+  timeline: TransitionMilestone[];
+  explainers: TransitionExplainer[];
+  whatStaysTheSame: string[];
+  changeFeed: TransitionChange[];
+  handoff: TransitionCenterHandoff;
+  comprehensionContext: string;
   prototypeLabel: string;
 }
 

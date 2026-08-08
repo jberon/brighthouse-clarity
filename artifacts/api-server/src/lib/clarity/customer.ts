@@ -12,6 +12,7 @@ import {
   PROTOTYPE_LABEL,
   REFS,
   STATEMENTS,
+  TRANSITION,
   daysBetween,
   longDate,
   todayIso,
@@ -65,6 +66,26 @@ export function openAddressRequest(requests: ServiceRequestRow[]) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Ownership transition center                                         */
+/* ------------------------------------------------------------------ */
+
+export function buildTransitionCenter() {
+  return {
+    headline: TRANSITION.headline,
+    subheadline: TRANSITION.subheadline,
+    statusBadge: TRANSITION.statusBadge,
+    asOfLabel: TRANSITION.asOfLabel,
+    timeline: [...TRANSITION.timeline],
+    explainers: [...TRANSITION.explainers],
+    whatStaysTheSame: [...TRANSITION.whatStaysTheSame],
+    changeFeed: [...TRANSITION.changeFeed],
+    handoff: { ...TRANSITION.handoff },
+    comprehensionContext: TRANSITION.comprehensionContext,
+    prototypeLabel: PROTOTYPE_LABEL,
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /* Today                                                               */
 /* ------------------------------------------------------------------ */
 
@@ -77,13 +98,31 @@ export function buildTodaySummary(state: LiveState) {
   const greeting =
     hour < 12 ? "Good morning, Linda" : hour < 17 ? "Good afternoon, Linda" : "Good evening, Linda";
 
-  const whatChanged: { id: string; title: string; detail: string; tone: "positive" | "neutral" | "caution" }[] = [
+  const whatChanged: {
+    id: string;
+    title: string;
+    detail: string;
+    tone: "positive" | "neutral" | "caution";
+    linkLabel: string | null;
+    linkTarget: string | null;
+  }[] = [
+    {
+      id: "chg-transition-news",
+      title: "In the news: Brighthouse's planned change of ownership",
+      detail:
+        "New coverage of the pending Aquarian transaction appeared August 7. Your guarantees are written into your contract and do not change with a change of owner — and there is nothing you need to do.",
+      tone: "neutral",
+      linkLabel: "See what the acquisition means for you",
+      linkTarget: "/transition",
+    },
     {
       id: "chg-statement",
       title: "Your quarterly statement arrived July 15",
       detail:
         "The market slipped this quarter, but your value held steady at $421,850. The one-minute explanation is ready when you are.",
       tone: "positive",
+      linkLabel: null,
+      linkTarget: null,
     },
   ];
   if (gapClosed) {
@@ -93,6 +132,8 @@ export function buildTodaySummary(state: LiveState) {
       detail:
         "Your family protection gap is closed. If Michael ever couldn't receive the benefit, it now passes directly to your contingent beneficiary — not through probate.",
       tone: "positive",
+      linkLabel: null,
+      linkTarget: null,
     });
   }
   if (sharedScenario) {
@@ -102,6 +143,8 @@ export function buildTodaySummary(state: LiveState) {
       detail:
         "Robert can see the withdrawal estimate you explored, so your next conversation starts from the numbers — not from scratch.",
       tone: "neutral",
+      linkLabel: null,
+      linkTarget: null,
     });
   }
   whatChanged.push({
@@ -109,6 +152,8 @@ export function buildTodaySummary(state: LiveState) {
     title: "Markets moved — your protection didn't",
     detail: `The S&P 500 is 7.4% below your period's starting point. That is still inside your 10% shield.`,
     tone: "neutral",
+    linkLabel: null,
+    linkTarget: null,
   });
 
   const attentionItems: {
@@ -154,10 +199,10 @@ export function buildTodaySummary(state: LiveState) {
     id: "att-transition-news",
     title: "In the news: Brighthouse's planned change of ownership",
     detail:
-      "You may have seen coverage of the pending Aquarian transaction. Your guarantees are written into your contract and do not change with a change of owner — and there is nothing you need to do. Ask the assistant what it means for you, in plain English.",
+      "You may have seen coverage of the pending Aquarian transaction. Your guarantees are written into your contract and do not change with a change of owner — and there is nothing you need to do. See what it means for you, in plain English.",
     severity: "info",
-    actionLabel: "Ask what this means for me",
-    actionTarget: "/assistant",
+    actionLabel: "What this means for me",
+    actionTarget: "/transition",
     dueDate: null,
   });
 

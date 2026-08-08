@@ -173,7 +173,9 @@ export const GetTodaySummaryResponse = zod.object({
   "id": zod.string(),
   "title": zod.string(),
   "detail": zod.string(),
-  "tone": zod.enum(['positive', 'neutral', 'caution'])
+  "tone": zod.enum(['positive', 'neutral', 'caution']),
+  "linkLabel": zod.string().nullable(),
+  "linkTarget": zod.string().nullable()
 })),
   "attentionItems": zod.array(zod.object({
   "id": zod.string(),
@@ -218,6 +220,60 @@ export const GetTodaySummaryResponse = zod.object({
   "description": zod.string().nullable()
 }),
   "suggestedQuestions": zod.array(zod.string()),
+  "prototypeLabel": zod.string()
+})
+
+
+export const GetTransitionCenterParams = zod.object({
+  "customerId": zod.coerce.string()
+})
+
+export const GetTransitionCenterResponse = zod.object({
+  "headline": zod.string(),
+  "subheadline": zod.string(),
+  "statusBadge": zod.string(),
+  "asOfLabel": zod.string(),
+  "timeline": zod.array(zod.object({
+  "id": zod.string(),
+  "dateLabel": zod.string(),
+  "title": zod.string(),
+  "detail": zod.string(),
+  "status": zod.enum(['done', 'current', 'upcoming'])
+})),
+  "explainers": zod.array(zod.object({
+  "id": zod.string(),
+  "question": zod.string(),
+  "answer": zod.string(),
+  "source": zod.object({
+  "documentId": zod.string(),
+  "documentTitle": zod.string(),
+  "sectionId": zod.string().nullable(),
+  "sectionTitle": zod.string(),
+  "page": zod.string().nullable()
+})
+})),
+  "whatStaysTheSame": zod.array(zod.string()),
+  "changeFeed": zod.array(zod.object({
+  "id": zod.string(),
+  "dateLabel": zod.string(),
+  "title": zod.string(),
+  "detail": zod.string(),
+  "tone": zod.enum(['positive', 'neutral', 'caution'])
+})),
+  "handoff": zod.object({
+  "title": zod.string(),
+  "detail": zod.string(),
+  "advisorName": zod.string(),
+  "advisorFirm": zod.string(),
+  "advisorPhone": zod.string(),
+  "scheduleLabel": zod.string(),
+  "scheduleTarget": zod.string(),
+  "servicePhone": zod.string(),
+  "serviceHours": zod.string(),
+  "assistantLabel": zod.string(),
+  "assistantTarget": zod.string()
+}),
+  "comprehensionContext": zod.string(),
   "prototypeLabel": zod.string()
 })
 
