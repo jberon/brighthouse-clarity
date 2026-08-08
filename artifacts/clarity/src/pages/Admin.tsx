@@ -197,6 +197,11 @@ export default function AdminPage() {
                     was edited or removed after the fact.
                   </p>
                   <div className="flex flex-wrap gap-3">
+                    <Button asChild className="gap-2" data-testid="button-download-evidence-pack">
+                      <a href={`${API_BASE}/admin/evidence/pack`} download>
+                        <Download className="w-4 h-4" aria-hidden="true" /> Download evidence pack (ZIP)
+                      </a>
+                    </Button>
                     <Button asChild variant="outline" className="gap-2" data-testid="button-export-ai-audit">
                       <a href={`${API_BASE}/admin/ai-audit/export`} download>
                         <Download className="w-4 h-4" aria-hidden="true" /> AI audit trail (CSV)

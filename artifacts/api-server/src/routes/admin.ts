@@ -20,6 +20,8 @@ import {
 } from "../lib/clarity/evidence";
 import { listContentReviews } from "../lib/clarity/contentReview";
 import { MODEL_RISK_REPORT } from "../lib/clarity/modelRisk";
+import { buildEvidencePackEntries } from "../lib/clarity/evidencePack";
+import { buildZip } from "../lib/zip";
 
 const router: IRouter = Router();
 
@@ -102,6 +104,26 @@ router.get("/admin/audit-log/export", async (req, res) => {
     .type("text/csv")
     .setHeader("Content-Disposition", 'attachment; filename="clarity-audit-log.csv"')
     .send(auditLogCsv(rows));
+});
+
+router.get("/admin/evidence/pack", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
+  const [ai, log] = await Promise.all([sealAiAuditChain(ownerId), sealAuditLogChain(ownerId)]);
+  const verifiedAt = new Date().toISOString();
+  const zip = buildZip(
+    buildEvidencePackEntries({
+      aiCsv: aiAuditCsv(ai.rows),
+      logCsv: auditLogCsv(log.rows),
+      aiStatus: ai.status,
+      logStatus: log.status,
+      verifiedAt,
+    }),
+  );
+  res
+    .type("application/zip")
+    .setHeader("Content-Disposition", 'attachment; filename="clarity-evidence-pack.zip"')
+    .send(zip);
 });
 
 router.get("/admin/evidence/verify", async (req, res) => {
