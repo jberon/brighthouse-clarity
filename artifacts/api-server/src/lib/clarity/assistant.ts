@@ -319,6 +319,14 @@ const REFUSAL: Omit<CuratedAnswer, "id" | "test"> = {
   },
 };
 
+/** Every curated customer-facing answer, for the content review register. */
+export function listCuratedAnswers(): { id: string; refused: boolean; excerpt: string }[] {
+  return [
+    ...ANSWERS.map((a) => ({ id: a.id, refused: a.refused, excerpt: a.content })),
+    { id: "refusal", refused: true, excerpt: REFUSAL.content },
+  ];
+}
+
 export const SUGGESTED_QUESTIONS = [
   "Is my money protected if the market keeps falling?",
   "How much can I withdraw without a penalty?",

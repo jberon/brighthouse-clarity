@@ -1680,7 +1680,8 @@ export const ListAiAuditEntriesResponseItem = zod.object({
   "passedValidation": zod.boolean(),
   "validationNotes": zod.array(zod.string()),
   "flagged": zod.boolean(),
-  "model": zod.string()
+  "model": zod.string(),
+  "entryHash": zod.string().nullable()
 })
 export const ListAiAuditEntriesResponse = zod.array(ListAiAuditEntriesResponseItem)
 
@@ -1693,7 +1694,8 @@ export const ListAuditEventsResponseItem = zod.object({
   "action": zod.string(),
   "target": zod.string(),
   "detail": zod.string(),
-  "channel": zod.string()
+  "channel": zod.string(),
+  "entryHash": zod.string().nullable()
 })
 export const ListAuditEventsResponse = zod.array(ListAuditEventsResponseItem)
 
@@ -1707,6 +1709,93 @@ export const ListAccessRolesResponseItem = zod.object({
   "status": zod.string()
 })
 export const ListAccessRolesResponse = zod.array(ListAccessRolesResponseItem)
+
+
+export const ExportAiAuditCsvResponse = zod.unknown()
+
+
+export const ExportAuditLogCsvResponse = zod.unknown()
+
+
+export const VerifyEvidenceChainsResponse = zod.object({
+  "verifiedAt": zod.string(),
+  "method": zod.string(),
+  "aiAudit": zod.object({
+  "label": zod.string(),
+  "entries": zod.number(),
+  "chainIntact": zod.boolean(),
+  "headHash": zod.string().nullable(),
+  "firstBreakAt": zod.string().nullable(),
+  "issue": zod.string().nullable(),
+  "algorithm": zod.string()
+}),
+  "auditLog": zod.object({
+  "label": zod.string(),
+  "entries": zod.number(),
+  "chainIntact": zod.boolean(),
+  "headHash": zod.string().nullable(),
+  "firstBreakAt": zod.string().nullable(),
+  "issue": zod.string().nullable(),
+  "algorithm": zod.string()
+}),
+  "disclaimer": zod.string()
+})
+
+
+export const ListContentReviewsResponseItem = zod.object({
+  "id": zod.string(),
+  "surface": zod.string(),
+  "title": zod.string(),
+  "excerpt": zod.string(),
+  "status": zod.enum(['approved', 'pending']),
+  "reviewer": zod.string().nullable(),
+  "reviewerRole": zod.string().nullable(),
+  "reviewedAt": zod.string().nullable(),
+  "reviewRef": zod.string().nullable(),
+  "note": zod.string()
+})
+export const ListContentReviewsResponse = zod.array(ListContentReviewsResponseItem)
+
+
+export const GetModelRiskReportResponse = zod.object({
+  "title": zod.string(),
+  "subtitle": zod.string(),
+  "preparedFor": zod.string(),
+  "asOf": zod.string(),
+  "disclaimer": zod.string(),
+  "models": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "kind": zod.string(),
+  "use": zod.string(),
+  "dataAccess": zod.string(),
+  "status": zod.string()
+})),
+  "guardrails": zod.array(zod.object({
+  "id": zod.string(),
+  "layer": zod.number(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "failureHandling": zod.string()
+})),
+  "failureModes": zod.array(zod.object({
+  "id": zod.string(),
+  "mode": zod.string(),
+  "mitigation": zod.string(),
+  "residualRisk": zod.string()
+})),
+  "monitoring": zod.array(zod.object({
+  "id": zod.string(),
+  "control": zod.string(),
+  "cadence": zod.string(),
+  "owner": zod.string()
+})),
+  "naicMapping": zod.array(zod.object({
+  "id": zod.string(),
+  "principle": zod.string(),
+  "howAddressed": zod.string()
+}))
+})
 
 
 export const GetDemoScriptResponse = zod.object({

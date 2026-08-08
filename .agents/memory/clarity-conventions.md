@@ -14,4 +14,6 @@ description: Rules that keep the Brighthouse Clarity synthetic-world prototype c
 - Every analytics payload carries a `simulatedLabel`; any UI section that surfaces those figures must visibly render it. **Why:** unlabeled simulated stats read as actual results — a credibility risk in front of executives and the one recurring review failure.
 - Analytics framing: Brighthouse distributes through independent financial professionals — enterprise analytics must treat the advisor channel as a customer (adoption, response times, assisted completion), and every metric row should carry an owner + recommended action.
 
+- Governance surfaces must always carry the synthetic/educational disclaimer, never real compliance claims; audit history is treated as tamper-evident, so never hand-edit already-provisioned audit rows or seeded audit content in place — use the demo reset, which restarts the sealed chains cleanly.
+
 - Express routers are mounted in sequence in `routes/index.ts`; a duplicate path added in a later-mounted router is silently dead (first match wins). Grep existing route paths before adding endpoints — document/statement reads already live in the customers router.

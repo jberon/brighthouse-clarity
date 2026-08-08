@@ -34,6 +34,7 @@ import type {
   ComprehensionInput,
   Consent,
   ConsentInput,
+  ContentReviewItem,
   ContractStory,
   Conversation,
   ConversationInput,
@@ -43,6 +44,7 @@ import type {
   DocumentSummary,
   ErrorEnvelope,
   EventInput,
+  EvidenceVerification,
   ExplanationInput,
   FrictionReport,
   HandleBrowserLoginCallbackParams,
@@ -60,6 +62,7 @@ import type {
   MessageInput,
   MobileTokenExchangeRequest,
   MobileTokenExchangeSuccess,
+  ModelRiskReport,
   NotFoundResponse,
   Opportunity,
   Persona,
@@ -3808,6 +3811,361 @@ export function useListAccessRoles<TData = Awaited<ReturnType<typeof listAccessR
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListAccessRolesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getExportAiAuditCsvUrl = () => {
+
+
+
+
+  return `/api/admin/ai-audit/export`
+}
+
+export const exportAiAuditCsv = async ( options?: Parameters<typeof customFetch>[1]): Promise<string> => {
+
+  return customFetch<string>(getExportAiAuditCsvUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportAiAuditCsvQueryKey = () => {
+    return [
+    `/api/admin/ai-audit/export`
+    ] as const;
+    }
+
+
+export const getExportAiAuditCsvQueryOptions = <TData = Awaited<ReturnType<typeof exportAiAuditCsv>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportAiAuditCsv>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportAiAuditCsvQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportAiAuditCsv>>> = ({ signal }) => exportAiAuditCsv({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportAiAuditCsv>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ExportAiAuditCsvQueryResult = NonNullable<Awaited<ReturnType<typeof exportAiAuditCsv>>>
+export type ExportAiAuditCsvQueryError = ErrorType<unknown>
+
+
+
+export function useExportAiAuditCsv<TData = Awaited<ReturnType<typeof exportAiAuditCsv>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportAiAuditCsv>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getExportAiAuditCsvQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getExportAuditLogCsvUrl = () => {
+
+
+
+
+  return `/api/admin/audit-log/export`
+}
+
+export const exportAuditLogCsv = async ( options?: Parameters<typeof customFetch>[1]): Promise<string> => {
+
+  return customFetch<string>(getExportAuditLogCsvUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportAuditLogCsvQueryKey = () => {
+    return [
+    `/api/admin/audit-log/export`
+    ] as const;
+    }
+
+
+export const getExportAuditLogCsvQueryOptions = <TData = Awaited<ReturnType<typeof exportAuditLogCsv>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportAuditLogCsv>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportAuditLogCsvQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportAuditLogCsv>>> = ({ signal }) => exportAuditLogCsv({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportAuditLogCsv>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ExportAuditLogCsvQueryResult = NonNullable<Awaited<ReturnType<typeof exportAuditLogCsv>>>
+export type ExportAuditLogCsvQueryError = ErrorType<unknown>
+
+
+
+export function useExportAuditLogCsv<TData = Awaited<ReturnType<typeof exportAuditLogCsv>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportAuditLogCsv>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getExportAuditLogCsvQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getVerifyEvidenceChainsUrl = () => {
+
+
+
+
+  return `/api/admin/evidence/verify`
+}
+
+export const verifyEvidenceChains = async ( options?: Parameters<typeof customFetch>[1]): Promise<EvidenceVerification> => {
+
+  return customFetch<EvidenceVerification>(getVerifyEvidenceChainsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getVerifyEvidenceChainsQueryKey = () => {
+    return [
+    `/api/admin/evidence/verify`
+    ] as const;
+    }
+
+
+export const getVerifyEvidenceChainsQueryOptions = <TData = Awaited<ReturnType<typeof verifyEvidenceChains>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof verifyEvidenceChains>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getVerifyEvidenceChainsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof verifyEvidenceChains>>> = ({ signal }) => verifyEvidenceChains({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof verifyEvidenceChains>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type VerifyEvidenceChainsQueryResult = NonNullable<Awaited<ReturnType<typeof verifyEvidenceChains>>>
+export type VerifyEvidenceChainsQueryError = ErrorType<unknown>
+
+
+
+export function useVerifyEvidenceChains<TData = Awaited<ReturnType<typeof verifyEvidenceChains>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof verifyEvidenceChains>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getVerifyEvidenceChainsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListContentReviewsUrl = () => {
+
+
+
+
+  return `/api/admin/content-reviews`
+}
+
+export const listContentReviews = async ( options?: Parameters<typeof customFetch>[1]): Promise<ContentReviewItem[]> => {
+
+  return customFetch<ContentReviewItem[]>(getListContentReviewsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListContentReviewsQueryKey = () => {
+    return [
+    `/api/admin/content-reviews`
+    ] as const;
+    }
+
+
+export const getListContentReviewsQueryOptions = <TData = Awaited<ReturnType<typeof listContentReviews>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listContentReviews>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListContentReviewsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listContentReviews>>> = ({ signal }) => listContentReviews({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listContentReviews>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListContentReviewsQueryResult = NonNullable<Awaited<ReturnType<typeof listContentReviews>>>
+export type ListContentReviewsQueryError = ErrorType<unknown>
+
+
+
+export function useListContentReviews<TData = Awaited<ReturnType<typeof listContentReviews>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listContentReviews>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListContentReviewsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetModelRiskReportUrl = () => {
+
+
+
+
+  return `/api/admin/model-risk`
+}
+
+export const getModelRiskReport = async ( options?: Parameters<typeof customFetch>[1]): Promise<ModelRiskReport> => {
+
+  return customFetch<ModelRiskReport>(getGetModelRiskReportUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetModelRiskReportQueryKey = () => {
+    return [
+    `/api/admin/model-risk`
+    ] as const;
+    }
+
+
+export const getGetModelRiskReportQueryOptions = <TData = Awaited<ReturnType<typeof getModelRiskReport>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getModelRiskReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetModelRiskReportQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getModelRiskReport>>> = ({ signal }) => getModelRiskReport({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getModelRiskReport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetModelRiskReportQueryResult = NonNullable<Awaited<ReturnType<typeof getModelRiskReport>>>
+export type GetModelRiskReportQueryError = ErrorType<unknown>
+
+
+
+export function useGetModelRiskReport<TData = Awaited<ReturnType<typeof getModelRiskReport>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getModelRiskReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetModelRiskReportQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

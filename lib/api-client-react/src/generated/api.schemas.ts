@@ -1399,6 +1399,8 @@ export interface AiAuditEntry {
   validationNotes: string[];
   flagged: boolean;
   model: string;
+  /** @nullable */
+  entryHash: string | null;
 }
 
 export interface AuditEvent {
@@ -1410,6 +1412,8 @@ export interface AuditEvent {
   target: string;
   detail: string;
   channel: string;
+  /** @nullable */
+  entryHash: string | null;
 }
 
 export interface AccessRole {
@@ -1419,6 +1423,102 @@ export interface AccessRole {
   permissions: string[];
   lastActive: string;
   status: string;
+}
+
+export interface ChainStatus {
+  label: string;
+  entries: number;
+  chainIntact: boolean;
+  /** @nullable */
+  headHash: string | null;
+  /** @nullable */
+  firstBreakAt: string | null;
+  /** @nullable */
+  issue: string | null;
+  algorithm: string;
+}
+
+export interface EvidenceVerification {
+  verifiedAt: string;
+  method: string;
+  aiAudit: ChainStatus;
+  auditLog: ChainStatus;
+  disclaimer: string;
+}
+
+export type ContentReviewItemStatus = typeof ContentReviewItemStatus[keyof typeof ContentReviewItemStatus];
+
+
+export const ContentReviewItemStatus = {
+  approved: 'approved',
+  pending: 'pending',
+} as const;
+
+export interface ContentReviewItem {
+  id: string;
+  surface: string;
+  title: string;
+  excerpt: string;
+  status: ContentReviewItemStatus;
+  /** @nullable */
+  reviewer: string | null;
+  /** @nullable */
+  reviewerRole: string | null;
+  /** @nullable */
+  reviewedAt: string | null;
+  /** @nullable */
+  reviewRef: string | null;
+  note: string;
+}
+
+export type ModelRiskReportModelsItem = {
+  id: string;
+  name: string;
+  kind: string;
+  use: string;
+  dataAccess: string;
+  status: string;
+};
+
+export type ModelRiskReportGuardrailsItem = {
+  id: string;
+  layer: number;
+  name: string;
+  description: string;
+  failureHandling: string;
+};
+
+export type ModelRiskReportFailureModesItem = {
+  id: string;
+  mode: string;
+  mitigation: string;
+  residualRisk: string;
+};
+
+export type ModelRiskReportMonitoringItem = {
+  id: string;
+  control: string;
+  cadence: string;
+  owner: string;
+};
+
+export type ModelRiskReportNaicMappingItem = {
+  id: string;
+  principle: string;
+  howAddressed: string;
+};
+
+export interface ModelRiskReport {
+  title: string;
+  subtitle: string;
+  preparedFor: string;
+  asOf: string;
+  disclaimer: string;
+  models: ModelRiskReportModelsItem[];
+  guardrails: ModelRiskReportGuardrailsItem[];
+  failureModes: ModelRiskReportFailureModesItem[];
+  monitoring: ModelRiskReportMonitoringItem[];
+  naicMapping: ModelRiskReportNaicMappingItem[];
 }
 
 export type DemoScriptStepsItemPresenterNotes = {

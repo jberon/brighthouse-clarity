@@ -858,6 +858,61 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/AccessRole"
+  /admin/ai-audit/export:
+    get:
+      operationId: exportAiAuditCsv
+      tags: [admin]
+      responses:
+        "200":
+          description: AI answer audit trail as CSV with hash-chain columns
+          content:
+            text/csv:
+              schema: { type: string }
+  /admin/audit-log/export:
+    get:
+      operationId: exportAuditLogCsv
+      tags: [admin]
+      responses:
+        "200":
+          description: Governance audit log as CSV with hash-chain columns
+          content:
+            text/csv:
+              schema: { type: string }
+  /admin/evidence/verify:
+    get:
+      operationId: verifyEvidenceChains
+      tags: [admin]
+      responses:
+        "200":
+          description: Seal and verify the tamper-evidence hash chains
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvidenceVerification"
+  /admin/content-reviews:
+    get:
+      operationId: listContentReviews
+      tags: [admin]
+      responses:
+        "200":
+          description: Review-and-approval register for customer-facing content
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ContentReviewItem"
+  /admin/model-risk:
+    get:
+      operationId: getModelRiskReport
+      tags: [admin]
+      responses:
+        "200":
+          description: Model-risk one-pager for the AI assistant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelRiskReport"
   /demo/script:
     get:
       operationId: getDemoScript
@@ -2384,7 +2439,8 @@ components:
           items: { type: string }
         flagged: { type: boolean }
         model: { type: string }
-      required: [id, timestamp, question, answerSummary, citations, confidence, passedValidation, validationNotes, flagged, model]
+        entryHash: { type: ["string", "null"] }
+      required: [id, timestamp, question, answerSummary, citations, confidence, passedValidation, validationNotes, flagged, model, entryHash]
     AuditEvent:
       type: object
       properties:
@@ -2396,7 +2452,8 @@ components:
         target: { type: string }
         detail: { type: string }
         channel: { type: string }
-      required: [id, timestamp, actor, role, action, target, detail, channel]
+        entryHash: { type: ["string", "null"] }
+      required: [id, timestamp, actor, role, action, target, detail, channel, entryHash]
     AccessRole:
       type: object
       properties:
@@ -2409,6 +2466,103 @@ components:
         lastActive: { type: string }
         status: { type: string }
       required: [id, name, role, permissions, lastActive, status]
+    ChainStatus:
+      type: object
+      properties:
+        label: { type: string }
+        entries: { type: number }
+        chainIntact: { type: boolean }
+        headHash: { type: ["string", "null"] }
+        firstBreakAt: { type: ["string", "null"] }
+        issue: { type: ["string", "null"] }
+        algorithm: { type: string }
+      required: [label, entries, chainIntact, headHash, firstBreakAt, issue, algorithm]
+    EvidenceVerification:
+      type: object
+      properties:
+        verifiedAt: { type: string }
+        method: { type: string }
+        aiAudit:
+          $ref: "#/components/schemas/ChainStatus"
+        auditLog:
+          $ref: "#/components/schemas/ChainStatus"
+        disclaimer: { type: string }
+      required: [verifiedAt, method, aiAudit, auditLog, disclaimer]
+    ContentReviewItem:
+      type: object
+      properties:
+        id: { type: string }
+        surface: { type: string }
+        title: { type: string }
+        excerpt: { type: string }
+        status: { type: string, enum: [approved, pending] }
+        reviewer: { type: ["string", "null"] }
+        reviewerRole: { type: ["string", "null"] }
+        reviewedAt: { type: ["string", "null"] }
+        reviewRef: { type: ["string", "null"] }
+        note: { type: string }
+      required: [id, surface, title, excerpt, status, reviewer, reviewerRole, reviewedAt, reviewRef, note]
+    ModelRiskReport:
+      type: object
+      properties:
+        title: { type: string }
+        subtitle: { type: string }
+        preparedFor: { type: string }
+        asOf: { type: string }
+        disclaimer: { type: string }
+        models:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              name: { type: string }
+              kind: { type: string }
+              use: { type: string }
+              dataAccess: { type: string }
+              status: { type: string }
+            required: [id, name, kind, use, dataAccess, status]
+        guardrails:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              layer: { type: number }
+              name: { type: string }
+              description: { type: string }
+              failureHandling: { type: string }
+            required: [id, layer, name, description, failureHandling]
+        failureModes:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              mode: { type: string }
+              mitigation: { type: string }
+              residualRisk: { type: string }
+            required: [id, mode, mitigation, residualRisk]
+        monitoring:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              control: { type: string }
+              cadence: { type: string }
+              owner: { type: string }
+            required: [id, control, cadence, owner]
+        naicMapping:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              principle: { type: string }
+              howAddressed: { type: string }
+            required: [id, principle, howAddressed]
+      required: [title, subtitle, preparedFor, asOf, disclaimer, models, guardrails, failureModes, monitoring, naicMapping]
     DemoScript:
       type: object
       properties:

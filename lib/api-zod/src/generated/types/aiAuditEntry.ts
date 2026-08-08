@@ -18,4 +18,6 @@ export interface AiAuditEntry {
   validationNotes: string[];
   flagged: boolean;
   model: string;
+  /** @nullable */
+  entryHash: string | null;
 }

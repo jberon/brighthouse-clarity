@@ -15,4 +15,6 @@ export interface AuditEvent {
   target: string;
   detail: string;
   channel: string;
+  /** @nullable */
+  entryHash: string | null;
 }

@@ -15,6 +15,9 @@ export const auditEventsTable = pgTable("audit_events", {
   target: text("target").notNull(),
   detail: text("detail").notNull(),
   channel: text("channel").notNull(),
+  /** Tamper-evidence hash chain: sealed lazily by the evidence endpoints. */
+  prevHash: text("prev_hash"),
+  entryHash: text("entry_hash"),
 });
 
 export const insertAuditEventSchema = createInsertSchema(

@@ -1,14 +1,25 @@
 import { Router, type IRouter } from "express";
 import { desc, eq } from "drizzle-orm";
 import {
+  GetModelRiskReportResponse,
   ListAccessRolesResponse,
   ListAiAuditEntriesResponse,
   ListAuditEventsResponse,
+  ListContentReviewsResponse,
   ListProductRulesResponse,
+  VerifyEvidenceChainsResponse,
 } from "@workspace/api-zod";
 import { aiAuditEntriesTable, auditEventsTable, db } from "@workspace/db";
 import { requireOwner } from "../lib/owner";
 import { ACCESS_ROLES, PRODUCT_RULES } from "../lib/clarity/world";
+import {
+  aiAuditCsv,
+  auditLogCsv,
+  sealAiAuditChain,
+  sealAuditLogChain,
+} from "../lib/clarity/evidence";
+import { listContentReviews } from "../lib/clarity/contentReview";
+import { MODEL_RISK_REPORT } from "../lib/clarity/modelRisk";
 
 const router: IRouter = Router();
 
@@ -20,6 +31,7 @@ router.get("/admin/product-rules", (req, res) => {
 router.get("/admin/ai-audit", async (req, res) => {
   const ownerId = requireOwner(req, res);
   if (!ownerId) return;
+  await sealAiAuditChain(ownerId);
   const rows = await db
     .select()
     .from(aiAuditEntriesTable)
@@ -39,6 +51,7 @@ router.get("/admin/ai-audit", async (req, res) => {
         validationNotes: r.validationNotes ?? [],
         flagged: r.flagged,
         model: r.model,
+        entryHash: r.entryHash ?? null,
       })),
     ),
   );
@@ -47,6 +60,7 @@ router.get("/admin/ai-audit", async (req, res) => {
 router.get("/admin/audit-log", async (req, res) => {
   const ownerId = requireOwner(req, res);
   if (!ownerId) return;
+  await sealAuditLogChain(ownerId);
   const rows = await db
     .select()
     .from(auditEventsTable)
@@ -64,9 +78,57 @@ router.get("/admin/audit-log", async (req, res) => {
         target: r.target,
         detail: r.detail,
         channel: r.channel,
+        entryHash: r.entryHash ?? null,
       })),
     ),
   );
+});
+
+router.get("/admin/ai-audit/export", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
+  const { rows } = await sealAiAuditChain(ownerId);
+  res
+    .type("text/csv")
+    .setHeader("Content-Disposition", 'attachment; filename="clarity-ai-audit-trail.csv"')
+    .send(aiAuditCsv(rows));
+});
+
+router.get("/admin/audit-log/export", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
+  const { rows } = await sealAuditLogChain(ownerId);
+  res
+    .type("text/csv")
+    .setHeader("Content-Disposition", 'attachment; filename="clarity-audit-log.csv"')
+    .send(auditLogCsv(rows));
+});
+
+router.get("/admin/evidence/verify", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
+  const [ai, log] = await Promise.all([sealAiAuditChain(ownerId), sealAuditLogChain(ownerId)]);
+  res.json(
+    VerifyEvidenceChainsResponse.parse({
+      verifiedAt: new Date().toISOString(),
+      method:
+        "Each entry's SHA-256 hash covers its canonical content plus the previous entry's hash. Any edit or deletion of a sealed entry breaks every hash after it.",
+      aiAudit: ai.status,
+      auditLog: log.status,
+      disclaimer:
+        "Synthetic demonstration of a tamper-evidence control — not a claim of regulatory compliance.",
+    }),
+  );
+});
+
+router.get("/admin/content-reviews", (req, res) => {
+  if (!requireOwner(req, res)) return;
+  res.json(ListContentReviewsResponse.parse(listContentReviews()));
+});
+
+router.get("/admin/model-risk", (req, res) => {
+  if (!requireOwner(req, res)) return;
+  res.json(GetModelRiskReportResponse.parse(MODEL_RISK_REPORT));
 });
 
 router.get("/admin/access", (req, res) => {

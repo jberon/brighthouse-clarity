@@ -25,6 +25,9 @@ export const aiAuditEntriesTable = pgTable("ai_audit_entries", {
   validationNotes: jsonb("validation_notes").notNull(),
   flagged: boolean("flagged").notNull().default(false),
   model: text("model").notNull(),
+  /** Tamper-evidence hash chain: sealed lazily by the evidence endpoints. */
+  prevHash: text("prev_hash"),
+  entryHash: text("entry_hash"),
 });
 
 export const insertAiAuditEntrySchema = createInsertSchema(

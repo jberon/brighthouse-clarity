@@ -20,6 +20,7 @@ import {
   serviceRequestsTable,
 } from "@workspace/db";
 import { answerQuestion, userMessage, auditFor } from "./assistant";
+import { advanceEvidenceEpochs } from "./evidence";
 import { runScenario } from "./rules";
 import { CUSTOMER_ID } from "./world";
 
@@ -330,6 +331,10 @@ export async function ensureSeeded(ownerId: string): Promise<void> {
 }
 
 export async function resetDemo(ownerId: string): Promise<void> {
+  // A reset is a recorded chain-epoch transition, not a silent wipe: the
+  // externally anchored evidence chains advance to a new epoch (appended to
+  // the anchor's epoch log) before the audited rows are reseeded.
+  await advanceEvidenceEpochs(ownerId, "demo reset");
   // Atomic, and scoped strictly to the caller's world: a failure mid-reset
   // rolls back instead of leaving a partially wiped demo.
   await db.transaction(async (tx) => {
