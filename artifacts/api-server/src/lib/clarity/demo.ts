@@ -152,6 +152,23 @@ export const DEMO_SCRIPT = {
         executiveQuestion: "Ask: who in our org owns comprehension today? What would change if someone did?",
       },
     },
+    {
+      id: "demo-10",
+      order: 10,
+      title: "Twenty seconds of proof: break the chain, watch it catch",
+      route: "/admin",
+      narration:
+        "One last beat — twenty seconds that lands harder than any slide. In Admin, open the Evidence pack: every explanation this session has shown Linda sits in a tamper-evident hash chain. Click 'Simulate tampering.' The chain verdict flips to 'Chain broken' and the pack points to the exact record where history was altered. Then click restore, and the chain verifies clean again. Nothing here is hidden — the demo proves the system can't quietly rewrite what it told a customer.",
+      highlight:
+        "Admin → Evidence pack → 'Simulate tampering': show 'Chain broken' and the exact break point, then restore. Do not skip this — it's the trust argument in miniature.",
+      presenterNotes: {
+        customerPain: "Customers and reviewers have no way to know whether a digital explanation was silently changed after the fact.",
+        productDecision: "Every customer-facing explanation is written to a hash-chained evidence log; tampering is detectable by construction, and the demo includes a live, reversible tamper switch to prove it.",
+        organizationalValue: "An explanation layer executives can independently verify is one they can defend — internally and to reviewers.",
+        measurableOutcome: "Live in-demo proof: verified chain → simulated tamper → 'Chain broken' at a named record → restore → verified again.",
+        executiveQuestion: "Ask: if a customer disputed what our systems told them last quarter, could we prove — not assert — what was shown? (Synthetic demonstration of the technique, not a compliance claim.)",
+      },
+    },
   ],
   closing: {
     question: "What would it be worth if every customer interaction started from understanding?",
