@@ -973,6 +973,44 @@ export type AdvisorDashboardMeetingsItem = {
   prepared: boolean;
 };
 
+export type AdvisorDashboardClientActivityItemTone = typeof AdvisorDashboardClientActivityItemTone[keyof typeof AdvisorDashboardClientActivityItemTone];
+
+
+export const AdvisorDashboardClientActivityItemTone = {
+  positive: 'positive',
+  neutral: 'neutral',
+  attention: 'attention',
+} as const;
+
+export type AdvisorDashboardClientActivityItem = {
+  clientId: string;
+  clientName: string;
+  event: string;
+  detail: string;
+  tone: AdvisorDashboardClientActivityItemTone;
+  date: string;
+};
+
+export type AdvisorDashboardBookSignalsItemStanding = typeof AdvisorDashboardBookSignalsItemStanding[keyof typeof AdvisorDashboardBookSignalsItemStanding];
+
+
+export const AdvisorDashboardBookSignalsItemStanding = {
+  clear: 'clear',
+  watch: 'watch',
+  confused: 'confused',
+} as const;
+
+export type AdvisorDashboardBookSignalsItem = {
+  clientId: string;
+  clientName: string;
+  standing: AdvisorDashboardBookSignalsItemStanding;
+  clarityScore: number;
+  headline: string;
+  signals: string[];
+  suggestedAction: string;
+  lastSignal: string;
+};
+
 export type AdvisorDashboardMisunderstoodConceptsItem = {
   concept: string;
   count: number;
@@ -989,6 +1027,8 @@ export interface AdvisorDashboard {
   beneficiaryGaps: AdvisorDashboardBeneficiaryGapsItem[];
   recentQuestions: AdvisorDashboardRecentQuestionsItem[];
   meetings: AdvisorDashboardMeetingsItem[];
+  clientActivity: AdvisorDashboardClientActivityItem[];
+  bookSignals: AdvisorDashboardBookSignalsItem[];
   misunderstoodConcepts: AdvisorDashboardMisunderstoodConceptsItem[];
   simulatedLabel: string;
 }
@@ -1073,6 +1113,13 @@ export interface ExplanationInput {
   audienceNote?: string;
 }
 
+export type ClientExplanationPreparedBy = {
+  name: string;
+  firm: string;
+  phone: string;
+  roleLabel: string;
+};
+
 export interface ClientExplanation {
   id: string;
   topic: string;
@@ -1080,6 +1127,8 @@ export interface ClientExplanation {
   emailDraft: string;
   meetingAgenda: string[];
   onePageSummary: string;
+  shareableTitle: string;
+  preparedBy: ClientExplanationPreparedBy;
   disclosures: string[];
   sources: SourceRef[];
   generatedAt: string;

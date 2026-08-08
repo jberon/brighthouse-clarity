@@ -1332,6 +1332,24 @@ export const GetAdvisorDashboardResponse = zod.object({
   "topic": zod.string(),
   "prepared": zod.boolean()
 })),
+  "clientActivity": zod.array(zod.object({
+  "clientId": zod.string(),
+  "clientName": zod.string(),
+  "event": zod.string(),
+  "detail": zod.string(),
+  "tone": zod.enum(['positive', 'neutral', 'attention']),
+  "date": zod.string()
+})),
+  "bookSignals": zod.array(zod.object({
+  "clientId": zod.string(),
+  "clientName": zod.string(),
+  "standing": zod.enum(['clear', 'watch', 'confused']),
+  "clarityScore": zod.number(),
+  "headline": zod.string(),
+  "signals": zod.array(zod.string()),
+  "suggestedAction": zod.string(),
+  "lastSignal": zod.string()
+})),
   "misunderstoodConcepts": zod.array(zod.object({
   "concept": zod.string(),
   "count": zod.number(),
@@ -1451,6 +1469,13 @@ export const CreateClientExplanationResponse = zod.object({
   "emailDraft": zod.string(),
   "meetingAgenda": zod.array(zod.string()),
   "onePageSummary": zod.string(),
+  "shareableTitle": zod.string(),
+  "preparedBy": zod.object({
+  "name": zod.string(),
+  "firm": zod.string(),
+  "phone": zod.string(),
+  "roleLabel": zod.string()
+}),
   "disclosures": zod.array(zod.string()),
   "sources": zod.array(zod.object({
   "documentId": zod.string(),

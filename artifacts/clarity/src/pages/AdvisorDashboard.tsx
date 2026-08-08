@@ -3,7 +3,19 @@ import { useAppStore, ADVISOR_ID } from '@/lib/store';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Link } from 'wouter';
-import { Users, AlertTriangle, ArrowRight, Activity, MessageSquare, Clock } from 'lucide-react';
+import { Users, AlertTriangle, ArrowRight, Activity, MessageSquare, Radio, Gauge, Phone } from 'lucide-react';
+
+const TONE_DOT: Record<string, string> = {
+  positive: 'bg-emerald-500',
+  neutral: 'bg-slate-400',
+  attention: 'bg-amber-500',
+};
+
+const STANDING_STYLES: Record<string, { badge: string; label: string }> = {
+  confused: { badge: 'bg-red-50 text-red-700 border-red-200', label: 'Confused now' },
+  watch: { badge: 'bg-amber-50 text-amber-700 border-amber-200', label: 'Watch' },
+  clear: { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: 'Clear' },
+};
 
 export default function AdvisorDashboardPage() {
   const { activePersonaId } = useAppStore();
@@ -68,6 +80,45 @@ export default function AdvisorDashboardPage() {
 
           <section>
             <h2 className="text-lg font-serif mb-4 flex items-center gap-2">
+              <Gauge className="w-5 h-5 text-secondary" />
+              Who Is Confused Right Now
+            </h2>
+            <p className="text-sm text-muted-foreground -mt-2 mb-4">Comprehension and friction signals across your book, ranked — so you call before they call the 800 line.</p>
+            <div className="space-y-3">
+              {dashboard.bookSignals.map((s) => {
+                const style = STANDING_STYLES[s.standing] ?? STANDING_STYLES.watch;
+                return (
+                  <Card key={s.clientId} className="shadow-sm">
+                    <CardContent className="p-4">
+                      <div className="flex justify-between items-start gap-3 mb-2">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <Link href={`/advisor/client/${s.clientId}`} className="font-medium hover:underline">{s.clientName}</Link>
+                          <Badge variant="outline" className={`text-xs py-0 ${style.badge}`}>{style.label}</Badge>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="text-lg font-serif leading-none">{s.clarityScore}</div>
+                          <div className="text-[10px] uppercase tracking-wider text-muted-foreground">clarity</div>
+                        </div>
+                      </div>
+                      <p className="text-sm text-foreground mb-2">{s.headline}</p>
+                      <ul className="text-xs text-muted-foreground space-y-1 mb-3">
+                        {s.signals.map((sig, i) => (
+                          <li key={i} className="flex gap-1.5"><span className="text-muted-foreground/60">•</span>{sig}</li>
+                        ))}
+                      </ul>
+                      <div className="flex items-start gap-2 text-xs bg-muted/40 border rounded p-2">
+                        <Phone className="w-3.5 h-3.5 mt-0.5 text-secondary shrink-0" />
+                        <span className="text-foreground">{s.suggestedAction}</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-serif mb-4 flex items-center gap-2">
               <Activity className="w-5 h-5 text-secondary" />
               Recent Client Scenario Activity
             </h2>
@@ -100,7 +151,32 @@ export default function AdvisorDashboardPage() {
 
         {/* Right Column - Secondary */}
         <div className="space-y-8">
-          
+
+          <section>
+            <h2 className="text-lg font-serif mb-4 flex items-center gap-2">
+              <Radio className="w-5 h-5 text-secondary" />
+              Live Client Activity
+            </h2>
+            <Card className="shadow-sm">
+              <div className="divide-y">
+                {dashboard.clientActivity.map((a, i) => (
+                  <Link key={i} href={`/advisor/client/${a.clientId}`} className="block p-3.5 hover:bg-muted/30">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${TONE_DOT[a.tone] ?? TONE_DOT.neutral}`} />
+                      <span className="font-medium text-sm">{a.clientName}</span>
+                      <span className="text-xs text-muted-foreground ml-auto shrink-0">{a.date}</span>
+                    </div>
+                    <p className="text-sm text-foreground">{a.event}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{a.detail}</p>
+                  </Link>
+                ))}
+                {dashboard.clientActivity.length === 0 && (
+                  <div className="p-4 text-sm text-muted-foreground italic">No client activity yet today.</div>
+                )}
+              </div>
+            </Card>
+          </section>
+
           <section>
             <h2 className="text-lg font-serif mb-4 flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-muted-foreground" />

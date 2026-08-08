@@ -3,18 +3,19 @@ import { useParams, Link } from 'wouter';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, BrainCircuit, FileText, CheckCircle2, ChevronRight, Share, Copy } from 'lucide-react';
+import { ArrowLeft, BrainCircuit, FileText, CheckCircle2, ChevronRight, Copy, ShieldCheck, BookOpen } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAppStore, ADVISOR_ID } from '@/lib/store';
 import { useState } from 'react';
-import { Skeleton } from '@/components/ui/skeleton';
+import type { ClientExplanation } from '@workspace/api-client-react';
 
 export default function AdvisorClientPage() {
   const { id } = useParams<{ id: string }>();
   const { activePersonaId } = useAppStore();
   const { data: detail, isLoading } = useGetAdvisorClient(ADVISOR_ID, id || '');
   const generateExplanation = useCreateClientExplanation();
-  const [explanationDraft, setExplanationDraft] = useState<string | null>(null);
+  const [explanation, setExplanation] = useState<ClientExplanation | null>(null);
+  const [view, setView] = useState<'explainer' | 'email' | 'agenda'>('explainer');
   const { toast } = useToast();
 
   if (isLoading) return <div className="p-8">Loading client...</div>;
@@ -27,7 +28,8 @@ export default function AdvisorClientPage() {
       data: { topic, audienceNote: `Client age ${detail?.client.age}, product ${detail?.client.product}` }
     }, {
       onSuccess: (res) => {
-        setExplanationDraft(res.emailDraft);
+        setExplanation(res);
+        setView('explainer');
         toast({ title: "Explanation generated", description: "Ready for your review." });
       }
     });
@@ -107,19 +109,101 @@ export default function AdvisorClientPage() {
                 </div>
               )}
 
-              {explanationDraft && !generateExplanation.isPending && (
+              {explanation && !generateExplanation.isPending && (
                 <div className="mt-6 border rounded-lg bg-white overflow-hidden shadow-sm animate-in fade-in">
-                  <div className="bg-muted px-4 py-2 border-b flex justify-between items-center">
-                    <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Draft Email</span>
+                  <div className="bg-muted px-4 py-2 border-b flex justify-between items-center gap-2 flex-wrap">
+                    <div className="flex gap-1">
+                      {([
+                        ['explainer', 'Shareable Explainer'],
+                        ['email', 'Email Draft'],
+                        ['agenda', 'Meeting Agenda'],
+                      ] as const).map(([key, label]) => (
+                        <Button
+                          key={key}
+                          variant={view === key ? 'secondary' : 'ghost'}
+                          size="sm"
+                          className="h-8 text-xs"
+                          onClick={() => setView(key)}
+                        >
+                          {label}
+                        </Button>
+                      ))}
+                    </div>
                     <Button variant="ghost" size="sm" className="h-8" onClick={() => {
-                      navigator.clipboard.writeText(explanationDraft);
+                      const text = view === 'email'
+                        ? explanation.emailDraft
+                        : view === 'agenda'
+                          ? explanation.meetingAgenda.map((a, i) => `${i + 1}. ${a}`).join('\n')
+                          : [
+                              explanation.shareableTitle,
+                              '',
+                              explanation.onePageSummary,
+                              '',
+                              `Prepared for you by ${explanation.preparedBy.name}, ${explanation.preparedBy.roleLabel} — ${explanation.preparedBy.firm} — ${explanation.preparedBy.phone}`,
+                              '',
+                              'Important information:',
+                              ...explanation.disclosures.map(d => `• ${d}`),
+                              '',
+                              'Sources: ' + explanation.sources.map(s => `${s.documentTitle} — ${s.sectionTitle}`).filter(Boolean).join('; '),
+                            ].join('\n');
+                      navigator.clipboard.writeText(text);
                       toast({ title: "Copied to clipboard" });
                     }}>
                       <Copy className="w-3 h-3 mr-1" /> Copy
                     </Button>
                   </div>
-                  <div className="p-4 text-sm whitespace-pre-wrap font-sans text-foreground">
-                    {explanationDraft}
+
+                  {view === 'explainer' && (
+                    <div className="p-5">
+                      <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">One-page client explainer</div>
+                      <h3 className="font-serif text-lg mb-3">{explanation.shareableTitle}</h3>
+                      <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap mb-4">{explanation.onePageSummary}</p>
+                      <div className="border rounded p-3 bg-muted/20 text-sm mb-4">
+                        <div className="font-medium">{explanation.preparedBy.name}</div>
+                        <div className="text-muted-foreground text-xs">{explanation.preparedBy.roleLabel} • {explanation.preparedBy.firm} • {explanation.preparedBy.phone}</div>
+                      </div>
+                      <div className="mb-4">
+                        <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
+                          <ShieldCheck className="w-3.5 h-3.5" /> Important information (attached to every share)
+                        </div>
+                        <ul className="text-xs text-muted-foreground space-y-1">
+                          {explanation.disclosures.map((d, i) => (
+                            <li key={i} className="flex gap-1.5"><span>•</span>{d}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
+                          <BookOpen className="w-3.5 h-3.5" /> Grounded in
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {explanation.sources.map((s, i) => (
+                            <Badge key={i} variant="outline" className="text-xs font-normal">{s.documentTitle} — {s.sectionTitle}</Badge>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {view === 'email' && (
+                    <div className="p-4 text-sm whitespace-pre-wrap font-sans text-foreground">
+                      {explanation.emailDraft}
+                    </div>
+                  )}
+
+                  {view === 'agenda' && (
+                    <div className="p-5">
+                      <ol className="text-sm space-y-2 list-decimal list-inside text-foreground">
+                        {explanation.meetingAgenda.map((a, i) => (
+                          <li key={i}>{a}</li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+
+                  <div className="px-4 py-3 border-t bg-amber-50/60 text-xs text-amber-900 flex gap-2">
+                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                    {explanation.approvalNote}
                   </div>
                 </div>
               )}

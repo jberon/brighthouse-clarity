@@ -1939,6 +1939,38 @@ components:
               topic: { type: string }
               prepared: { type: boolean }
             required: [clientId, clientName, date, topic, prepared]
+        clientActivity:
+          type: array
+          items:
+            type: object
+            properties:
+              clientId: { type: string }
+              clientName: { type: string }
+              event: { type: string }
+              detail: { type: string }
+              tone:
+                type: string
+                enum: [positive, neutral, attention]
+              date: { type: string }
+            required: [clientId, clientName, event, detail, tone, date]
+        bookSignals:
+          type: array
+          items:
+            type: object
+            properties:
+              clientId: { type: string }
+              clientName: { type: string }
+              standing:
+                type: string
+                enum: [clear, watch, confused]
+              clarityScore: { type: number }
+              headline: { type: string }
+              signals:
+                type: array
+                items: { type: string }
+              suggestedAction: { type: string }
+              lastSignal: { type: string }
+            required: [clientId, clientName, standing, clarityScore, headline, signals, suggestedAction, lastSignal]
         misunderstoodConcepts:
           type: array
           items:
@@ -1950,7 +1982,7 @@ components:
             required: [concept, count, note]
         simulatedLabel: { type: string }
       required:
-        [advisor, summary, attentionQueue, expirations, openRequests, scenarioActivity, beneficiaryGaps, recentQuestions, meetings, misunderstoodConcepts, simulatedLabel]
+        [advisor, summary, attentionQueue, expirations, openRequests, scenarioActivity, beneficiaryGaps, recentQuestions, meetings, clientActivity, bookSignals, misunderstoodConcepts, simulatedLabel]
     ClientSummary:
       type: object
       properties:
@@ -2074,6 +2106,15 @@ components:
           type: array
           items: { type: string }
         onePageSummary: { type: string }
+        shareableTitle: { type: string }
+        preparedBy:
+          type: object
+          properties:
+            name: { type: string }
+            firm: { type: string }
+            phone: { type: string }
+            roleLabel: { type: string }
+          required: [name, firm, phone, roleLabel]
         disclosures:
           type: array
           items: { type: string }
@@ -2083,7 +2124,7 @@ components:
             $ref: "#/components/schemas/SourceRef"
         generatedAt: { type: string }
         approvalNote: { type: string }
-      required: [id, topic, plainExplanation, emailDraft, meetingAgenda, onePageSummary, disclosures, sources, generatedAt, approvalNote]
+      required: [id, topic, plainExplanation, emailDraft, meetingAgenda, onePageSummary, shareableTitle, preparedBy, disclosures, sources, generatedAt, approvalNote]
     InsightsOverview:
       type: object
       properties:

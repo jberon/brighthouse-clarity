@@ -5,6 +5,7 @@
  * Brighthouse Clarity — API specification (synthetic demonstration data only)
  * OpenAPI spec version: 0.1.0
  */
+import type { ClientExplanationPreparedBy } from './clientExplanationPreparedBy';
 import type { SourceRef } from './sourceRef';
 
 export interface ClientExplanation {
@@ -14,6 +15,8 @@ export interface ClientExplanation {
   emailDraft: string;
   meetingAgenda: string[];
   onePageSummary: string;
+  shareableTitle: string;
+  preparedBy: ClientExplanationPreparedBy;
   disclosures: string[];
   sources: SourceRef[];
   generatedAt: string;

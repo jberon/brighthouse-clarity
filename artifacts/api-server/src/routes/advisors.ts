@@ -9,9 +9,11 @@ import {
 } from "@workspace/api-zod";
 import {
   aiAuditEntriesTable,
+  comprehensionRecordsTable,
   conversationsTable,
   db,
   handoffsTable,
+  interactionEventsTable,
   scenariosTable,
   serviceRequestsTable,
 } from "@workspace/db";
@@ -28,7 +30,7 @@ import { CUSTOMER_ID } from "../lib/clarity/world";
 const router: IRouter = Router();
 
 async function advisorLiveState(ownerId: string): Promise<AdvisorLiveState> {
-  const [requests, scenarios, conversations, handoffs] = await Promise.all([
+  const [requests, scenarios, conversations, handoffs, events, comprehension] = await Promise.all([
     db
       .select()
       .from(serviceRequestsTable)
@@ -49,8 +51,20 @@ async function advisorLiveState(ownerId: string): Promise<AdvisorLiveState> {
       .from(handoffsTable)
       .where(and(eq(handoffsTable.ownerId, ownerId), eq(handoffsTable.customerId, CUSTOMER_ID)))
       .orderBy(desc(handoffsTable.createdAt)),
+    db
+      .select()
+      .from(interactionEventsTable)
+      .where(and(eq(interactionEventsTable.ownerId, ownerId), eq(interactionEventsTable.customerId, CUSTOMER_ID)))
+      .orderBy(desc(interactionEventsTable.createdAt))
+      .limit(60),
+    db
+      .select()
+      .from(comprehensionRecordsTable)
+      .where(and(eq(comprehensionRecordsTable.ownerId, ownerId), eq(comprehensionRecordsTable.customerId, CUSTOMER_ID)))
+      .orderBy(desc(comprehensionRecordsTable.createdAt))
+      .limit(20),
   ]);
-  return { requests, scenarios, conversations, handoffs };
+  return { requests, scenarios, conversations, handoffs, events, comprehension };
 }
 
 router.get("/advisors/:advisorId/dashboard", async (req, res) => {

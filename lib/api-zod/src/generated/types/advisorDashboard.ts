@@ -8,6 +8,8 @@
 import type { AdvisorDashboardAdvisor } from './advisorDashboardAdvisor';
 import type { AdvisorDashboardAttentionQueueItem } from './advisorDashboardAttentionQueueItem';
 import type { AdvisorDashboardBeneficiaryGapsItem } from './advisorDashboardBeneficiaryGapsItem';
+import type { AdvisorDashboardBookSignalsItem } from './advisorDashboardBookSignalsItem';
+import type { AdvisorDashboardClientActivityItem } from './advisorDashboardClientActivityItem';
 import type { AdvisorDashboardExpirationsItem } from './advisorDashboardExpirationsItem';
 import type { AdvisorDashboardMeetingsItem } from './advisorDashboardMeetingsItem';
 import type { AdvisorDashboardMisunderstoodConceptsItem } from './advisorDashboardMisunderstoodConceptsItem';
@@ -26,6 +28,8 @@ export interface AdvisorDashboard {
   beneficiaryGaps: AdvisorDashboardBeneficiaryGapsItem[];
   recentQuestions: AdvisorDashboardRecentQuestionsItem[];
   meetings: AdvisorDashboardMeetingsItem[];
+  clientActivity: AdvisorDashboardClientActivityItem[];
+  bookSignals: AdvisorDashboardBookSignalsItem[];
   misunderstoodConcepts: AdvisorDashboardMisunderstoodConceptsItem[];
   simulatedLabel: string;
 }

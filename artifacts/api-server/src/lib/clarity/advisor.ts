@@ -4,8 +4,10 @@
  * conversations, handoffs) is blended into the static book of business.
  */
 import type {
+  ComprehensionRecordRow,
   ConversationRow,
   HandoffRow,
+  InteractionEventRow,
   ScenarioRow,
   ServiceRequestRow,
 } from "@workspace/db";
@@ -26,6 +28,8 @@ export interface AdvisorLiveState {
   scenarios: ScenarioRow[];
   conversations: ConversationRow[];
   handoffs: HandoffRow[];
+  events: InteractionEventRow[];
+  comprehension: ComprehensionRecordRow[];
 }
 
 const SIMULATED = "Simulated demonstration data — all clients synthetic";
@@ -50,6 +54,223 @@ function lastUserQuestions(conversations: ConversationRow[]): { question: string
     }
   }
   return out.reverse().slice(0, 4);
+}
+
+/* ------------------------------------------------------------------ */
+/* Client activity alerts (derived from interaction_events)            */
+/* ------------------------------------------------------------------ */
+
+interface ActivityAlert {
+  clientId: string;
+  clientName: string;
+  event: string;
+  detail: string;
+  tone: "positive" | "neutral" | "attention";
+  date: string;
+}
+
+function describeEvent(e: InteractionEventRow): Omit<ActivityAlert, "clientId" | "clientName" | "date"> | null {
+  const meta = (e.metadata ?? {}) as Record<string, string>;
+  switch (e.eventType) {
+    case "page_view": {
+      const r = e.route ?? "";
+      if (r.startsWith("/today"))
+        return { event: "Viewed her change summary", detail: "Opened the Today view — she is reading what changed before calling.", tone: "positive" };
+      if (r.startsWith("/statements"))
+        return { event: "Opened a statement explainer", detail: "Reviewed the plain-language statement story, including 'show me the math'.", tone: "positive" };
+      if (r.startsWith("/documents"))
+        return { event: "Read a cited contract document", detail: "Followed a citation into the source document — verifying, not guessing.", tone: "positive" };
+      if (r.startsWith("/contract"))
+        return { event: "Reviewed contract details", detail: "Looked over product, values, and protections.", tone: "neutral" };
+      return null;
+    }
+    case "scenario_run":
+      return { event: "Ran a what-if scenario", detail: "Generated a deterministic estimate in the scenario explorer.", tone: "positive" };
+    case "scenario_shared":
+      return { event: "Shared a scenario with you", detail: "Consented context transfer — she wants to talk it through.", tone: "attention" };
+    case "message_sent":
+      return { event: "Asked the assistant a question", detail: "Received a cited, educational-only answer.", tone: "neutral" };
+    case "assistant_refusal":
+      return { event: "Assistant declined a question (out of scope)", detail: "She asked for advice the tool won't give — the human path points to you.", tone: "attention" };
+    case "handoff_created":
+      return { event: "Requested a human conversation", detail: "A full context brief was generated so she won't have to repeat herself.", tone: "attention" };
+    case "request_submitted":
+      return { event: "Submitted a service request", detail: "Guided digital workflow completed with confirmation.", tone: "positive" };
+    case "comprehension_recorded":
+      return {
+        event: "Clarity check-in recorded",
+        detail: meta.score
+          ? `Rated her own understanding ${meta.score}/5${meta.context ? ` after "${meta.context}"` : ""}.`
+          : "Before/after comprehension self-rating captured.",
+        tone: "positive",
+      };
+    default:
+      return null;
+  }
+}
+
+const STATIC_ACTIVITY: ActivityAlert[] = [
+  {
+    clientId: "harold-simmons",
+    clientName: "Harold Simmons",
+    event: "Read a cited contract document",
+    detail: "Opened the outcome-period section after his October question.",
+    tone: "positive",
+    date: "2026-08-04",
+  },
+  {
+    clientId: "patricia-nguyen",
+    clientName: "Patricia Nguyen",
+    event: "Viewed her change summary",
+    detail: "Checked the rate-renewal notice; no follow-up question yet.",
+    tone: "neutral",
+    date: "2026-08-02",
+  },
+];
+
+export function buildClientActivity(events: InteractionEventRow[]): ActivityAlert[] {
+  const live: ActivityAlert[] = [];
+  const seen = new Set<string>();
+  for (const e of events) {
+    const described = describeEvent(e);
+    if (!described) continue;
+    // Collapse repeats of the same event type on the same day to the newest.
+    const key = `${e.eventType}:${e.route ?? ""}:${shortDate(e.createdAt)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    live.push({
+      clientId: e.customerId ?? CUSTOMER_ID,
+      clientName: "Linda Walker",
+      date: shortDate(e.createdAt),
+      ...described,
+    });
+    if (live.length >= 6) break;
+  }
+  return [...live, ...STATIC_ACTIVITY].slice(0, 8);
+}
+
+/* ------------------------------------------------------------------ */
+/* Book-level comprehension / friction signals                         */
+/* ------------------------------------------------------------------ */
+
+interface BookSignal {
+  clientId: string;
+  clientName: string;
+  standing: "clear" | "watch" | "confused";
+  clarityScore: number; // 0-100, higher = clearer
+  headline: string;
+  signals: string[];
+  suggestedAction: string;
+  lastSignal: string;
+}
+
+export function buildBookSignals(
+  events: InteractionEventRow[],
+  comprehension: ComprehensionRecordRow[],
+  state: AdvisorLiveState,
+): BookSignal[] {
+  // Linda: live signals.
+  const refusals = events.filter((e) => e.eventType === "assistant_refusal").length;
+  const handoffs = state.handoffs.length;
+  const latestScores = comprehension.slice(0, 3).map((c) => c.score);
+  const avgScore = latestScores.length
+    ? latestScores.reduce((a, b) => a + b, 0) / latestScores.length
+    : null;
+
+  const lindaSignals: string[] = [];
+  let lindaScore = 78;
+  if (avgScore !== null) {
+    lindaScore = Math.round((avgScore / 5) * 100);
+    lindaSignals.push(`Self-rated understanding ${avgScore.toFixed(1)}/5 across her last ${latestScores.length} clarity check-in${latestScores.length === 1 ? "" : "s"}`);
+  } else {
+    lindaSignals.push("No clarity check-in yet this week — score carried from her statement review (5/5)");
+    lindaScore = 88;
+  }
+  if (refusals > 0) {
+    lindaScore -= Math.min(20, refusals * 8);
+    lindaSignals.push(`${refusals} assistant refusal${refusals === 1 ? "" : "s"} — she asked for advice the tool routes to you`);
+  }
+  if (handoffs > 0) {
+    lindaSignals.push("Requested a human conversation — context brief waiting in your queue");
+  }
+  if (state.scenarios.some((s) => s.sharedWithAdvisor)) {
+    lindaSignals.push("Shared a scenario and is waiting on your read of the numbers");
+  }
+  lindaScore = Math.max(0, Math.min(100, lindaScore));
+  const lindaStanding: BookSignal["standing"] = lindaScore >= 75 ? "clear" : lindaScore >= 50 ? "watch" : "confused";
+
+  const linda: BookSignal = {
+    clientId: CUSTOMER_ID,
+    clientName: "Linda Walker",
+    standing: lindaStanding,
+    clarityScore: lindaScore,
+    headline:
+      lindaStanding === "clear"
+        ? "Engaged and understanding what she reads"
+        : lindaStanding === "watch"
+          ? "Engaged, but recent signals suggest a wobble"
+          : "Actively confused — call before she calls the 800 line",
+    signals: lindaSignals,
+    suggestedAction:
+      handoffs > 0
+        ? "Open her handoff brief and call today — the context is already assembled."
+        : lindaStanding === "clear"
+          ? "No call needed; a short note acknowledging her digital progress lands well."
+          : "A five-minute call on the topic she last explored would prevent a service call.",
+    lastSignal: events[0] ? shortDate(events[0].createdAt) : shortDate(new Date()),
+  };
+
+  const staticSignals: BookSignal[] = [
+    {
+      clientId: "harold-simmons",
+      clientName: "Harold Simmons",
+      standing: "confused",
+      clarityScore: 42,
+      headline: "Doesn't yet understand what happens at his October period end",
+      signals: [
+        'Asked "what happens to my money in October" — the classic renewal-mechanics confusion',
+        "Re-read the outcome-period document twice without a follow-up question",
+        "No scenario run — he hasn't seen his renewal options in numbers",
+      ],
+      suggestedAction: "Call before renewal rates publish (~Aug 13) — walk the mechanics once, plainly.",
+      lastSignal: "2026-08-04",
+    },
+    {
+      clientId: "denise-carter",
+      clientName: "Denise Carter",
+      standing: "watch",
+      clarityScore: 55,
+      headline: "Disengaged — no reads means no comprehension signal at all",
+      signals: [
+        "Statements unopened since June 2025; 14 months without a login",
+        "Silence is a risk signal, not a comfort signal, ahead of her September anniversary",
+      ],
+      suggestedAction: "Re-engagement check-in this month; lead with one plain-language statement highlight.",
+      lastSignal: "2026-07-30",
+    },
+    {
+      clientId: "james-carol-ortiz",
+      clientName: "James & Carol Ortiz",
+      standing: "watch",
+      clarityScore: 63,
+      headline: "Understand the product; beneficiary paperwork is the gap",
+      signals: ["Shares still list a deceased sibling at 10% — flagged at last review, not yet fixed"],
+      suggestedAction: "Five-minute designation fix — offer to do it together on your next call.",
+      lastSignal: "2026-07-18",
+    },
+    {
+      clientId: "patricia-nguyen",
+      clientName: "Patricia Nguyen",
+      standing: "clear",
+      clarityScore: 84,
+      headline: "Comfortable; reading her renewal notices without friction",
+      signals: ["Opened the rate-renewal notice and closed it without a question"],
+      suggestedAction: "Prepare the rate comparison sheet before December; no urgency.",
+      lastSignal: "2026-08-02",
+    },
+  ];
+
+  return [linda, ...staticSignals].sort((a, b) => a.clarityScore - b.clarityScore);
 }
 
 export function buildAdvisorDashboard(state: AdvisorLiveState) {
@@ -216,6 +437,8 @@ export function buildAdvisorDashboard(state: AdvisorLiveState) {
         prepared: false,
       },
     ],
+    clientActivity: buildClientActivity(state.events),
+    bookSignals: buildBookSignals(state.events, state.comprehension, state),
     misunderstoodConcepts: [
       {
         concept: "Ownership change (Aquarian) and guarantees",
@@ -511,9 +734,16 @@ export function buildClientExplanation(topic: string, audienceNote: string | und
     id: `expl-${Date.now()}`,
     topic,
     plainExplanation,
-    emailDraft: `Subject: The plain-English version, as promised\n\nHi Linda,\n\nAfter our last conversation I wrote up the explanation you asked about, in normal words.${audienceLine}\n\n${plainExplanation}\n\nIf anything in there raises a question, reply here or call me directly — and we can go through it together at your review on August 12.\n\nWarmly,\nRobert Chen\nMeridian Wealth Partners\n(555) 470-2211`,
+    emailDraft: `Subject: The plain-English version, as promised\n\nHi Linda,\n\nAfter our last conversation I wrote up the explanation you asked about, in normal words.${audienceLine}\n\n${plainExplanation}\n\nIf anything in there raises a question, reply here or call me directly — and we can go through it together at your review on August 12.\n\nWarmly,\n${ADVISOR.name}\n${ADVISOR.firm}\n${ADVISOR.phone}`,
     meetingAgenda: agenda,
     onePageSummary: plainExplanation,
+    shareableTitle: `In plain words: ${topic}`,
+    preparedBy: {
+      name: ADVISOR.name,
+      firm: ADVISOR.firm,
+      phone: ADVISOR.phone,
+      roleLabel: ADVISOR.roleLabel,
+    },
     disclosures: DISCLOSURES,
     sources,
     generatedAt: new Date().toISOString(),
