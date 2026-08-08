@@ -331,18 +331,24 @@ export async function ensureSeeded(ownerId: string): Promise<void> {
 }
 
 export async function resetDemo(ownerId: string): Promise<void> {
-  // A reset is a recorded chain-epoch transition, not a silent wipe: the
-  // externally anchored evidence chains advance to a new epoch (appended to
-  // the anchor's epoch log) before the audited rows are reseeded.
-  await advanceEvidenceEpochs(ownerId, "demo reset");
   // Atomic, and scoped strictly to the caller's world: a failure mid-reset
   // rolls back instead of leaving a partially wiped demo.
   await db.transaction(async (tx) => {
-    // Same per-owner lock as ensureSeeded, so a reset can't interleave with
-    // first-touch provisioning.
+    // Same per-owner lock as ensureSeeded AND evidence sealing, so a reset
+    // can't interleave with first-touch provisioning or with a concurrent
+    // verify/seal (which would race the epoch advance below and could write
+    // back a stale-epoch anchor — a false "chain broken" on the next verify).
     await tx.execute(
       sql`SELECT pg_advisory_xact_lock(hashtext(${ownerId}))`,
     );
+    // A reset is a recorded chain-epoch transition, not a silent wipe: the
+    // externally anchored evidence chains advance to a new epoch (appended to
+    // the anchor's epoch log) before the audited rows are reseeded. This runs
+    // INSIDE the owner lock; the anchor write itself is outside the DB
+    // transaction's rollback scope, so if the reset fails after this point the
+    // chains show as restarted — loud (the reset request errors) and healed by
+    // re-running the reset.
+    await advanceEvidenceEpochs(ownerId, "demo reset");
     await tx.delete(interactionEventsTable).where(eq(interactionEventsTable.ownerId, ownerId));
     await tx.delete(comprehensionRecordsTable).where(eq(comprehensionRecordsTable.ownerId, ownerId));
     await tx.delete(handoffsTable).where(eq(handoffsTable.ownerId, ownerId));

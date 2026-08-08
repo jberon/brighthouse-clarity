@@ -678,7 +678,7 @@ export function buildClientExplanation(topic: string, audienceNote: string | und
 
   if (/withdraw|tuition|cash|money out/.test(t)) {
     plainExplanation =
-      "Linda, you asked what taking money out would actually mean, so here it is in plain terms. Every contract year you can withdraw up to $21,092 with no charge at all — that's your penalty-free amount, and you haven't used any of it. If you take more than that this year, only the portion above $21,092 would carry a 4% charge, and that charge disappears completely after March 2028. One thing most people don't realize: any withdrawal also lowers the base your future lifetime income would be calculated from, by the same percentage. None of this means you shouldn't take money out — it means you get to decide with the full picture in front of you.";
+      "Linda, you asked what taking money out would actually mean, so here it is in plain terms. Every contract year you can withdraw up to $21,092 with no charge at all — that's your penalty-free amount, and you haven't used any of it. If you take more than that this year, only the portion above $21,092 would carry a 4% charge, and that charge disappears completely after March 2028. One thing most people don't realize: any withdrawal also lowers the base your future lifetime income would be calculated from, by the same percentage. None of this is a recommendation either way — it means you get to decide with the full picture in front of you.";
     sources = [REFS.freeWithdrawal(), REFS.surrender(), REFS.excessWithdrawals()];
     agenda = [
       "What the penalty-free amount covers ($21,092 this year)",

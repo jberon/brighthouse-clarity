@@ -58,8 +58,17 @@ export function daysBetween(fromIso: string, toIso: string): number {
   return Math.max(0, Math.round((to - from) / 86_400_000));
 }
 
+/** The synthetic world's fixed "today" — every narrative date derives from this. */
+export const WORLD_TODAY_ISO = "2026-08-06";
+
+/**
+ * The in-app "today". FROZEN to the world's fixed date so countdowns and
+ * "as of" labels never drift from the synthetic narrative, no matter which
+ * real day the demo runs on. (Live telemetry rows still timestamp with the
+ * real clock — only the story is frozen; see the live-pilot honesty rule.)
+ */
 export function todayIso(): string {
-  return isoDate(new Date());
+  return WORLD_TODAY_ISO;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1389,7 +1398,7 @@ export const TRANSITION = {
   changeFeed: [
     {
       id: "chg-tr-press",
-      dateLabel: "August 7, 2026",
+      dateLabel: "August 6, 2026",
       title: "New press coverage about the pending transaction",
       detail:
         "News reports discussed accounting questions raised during the review of the pending transaction. Press coverage of a corporate transaction does not change any term of your contract, and there is still nothing you need to do.",

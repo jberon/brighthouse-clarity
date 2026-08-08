@@ -4,7 +4,7 @@ description: Rules that keep the Brighthouse Clarity synthetic-world prototype c
 ---
 
 - All synthetic facts (dollar values, dates, personas, rates) live in one module on the API side; frontend never hardcodes them. **Why:** a single inconsistent number is fatal to a financial-trust demo; one import point makes drift impossible.
-- The in-app "today" is fixed at Aug 6, 2026 — copy and seeded timestamps assume it.
+- The in-app "today" is fixed at Aug 6, 2026 — copy and seeded timestamps assume it. The world module exports this as a constant and its `todayIso()` is frozen to it; never derive story content (countdowns, "as of" labels, change-feed dates) from the host clock, and never date narrative content after the fixed date. Only live telemetry rows use the real clock (live-pilot honesty rule).
 - The API server dev workflow compiles once at startup (no watch): restart the workflow after backend edits or you'll smoke-test stale code.
 - Copy boundary: educational only, never "you should"; the assistant must keep refusal behavior for advice/decision questions, with citations on every answer and an audit row per response. **Why:** the advice/education line is the product's core regulatory claim — features that blur it break the concept.
 - Demo state is resettable via the demo-reset endpoint; seeding is idempotent on boot. Deep links must work in a fresh browser: pages fetch canonical persona ids, not the localStorage persona.
@@ -15,6 +15,10 @@ description: Rules that keep the Brighthouse Clarity synthetic-world prototype c
 - Analytics framing: Brighthouse distributes through independent financial professionals — enterprise analytics must treat the advisor channel as a customer (adoption, response times, assisted completion), and every metric row should carry an owner + recommended action.
 
 - Governance surfaces must always carry the synthetic/educational disclaimer, never real compliance claims; audit history is treated as tamper-evident, so never hand-edit already-provisioned audit rows or seeded audit content in place — use the demo reset, which restarts the sealed chains cleanly.
+
+- Per-owner serialization uses ONE advisory lock key (hashtext of the owner id) shared by seeding, demo reset, and evidence sealing. **Why:** a review caught a namespaced variant lock (`owner:evidence`) — under different keys, a seal racing a reset can write back a stale-epoch anchor and the next verify reports a false "chain broken". If a new subsystem needs per-owner serialization, take the same lock, don't mint a new key.
+
+- CSV exports must guard formula injection: text cells starting with `= + - @` get an apostrophe prefix (audit questions/answers are user-influenced and land in Excel/Sheets). Numbers stay bare so columns still sum.
 
 - Fresh task environments can have a dev database behind the Drizzle schema ("column does not exist" on seeded tables); run the db package's push script before trusting DB-backed tests.
 

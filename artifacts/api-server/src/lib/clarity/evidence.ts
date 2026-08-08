@@ -127,8 +127,13 @@ async function sealTable<Row extends { id: number; prevHash: string | null; entr
   persist: (tx: Tx, id: number, prevHash: string, entryHash: string) => Promise<void>,
 ): Promise<SealResult<Row>> {
   return db.transaction(async (tx) => {
-    // Same per-owner serialization idea as seeding, namespaced for evidence.
-    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`${ownerId}:evidence`}))`);
+    // The SAME per-owner advisory lock as seeding/reset (not a namespaced
+    // variant): sealing reads the anchor and walks the rows, and a demo reset
+    // advances the epoch and reseeds those rows. If the two ran under
+    // different locks, a seal racing a reset could write a stale-epoch anchor
+    // after the epoch advanced — making the next verification report a
+    // truncated/rewritten chain that nobody tampered with.
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${ownerId}))`);
     // Signed chain-head anchor from App Storage — outside this database, so
     // a database writer cannot delete or roll it back alongside the rows.
     const anchor = await readAnchor(ownerId, chainKey);
@@ -312,6 +317,7 @@ export async function restoreTamper(ownerId: string): Promise<void> {
 /* ------------------------------------------------------------------ */
 
 function csvCell(value: unknown): string {
+  const isText = typeof value === "string" || (typeof value === "object" && value !== null);
   const s =
     value === null || value === undefined
       ? ""
@@ -320,7 +326,13 @@ function csvCell(value: unknown): string {
         : typeof value === "object"
           ? JSON.stringify(value)
           : String(value);
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  // Formula-injection hygiene: audit content is user-influenced (questions,
+  // answers), and a text cell starting with = + - @ (or tab) executes as a
+  // formula when the export is opened in Excel/Sheets. Prefix such cells with
+  // a literal apostrophe. Genuine numbers/booleans stay bare so numeric
+  // columns keep sorting and summing.
+  const guarded = isText && /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return /[",\n\r]/.test(guarded) ? `"${guarded.replace(/"/g, '""')}"` : guarded;
 }
 
 export function toCsv(header: string[], rows: unknown[][]): string {

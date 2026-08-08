@@ -110,7 +110,7 @@ export function buildTodaySummary(state: LiveState) {
       id: "chg-transition-news",
       title: "In the news: Brighthouse's planned change of ownership",
       detail:
-        "New coverage of the pending Aquarian transaction appeared August 7. Your guarantees are written into your contract and do not change with a change of owner — and there is nothing you need to do.",
+        "New coverage of the pending Aquarian transaction appeared August 6. Your guarantees are written into your contract and do not change with a change of owner — and there is nothing you need to do.",
       tone: "neutral",
       linkLabel: "See what the acquisition means for you",
       linkTarget: "/transition",

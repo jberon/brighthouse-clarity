@@ -65,6 +65,9 @@ An independent concept prototype of a personalized understanding-and-action laye
 - `zod.parse()` strips unknown keys — intentional (e.g. INTENTS' internal `fields[]` never leaves the API).
 - **Live-pilot honesty rule**: `/insights/live-pilot` counts only activity with timestamps on/after the world's fixed "today" (Aug 6, 2026). Anything seeded into a demo world must be dated BEFORE that, or it pollutes the "measured, not modeled" band. Guests appear as a separate "Guest demo worlds" stat — never fold them into "Pilot accounts" or any "sign-in" claim (deck copy says "sign-ins and guest sessions").
 - `returnTo` validation in `routes/auth.ts` must keep rejecting backslashes/control chars — `new URL()` treats `\` as `/`, so `/\evil.example` would otherwise resolve cross-origin (open redirect).
+- All narrative dates derive from `WORLD_TODAY_ISO` in `world.ts` (`todayIso()` is frozen to Aug 6, 2026 — never use the host clock for story content, and never date story content after the fixed date). Live telemetry rows still use the real clock.
+- Seeding, demo reset, and evidence sealing all serialize on the SAME per-owner advisory lock (`hashtext(ownerId)`). Never introduce a namespaced variant lock — a seal racing a reset under a different key can write a stale-epoch anchor and cause a false "chain broken" verdict.
+- CSV export cells that are text and start with `= + - @` are apostrophe-prefixed (spreadsheet formula-injection guard) — keep this in `csvCell` in `evidence.ts`.
 - The OpenAPI spec must avoid `type: integer` and `format: email`/`format: uri` — orval emits zod-v4-only code for them and the workspace pins zod 3.
 
 ## Pointers
