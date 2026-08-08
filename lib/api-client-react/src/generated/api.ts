@@ -77,6 +77,7 @@ import type {
   ServiceRequestUpdate,
   StatementExplanation,
   StatementSummary,
+  TamperDemoResult,
   TodaySummary,
   TrackResult,
   TransitionCenter,
@@ -4035,6 +4036,136 @@ export function useVerifyEvidenceChains<TData = Awaited<ReturnType<typeof verify
 
 
 
+
+export const getSimulateEvidenceTamperUrl = () => {
+
+
+
+
+  return `/api/admin/evidence/tamper`
+}
+
+export const simulateEvidenceTamper = async ( options?: Parameters<typeof customFetch>[1]): Promise<TamperDemoResult> => {
+
+  return customFetch<TamperDemoResult>(getSimulateEvidenceTamperUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSimulateEvidenceTamperMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof simulateEvidenceTamper>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof simulateEvidenceTamper>>, TError,void, TContext> => {
+
+const mutationKey = ['simulateEvidenceTamper'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof simulateEvidenceTamper>>, void> = () => {
+
+
+          return  simulateEvidenceTamper(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SimulateEvidenceTamperMutationResult = NonNullable<Awaited<ReturnType<typeof simulateEvidenceTamper>>>
+
+    export type SimulateEvidenceTamperMutationError = ErrorType<unknown>
+
+    export const useSimulateEvidenceTamper = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof simulateEvidenceTamper>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof simulateEvidenceTamper>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getSimulateEvidenceTamperMutationOptions(options));
+    }
+
+export const getRestoreEvidenceTamperUrl = () => {
+
+
+
+
+  return `/api/admin/evidence/restore`
+}
+
+export const restoreEvidenceTamper = async ( options?: Parameters<typeof customFetch>[1]): Promise<TamperDemoResult> => {
+
+  return customFetch<TamperDemoResult>(getRestoreEvidenceTamperUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRestoreEvidenceTamperMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreEvidenceTamper>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof restoreEvidenceTamper>>, TError,void, TContext> => {
+
+const mutationKey = ['restoreEvidenceTamper'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof restoreEvidenceTamper>>, void> = () => {
+
+
+          return  restoreEvidenceTamper(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RestoreEvidenceTamperMutationResult = NonNullable<Awaited<ReturnType<typeof restoreEvidenceTamper>>>
+
+    export type RestoreEvidenceTamperMutationError = ErrorType<unknown>
+
+    export const useRestoreEvidenceTamper = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreEvidenceTamper>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof restoreEvidenceTamper>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRestoreEvidenceTamperMutationOptions(options));
+    }
 
 export const getListContentReviewsUrl = () => {
 

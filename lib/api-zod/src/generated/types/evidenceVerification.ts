@@ -12,5 +12,6 @@ export interface EvidenceVerification {
   method: string;
   aiAudit: ChainStatus;
   auditLog: ChainStatus;
+  tamperDemoActive: boolean;
   disclaimer: string;
 }

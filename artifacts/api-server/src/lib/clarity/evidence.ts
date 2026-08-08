@@ -249,6 +249,65 @@ export async function sealAuditLogChain(ownerId: string): Promise<SealResult<Aud
 }
 
 /* ------------------------------------------------------------------ */
+/* Tamper demo                                                         */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Presenter-facing "simulate tampering" control. Appends a loud, clearly
+ * synthetic marker to one sealed AI-audit entry's answer summary — an
+ * in-place edit of a sealed row, exactly the attack the chain detects.
+ * Restoring strips the marker, so re-verification recomputes the original
+ * hash and the chain flips back to verified. Everything is scoped to the
+ * caller's own synthetic world, and the demo reset reseeds these rows,
+ * clearing any leftover tamper.
+ */
+export const TAMPER_DEMO_MARKER = " [DEMO TAMPER: this sealed entry was edited after sealing]";
+
+export async function isTamperDemoActive(ownerId: string): Promise<boolean> {
+  const rows = await db
+    .select({ id: aiAuditEntriesTable.id })
+    .from(aiAuditEntriesTable)
+    .where(
+      sql`${aiAuditEntriesTable.ownerId} = ${ownerId} AND ${aiAuditEntriesTable.answerSummary} LIKE ${`%${TAMPER_DEMO_MARKER}%`}`,
+    )
+    .limit(1);
+  return rows.length > 0;
+}
+
+/** Edit one sealed entry in place. Returns true if a row was tampered. */
+export async function simulateTamper(ownerId: string): Promise<boolean> {
+  // Ensure the chain is sealed first so the edit is an edit of a *sealed* row.
+  await sealAiAuditChain(ownerId);
+  if (await isTamperDemoActive(ownerId)) return true;
+  const [target] = await db
+    .select({ id: aiAuditEntriesTable.id, answerSummary: aiAuditEntriesTable.answerSummary })
+    .from(aiAuditEntriesTable)
+    .where(
+      sql`${aiAuditEntriesTable.ownerId} = ${ownerId} AND ${aiAuditEntriesTable.entryHash} IS NOT NULL`,
+    )
+    .orderBy(asc(aiAuditEntriesTable.timestamp), asc(aiAuditEntriesTable.id))
+    .limit(1);
+  if (!target) return false;
+  await db
+    .update(aiAuditEntriesTable)
+    .set({ answerSummary: `${target.answerSummary}${TAMPER_DEMO_MARKER}` })
+    .where(eq(aiAuditEntriesTable.id, target.id));
+  return true;
+}
+
+/** Strip the tamper marker from any of the caller's rows. */
+export async function restoreTamper(ownerId: string): Promise<void> {
+  await db
+    .update(aiAuditEntriesTable)
+    .set({
+      answerSummary: sql`REPLACE(${aiAuditEntriesTable.answerSummary}, ${TAMPER_DEMO_MARKER}, '')`,
+    })
+    .where(
+      sql`${aiAuditEntriesTable.ownerId} = ${ownerId} AND ${aiAuditEntriesTable.answerSummary} LIKE ${`%${TAMPER_DEMO_MARKER}%`}`,
+    );
+}
+
+/* ------------------------------------------------------------------ */
 /* CSV                                                                 */
 /* ------------------------------------------------------------------ */
 

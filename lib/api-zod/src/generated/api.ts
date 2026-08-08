@@ -1738,7 +1738,22 @@ export const VerifyEvidenceChainsResponse = zod.object({
   "issue": zod.string().nullable(),
   "algorithm": zod.string()
 }),
+  "tamperDemoActive": zod.boolean(),
   "disclaimer": zod.string()
+})
+
+
+export const SimulateEvidenceTamperResponse = zod.object({
+  "ok": zod.boolean(),
+  "active": zod.boolean(),
+  "message": zod.string()
+})
+
+
+export const RestoreEvidenceTamperResponse = zod.object({
+  "ok": zod.boolean(),
+  "active": zod.boolean(),
+  "message": zod.string()
 })
 
 

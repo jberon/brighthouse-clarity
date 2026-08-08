@@ -1443,7 +1443,14 @@ export interface EvidenceVerification {
   method: string;
   aiAudit: ChainStatus;
   auditLog: ChainStatus;
+  tamperDemoActive: boolean;
   disclaimer: string;
+}
+
+export interface TamperDemoResult {
+  ok: boolean;
+  active: boolean;
+  message: string;
 }
 
 export type ContentReviewItemStatus = typeof ContentReviewItemStatus[keyof typeof ContentReviewItemStatus];

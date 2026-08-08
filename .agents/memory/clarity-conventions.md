@@ -16,4 +16,6 @@ description: Rules that keep the Brighthouse Clarity synthetic-world prototype c
 
 - Governance surfaces must always carry the synthetic/educational disclaimer, never real compliance claims; audit history is treated as tamper-evident, so never hand-edit already-provisioned audit rows or seeded audit content in place — use the demo reset, which restarts the sealed chains cleanly.
 
+- Fresh task environments can have a dev database behind the Drizzle schema ("column does not exist" on seeded tables); run the db package's push script before trusting DB-backed tests.
+
 - Express routers are mounted in sequence in `routes/index.ts`; a duplicate path added in a later-mounted router is silently dead (first match wins). Grep existing route paths before adding endpoints — document/statement reads already live in the customers router.

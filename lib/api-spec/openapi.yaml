@@ -889,6 +889,28 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/EvidenceVerification"
+  /admin/evidence/tamper:
+    post:
+      operationId: simulateEvidenceTamper
+      tags: [admin]
+      responses:
+        "200":
+          description: Edit one sealed synthetic audit entry in place so the chain verification visibly breaks (demo only)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TamperDemoResult"
+  /admin/evidence/restore:
+    post:
+      operationId: restoreEvidenceTamper
+      tags: [admin]
+      responses:
+        "200":
+          description: Undo the simulated tamper so the chain verifies again
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TamperDemoResult"
   /admin/content-reviews:
     get:
       operationId: listContentReviews
@@ -2486,8 +2508,16 @@ components:
           $ref: "#/components/schemas/ChainStatus"
         auditLog:
           $ref: "#/components/schemas/ChainStatus"
+        tamperDemoActive: { type: boolean }
         disclaimer: { type: string }
-      required: [verifiedAt, method, aiAudit, auditLog, disclaimer]
+      required: [verifiedAt, method, aiAudit, auditLog, tamperDemoActive, disclaimer]
+    TamperDemoResult:
+      type: object
+      properties:
+        ok: { type: boolean }
+        active: { type: boolean }
+        message: { type: string }
+      required: [ok, active, message]
     ContentReviewItem:
       type: object
       properties:

@@ -6,7 +6,12 @@ import {
   useVerifyEvidenceChains,
   useListContentReviews,
   useGetModelRiskReport,
+  useSimulateEvidenceTamper,
+  useRestoreEvidenceTamper,
+  getVerifyEvidenceChainsQueryKey,
+  getListAiAuditEntriesQueryKey,
 } from '@workspace/api-client-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -24,7 +29,9 @@ import {
   ScrollText,
   ShieldAlert,
   ShieldCheck,
+  Undo2,
   Users,
+  Wrench,
 } from 'lucide-react';
 import { Link } from 'wouter';
 
@@ -49,6 +56,15 @@ export default function AdminPage() {
   const { data: evidence, isLoading: evidenceLoading } = useVerifyEvidenceChains();
   const { data: reviews, isLoading: reviewsLoading } = useListContentReviews();
   const { data: modelRisk, isLoading: modelRiskLoading } = useGetModelRiskReport();
+
+  const queryClient = useQueryClient();
+  const refreshEvidence = () => {
+    queryClient.invalidateQueries({ queryKey: getVerifyEvidenceChainsQueryKey() });
+    queryClient.invalidateQueries({ queryKey: getListAiAuditEntriesQueryKey() });
+  };
+  const tamperMutation = useSimulateEvidenceTamper({ mutation: { onSuccess: refreshEvidence } });
+  const restoreMutation = useRestoreEvidenceTamper({ mutation: { onSuccess: refreshEvidence } });
+  const tamperBusy = tamperMutation.isPending || restoreMutation.isPending;
 
   const pendingReviews = reviews?.filter((r) => r.status !== 'approved').length ?? 0;
 
@@ -247,6 +263,46 @@ export default function AdminPage() {
                   </Card>
                 ))}
               </div>
+              <Card className={`border shadow-sm ${evidence.tamperDemoActive ? 'border-destructive' : 'border-dashed'}`}>
+                <CardContent className="p-5 md:p-6">
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
+                    <Wrench className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                    <h3 className="text-base font-medium">Live tamper demonstration</h3>
+                    <Badge variant="outline" className="uppercase tracking-wider text-xs">Demo control</Badge>
+                    {evidence.tamperDemoActive && (
+                      <Badge variant="destructive" data-testid="badge-tamper-active">Tamper simulation active</Badge>
+                    )}
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    {evidence.tamperDemoActive
+                      ? 'One sealed AI-audit entry in your synthetic world was edited in place — the AI answer audit chain above now shows exactly where the break was detected. Restore the entry to watch the chain verify again.'
+                      : 'Show an audience the control working: this edits one sealed AI-audit entry in your own synthetic world, in place. Verification will immediately flag the chain as broken and pinpoint the break. Fully reversible — only your demo copy is touched.'}
+                  </p>
+                  {evidence.tamperDemoActive ? (
+                    <Button
+                      variant="default"
+                      className="gap-2"
+                      disabled={tamperBusy}
+                      onClick={() => restoreMutation.mutate()}
+                      data-testid="button-restore-tamper"
+                    >
+                      <Undo2 className="w-4 h-4" aria-hidden="true" />
+                      {restoreMutation.isPending ? 'Restoring…' : 'Restore sealed entry'}
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      className="gap-2 border-destructive/50 text-destructive hover:text-destructive"
+                      disabled={tamperBusy}
+                      onClick={() => tamperMutation.mutate()}
+                      data-testid="button-simulate-tamper"
+                    >
+                      <ShieldAlert className="w-4 h-4" aria-hidden="true" />
+                      {tamperMutation.isPending ? 'Tampering…' : 'Simulate tampering'}
+                    </Button>
+                  )}
+                </CardContent>
+              </Card>
               <p className="text-sm text-muted-foreground">
                 {evidence.method} Verified {formatTimestamp(evidence.verifiedAt)}. {evidence.disclaimer}
               </p>

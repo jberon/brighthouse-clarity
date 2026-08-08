@@ -172,6 +172,7 @@ export * from './statementExplanationWhatChangedItemDirection';
 export * from './statementExplanationWhatDidNotChangeItem';
 export * from './statementExplanationWhyItChangedItem';
 export * from './statementSummary';
+export * from './tamperDemoResult';
 export * from './todaySummary';
 export * from './todaySummaryAttentionItemsItem';
 export * from './todaySummaryAttentionItemsItemSeverity';
