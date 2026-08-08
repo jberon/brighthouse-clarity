@@ -15,12 +15,36 @@
  *   5. Anchor never advances while a chain is broken
  *   6. Epoch transition (demo-reset path) is recorded, and the new epoch
  *      seals cleanly afterwards
+ *   7. Tamper demo helpers (the presenter-facing one-click controls):
+ *      simulateTamper flips the AI-audit chain to broken with a firstBreakAt,
+ *      is idempotent, restoreTamper returns the chain to verified, and a
+ *      demo reset clears an active tamper
  *
  * Run: pnpm --filter @workspace/api-server run test:evidence
  */
-import { eq } from "drizzle-orm";
-import { db, auditEventsTable } from "@workspace/db";
-import { sealAuditLogChain, advanceEvidenceEpochs } from "../lib/clarity/evidence";
+import { eq, sql } from "drizzle-orm";
+import {
+  db,
+  aiAuditEntriesTable,
+  auditEventsTable,
+  comprehensionRecordsTable,
+  consentsTable,
+  conversationsTable,
+  handoffsTable,
+  interactionEventsTable,
+  scenariosTable,
+  serviceRequestsTable,
+} from "@workspace/db";
+import {
+  sealAuditLogChain,
+  sealAiAuditChain,
+  advanceEvidenceEpochs,
+  simulateTamper,
+  restoreTamper,
+  isTamperDemoActive,
+  TAMPER_DEMO_MARKER,
+} from "../lib/clarity/evidence";
+import { resetDemo } from "../lib/clarity/seed";
 import { readAnchor, deleteAnchor } from "../lib/clarity/anchorStore";
 
 const OWNER = `evidence-test-${Date.now()}`;
@@ -50,9 +74,44 @@ function event(n: number) {
 }
 
 async function cleanup() {
+  // The tamper-demo section runs a real demo reset for the test owner, which
+  // reseeds a full synthetic world — remove everything it can leave behind.
+  await db.delete(interactionEventsTable).where(eq(interactionEventsTable.ownerId, OWNER));
+  await db.delete(comprehensionRecordsTable).where(eq(comprehensionRecordsTable.ownerId, OWNER));
+  await db.delete(handoffsTable).where(eq(handoffsTable.ownerId, OWNER));
+  await db.delete(conversationsTable).where(eq(conversationsTable.ownerId, OWNER));
+  await db.delete(scenariosTable).where(eq(scenariosTable.ownerId, OWNER));
+  await db.delete(serviceRequestsTable).where(eq(serviceRequestsTable.ownerId, OWNER));
+  await db.delete(consentsTable).where(eq(consentsTable.ownerId, OWNER));
+  await db.delete(aiAuditEntriesTable).where(eq(aiAuditEntriesTable.ownerId, OWNER));
   await db.delete(auditEventsTable).where(eq(auditEventsTable.ownerId, OWNER));
   await deleteAnchor(OWNER, CHAIN);
   await deleteAnchor(OWNER, "ai_audit");
+}
+
+function aiEntry(n: number) {
+  return {
+    ownerId: OWNER,
+    timestamp: new Date(Date.UTC(2026, 7, 1, 11, n)),
+    question: `Test question ${n}`,
+    answerSummary: `Test answer summary ${n}`,
+    citations: [],
+    confidence: "high",
+    passedValidation: true,
+    validationNotes: [],
+    flagged: false,
+    model: "test-model",
+  };
+}
+
+async function markerCount(): Promise<number> {
+  const rows = await db
+    .select({ id: aiAuditEntriesTable.id })
+    .from(aiAuditEntriesTable)
+    .where(
+      sql`${aiAuditEntriesTable.ownerId} = ${OWNER} AND ${aiAuditEntriesTable.answerSummary} LIKE ${`%${TAMPER_DEMO_MARKER}%`}`,
+    );
+  return rows.length;
 }
 
 async function main() {
@@ -117,6 +176,47 @@ async function main() {
     "epoch transition recorded and new epoch seals cleanly",
     r.status.chainIntact && anchor?.epoch === 1 && anchor.epochLog.length === 1 && anchor.entries === 2,
     JSON.stringify({ status: r.status, anchor }),
+  );
+
+  // 7. Tamper demo helpers (presenter-facing one-click controls).
+  await db.insert(aiAuditEntriesTable).values([aiEntry(1), aiEntry(2), aiEntry(3)]);
+  let ai = await sealAiAuditChain(OWNER);
+  check("AI audit chain seals intact before tamper demo", ai.status.chainIntact && ai.status.entries === 3);
+  check("no tamper active initially", !(await isTamperDemoActive(OWNER)));
+
+  let tampered = await simulateTamper(OWNER);
+  ai = await sealAiAuditChain(OWNER);
+  check(
+    "simulateTamper flips chain to broken with firstBreakAt",
+    tampered && !ai.status.chainIntact && ai.status.firstBreakAt !== null,
+    JSON.stringify(ai.status),
+  );
+  check("tamper demo reported active", await isTamperDemoActive(OWNER));
+
+  tampered = await simulateTamper(OWNER);
+  check(
+    "simulateTamper is idempotent (one marked row, still broken)",
+    tampered && (await markerCount()) === 1,
+    `markerCount=${await markerCount()}`,
+  );
+
+  await restoreTamper(OWNER);
+  ai = await sealAiAuditChain(OWNER);
+  check(
+    "restoreTamper returns chain to verified",
+    ai.status.chainIntact && ai.status.firstBreakAt === null && !(await isTamperDemoActive(OWNER)),
+    JSON.stringify(ai.status),
+  );
+
+  // Demo reset while a tamper is active must clear it and leave a clean,
+  // sealable new-epoch world.
+  check("tamper re-armed before reset", await simulateTamper(OWNER));
+  await resetDemo(OWNER);
+  ai = await sealAiAuditChain(OWNER);
+  check(
+    "demo reset clears an active tamper and new epoch seals cleanly",
+    !(await isTamperDemoActive(OWNER)) && ai.status.chainIntact && ai.status.entries > 0,
+    JSON.stringify(ai.status),
   );
 
   await cleanup();
