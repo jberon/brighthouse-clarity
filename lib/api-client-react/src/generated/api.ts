@@ -47,6 +47,7 @@ import type {
   EvidenceVerification,
   ExplanationInput,
   FrictionReport,
+  GuestSessionEnvelope,
   HandleBrowserLoginCallbackParams,
   Handoff,
   HandoffInput,
@@ -208,9 +209,9 @@ export const getStartGuestSessionUrl = () => {
  * Creates a throwaway guest user with its own private copy of the synthetic world and sets the session cookie. Exists so evaluators can explore the prototype without going through OIDC login.
  * @summary Start a guest demo session without an account
  */
-export const startGuestSession = async ( options?: Parameters<typeof customFetch>[1]): Promise<AuthUserEnvelope> => {
+export const startGuestSession = async ( options?: Parameters<typeof customFetch>[1]): Promise<GuestSessionEnvelope> => {
 
-  return customFetch<AuthUserEnvelope>(getStartGuestSessionUrl(),
+  return customFetch<GuestSessionEnvelope>(getStartGuestSessionUrl(),
   {
     ...options,
     method: 'POST'

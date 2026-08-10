@@ -32,14 +32,15 @@ export const GetCurrentAuthUserResponse = zod.object({
  * @summary Start a guest demo session without an account
  */
 export const StartGuestSessionResponse = zod.object({
-  "user": zod.union([zod.object({
+  "user": zod.object({
   "id": zod.string(),
   "email": zod.string().nullable(),
   "firstName": zod.string().nullable(),
   "lastName": zod.string().nullable(),
   "profileImageUrl": zod.string().nullable(),
   "role": zod.enum(['presenter', 'viewer']).describe('Effective authorization role. Only presenters can use the governance console; when the server runs with OPEN_ADMIN_SANDBOX=true (demo mode) every session is effectively a presenter.')
-}),zod.null()])
+}),
+  "token": zod.string().describe('Opaque session token (`Bearer <token>`) for clients that cannot rely on cookies, such as the mobile companion app.')
 })
 
 

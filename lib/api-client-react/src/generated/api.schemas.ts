@@ -34,6 +34,12 @@ export interface AuthUserEnvelope {
   user: AuthUser | null;
 }
 
+export interface GuestSessionEnvelope {
+  user: AuthUser;
+  /** Opaque session token (`Bearer <token>`) for clients that cannot rely on cookies, such as the mobile companion app. */
+  token: string;
+}
+
 export interface MobileTokenExchangeRequest {
   /** @minLength 1 */
   code: string;

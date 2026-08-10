@@ -91,6 +91,7 @@ export * from './frictionReport';
 export * from './frictionReportDimensionsItem';
 export * from './frictionReportDimensionsItemRowsItem';
 export * from './frictionReportDimensionsItemRowsItemTone';
+export * from './guestSessionEnvelope';
 export * from './handleBrowserLoginCallbackParams';
 export * from './handoff';
 export * from './handoffInput';

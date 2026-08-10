@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/clarity-mobile/"
+title = "Clarity Mobile"
+description = "A mobile companion for the Brighthouse Clarity demo: Linda Walker's customer experience on a phone. Includes the Today summary, shared explainer reading (with read receipts), the transition timeline, and the grounded assistant — all backed by the existing shared API server with a guest session."
+version = "1.0.0"
+id = "artifacts/clarity-mobile"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/clarity-mobile/" ]
+localPort = 25059
+
+[services.development]
+run = "pnpm --filter @workspace/clarity-mobile run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/clarity-mobile", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/clarity-mobile", "run", "serve" ]
+
+[services.env]
+PORT = "25059"
+BASE_PATH = "/clarity-mobile/"

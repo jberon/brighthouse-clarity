@@ -52,7 +52,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AuthUserEnvelope'
+                $ref: '#/components/schemas/GuestSessionEnvelope'
   /login:
     get:
       tags: [Auth]
@@ -1129,6 +1129,17 @@ components:
           oneOf:
             - $ref: '#/components/schemas/AuthUser'
             - type: 'null'
+    GuestSessionEnvelope:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: '#/components/schemas/AuthUser'
+        token:
+          type: string
+          description: >-
+            Opaque session token (`Bearer <token>`) for clients that cannot
+            rely on cookies, such as the mobile companion app.
     MobileTokenExchangeRequest:
       type: object
       required: [code, code_verifier, redirect_uri, state]

@@ -243,10 +243,12 @@ router.post('/auth/guest', async (req: Request, res: Response) => {
   const sid = await createSession(sessionData);
   setSessionCookie(res, sid);
   // The client adopts this user object directly, so return the effective
-  // role (sandbox mode makes every guest a presenter).
+  // role (sandbox mode makes every guest a presenter). The token lets
+  // cookie-less clients (mobile companion) authenticate via Bearer auth.
   res.json(
     StartGuestSessionResponse.parse({
       user: { ...sessionData.user, role: await getEffectiveRole(dbUser.id) },
+      token: sid,
     }),
   );
 
