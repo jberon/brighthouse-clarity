@@ -44,6 +44,10 @@ function withSyntheticLabel<T extends object>(doc: T): T & { syntheticLabel: str
   return { ...doc, syntheticLabel: SYNTHETIC_DOC_LABEL };
 }
 
+export async function customerLiveState(ownerId: string, customerId: string) {
+  return liveState(ownerId, customerId);
+}
+
 async function liveState(ownerId: string, customerId: string) {
   const [requests, scenarios, sharedExplainers, transitionUpdates] = await Promise.all([
     db

@@ -31,6 +31,17 @@ import { SUGGESTED_QUESTIONS } from "./assistant";
 /* Live-state helpers                                                  */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Days a shared explainer may sit unread before both sides get a nudge:
+ * the advisor's attention queue and Linda's own Today view use the same
+ * threshold so the two reminders always agree.
+ */
+export const UNREAD_EXPLAINER_THRESHOLD_DAYS = 3;
+
+export function daysSinceShared(d: Date): number {
+  return Math.floor((Date.now() - d.getTime()) / 86_400_000);
+}
+
 export interface LiveState {
   requests: ServiceRequestRow[];
   scenarios: ScenarioRow[];
@@ -257,6 +268,24 @@ export function buildTodaySummary(state: LiveState) {
       severity: "info",
       actionLabel: "Open the request tracker",
       actionTarget: "/actions",
+      dueDate: null,
+    });
+  }
+  // Gentle counterpart to the advisor's "Unread explainer" nudge: an
+  // explainer still unread past the shared threshold is elevated here, and
+  // the reminder disappears the moment she opens it (firstReadAt set).
+  for (const sx of state.sharedExplainers) {
+    if (sx.firstReadAt !== null) continue;
+    const days = daysSinceShared(sx.sharedAt);
+    if (days < UNREAD_EXPLAINER_THRESHOLD_DAYS) continue;
+    const who = (sx.preparedBy as { name?: string })?.name ?? ADVISOR.name;
+    attentionItems.push({
+      id: `att-explainer-unread-${sx.id}`,
+      title: `${who} shared an explainer with you ${days} days ago`,
+      detail: `"${sx.title}" is still waiting for you — a short plain-language walkthrough written for you, with sources attached. It takes about two minutes.`,
+      severity: "info",
+      actionLabel: "Read it now",
+      actionTarget: `/explainers/${sx.id}`,
       dueDate: null,
     });
   }

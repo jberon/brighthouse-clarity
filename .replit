@@ -36,6 +36,10 @@ args = "test-evidence-pack"
 task = "workflow.run"
 args = "test-admin-gate"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "test-today-reminder"
+
 [[workflows.workflow]]
 name = "test-evidence"
 author = "agent"
@@ -87,6 +91,17 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "pnpm --filter @workspace/api-server run test:admin-gate"
+
+[workflows.workflow.metadata]
+outputType = "console"
+
+[[workflows.workflow]]
+name = "test-today-reminder"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm --filter @workspace/api-server run test:today-reminder"
 
 [workflows.workflow.metadata]
 outputType = "console"

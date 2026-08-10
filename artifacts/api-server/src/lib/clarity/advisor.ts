@@ -13,7 +13,14 @@ import type {
   SharedExplainerRow,
 } from "@workspace/db";
 import type { ChatMessage, ScenarioResultPayload, SourceRef } from "./types";
-import { beneficiaryGapClosed, summarizeSharedExplainers } from "./customer";
+import {
+  beneficiaryGapClosed,
+  daysSinceShared,
+  summarizeSharedExplainers,
+  UNREAD_EXPLAINER_THRESHOLD_DAYS,
+} from "./customer";
+
+export { UNREAD_EXPLAINER_THRESHOLD_DAYS };
 import {
   ADVISOR,
   CLIENTS,
@@ -36,12 +43,7 @@ export interface AdvisorLiveState {
 
 const SIMULATED = "Simulated demonstration data — all clients synthetic";
 
-/** Days a shared explainer may sit unread before the advisor is nudged. */
-export const UNREAD_EXPLAINER_THRESHOLD_DAYS = 3;
-
-function daysSince(d: Date): number {
-  return Math.floor((Date.now() - d.getTime()) / 86_400_000);
-}
+const daysSince = daysSinceShared;
 
 /**
  * Shared explainers whose read receipt is still null past the threshold —
