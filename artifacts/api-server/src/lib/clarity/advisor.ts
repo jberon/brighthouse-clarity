@@ -36,6 +36,35 @@ export interface AdvisorLiveState {
 
 const SIMULATED = "Simulated demonstration data — all clients synthetic";
 
+/** Days a shared explainer may sit unread before the advisor is nudged. */
+export const UNREAD_EXPLAINER_THRESHOLD_DAYS = 3;
+
+function daysSince(d: Date): number {
+  return Math.floor((Date.now() - d.getTime()) / 86_400_000);
+}
+
+/**
+ * Shared explainers whose read receipt is still null past the threshold —
+ * silence as a signal, mirroring the read-receipt alert on the positive side.
+ */
+export function unreadExplainerNudges(sharedExplainers: SharedExplainerRow[]) {
+  return sharedExplainers
+    .filter((sx) => sx.firstReadAt === null && daysSince(sx.sharedAt) >= UNREAD_EXPLAINER_THRESHOLD_DAYS)
+    .map((sx) => {
+      const days = daysSince(sx.sharedAt);
+      return {
+        clientId: sx.customerId,
+        clientName: "Linda Walker",
+        reason: `"${sx.title}" shared ${days} days ago — still unread`,
+        category: "Unread explainer",
+        severity: "warning" as const,
+        detail:
+          "No read receipt yet on the explainer you sent. Silence is a signal — a short nudge or a call confirms the message landed.",
+        date: shortDate(sx.sharedAt),
+      };
+    });
+}
+
 function shortDate(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
@@ -288,8 +317,10 @@ export function buildAdvisorDashboard(state: AdvisorLiveState) {
   const sharedScenarios = state.scenarios.filter((s) => s.sharedWithAdvisor);
   const openReqs = state.requests.filter((r) => !["completed", "cancelled"].includes(r.status));
   const lindaQuestions = lastUserQuestions(state.conversations);
+  const unreadNudges = unreadExplainerNudges(state.sharedExplainers);
 
   const attentionQueue = [
+    ...unreadNudges,
     ...(gapClosed
       ? [
           {

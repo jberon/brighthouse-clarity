@@ -279,6 +279,74 @@ async function main() {
     !dash.clientActivity.some((a) => a.event === "Read your explainer"),
   );
 
+  // ---- 10. Unread explainer past threshold surfaces in attention queue ----
+  await resetDemo(OWNER);
+  const fourDaysAgo = new Date(Date.now() - 4 * 86_400_000);
+  const [staleShare] = await db
+    .insert(sharedExplainersTable)
+    .values({
+      id: `${OWNER}-shx-stale`,
+      ownerId: OWNER,
+      advisorId: "robert-chen",
+      customerId: CUSTOMER_ID,
+      topic: "shield-mechanics",
+      title: "How your Shield protection works",
+      body: "test body",
+      preparedBy: { name: "Robert Chen" },
+      disclosures: [],
+      sources: [],
+      sharedAt: fourDaysAgo,
+    })
+    .returning();
+  dash = await dashboard();
+  let nudge = dash.attentionQueue.find((a) => a.category === "Unread explainer");
+  check("unread explainer past threshold raises an attention item", !!nudge);
+  check(
+    "nudge cites the title and age in days",
+    !!nudge?.reason.includes("How your Shield protection works") && !!nudge?.reason.includes("4 days ago"),
+    nudge?.reason,
+  );
+  check("nudge deep-links to Linda's client page", nudge?.clientId === CUSTOMER_ID, nudge?.clientId);
+  check("nudge severity is warning", nudge?.severity === "warning", nudge?.severity);
+
+  // A fresh share (under the threshold) must NOT raise a nudge.
+  await db.insert(sharedExplainersTable).values({
+    id: `${OWNER}-shx-fresh`,
+    ownerId: OWNER,
+    advisorId: "robert-chen",
+    customerId: CUSTOMER_ID,
+    topic: "benefit-base",
+    title: "Benefit base vs. contract value",
+    body: "test body",
+    preparedBy: { name: "Robert Chen" },
+    disclosures: [],
+    sources: [],
+  });
+  dash = await dashboard();
+  const nudges = dash.attentionQueue.filter((a) => a.category === "Unread explainer");
+  check("fresh share stays out of the queue", nudges.length === 1, `got ${nudges.length}`);
+
+  // The nudge disappears the moment the client reads it.
+  await db
+    .update(sharedExplainersTable)
+    .set({ firstReadAt: new Date() })
+    .where(eq(sharedExplainersTable.id, staleShare!.id));
+  dash = await dashboard();
+  nudge = dash.attentionQueue.find((a) => a.category === "Unread explainer");
+  check("read receipt clears the nudge", !nudge);
+
+  // Demo reset wipes it like every other live signal.
+  await db
+    .update(sharedExplainersTable)
+    .set({ firstReadAt: null })
+    .where(eq(sharedExplainersTable.id, staleShare!.id));
+  await resetDemo(OWNER);
+  dash = await dashboard();
+  check(
+    "demo reset clears unread-explainer nudges",
+    !dash.attentionQueue.some((a) => a.category === "Unread explainer"),
+  );
+
   await cleanup();
   if (failures > 0) {
     console.error(`${failures} check(s) failed`);
