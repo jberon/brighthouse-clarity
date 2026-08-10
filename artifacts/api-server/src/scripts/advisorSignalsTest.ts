@@ -249,6 +249,36 @@ async function main() {
     `${l.clarityScore}/${l.standing}`,
   );
 
+  // ---- 9. Explainer read receipt reaches the live activity feed ----------
+  await resetDemo(OWNER);
+  await db.insert(interactionEventsTable).values({
+    ownerId: OWNER,
+    customerId: CUSTOMER_ID,
+    eventType: "explainer_opened",
+    route: "/explainers/test-shx",
+    metadata: { title: "How your Shield protection works", topic: "shield-mechanics" },
+  });
+  dash = await dashboard();
+  const readAlert = dash.clientActivity.find((a) => a.event === "Read your explainer");
+  check("explainer read surfaces on the activity feed", !!readAlert);
+  check("read alert tone is positive", readAlert?.tone === "positive", readAlert?.tone);
+  check(
+    "read alert deep-links to Linda's client page",
+    readAlert?.clientId === CUSTOMER_ID,
+    readAlert?.clientId,
+  );
+  check(
+    "read alert cites the explainer title",
+    !!readAlert?.detail.includes("How your Shield protection works"),
+    readAlert?.detail,
+  );
+  await resetDemo(OWNER);
+  dash = await dashboard();
+  check(
+    "demo reset clears the read alert",
+    !dash.clientActivity.some((a) => a.event === "Read your explainer"),
+  );
+
   await cleanup();
   if (failures > 0) {
     console.error(`${failures} check(s) failed`);

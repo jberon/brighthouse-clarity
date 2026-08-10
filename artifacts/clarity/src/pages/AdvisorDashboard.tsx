@@ -1,4 +1,4 @@
-import { useGetAdvisorDashboard, useListAdvisorClients } from '@workspace/api-client-react';
+import { useGetAdvisorDashboard, useListAdvisorClients, getGetAdvisorDashboardQueryKey } from '@workspace/api-client-react';
 import { useAppStore, ADVISOR_ID } from '@/lib/store';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -19,7 +19,9 @@ const STANDING_STYLES: Record<string, { badge: string; label: string }> = {
 
 export default function AdvisorDashboardPage() {
   const { activePersonaId } = useAppStore();
-  const { data: dashboard, isLoading } = useGetAdvisorDashboard(ADVISOR_ID);
+  // Poll so live signals (e.g. "Read your explainer") appear the moment the
+  // client acts, without the advisor navigating anywhere.
+  const { data: dashboard, isLoading } = useGetAdvisorDashboard(ADVISOR_ID, { query: { queryKey: getGetAdvisorDashboardQueryKey(ADVISOR_ID), refetchInterval: 5000 } });
   const { data: clients } = useListAdvisorClients(ADVISOR_ID);
 
   if (isLoading) return <div className="p-8">Loading dashboard...</div>;

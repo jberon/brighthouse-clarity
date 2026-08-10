@@ -149,13 +149,18 @@ router.get("/customers/:customerId/shared-explainers/:explainerId", async (req, 
     return;
   }
   // Surfaces as "Read your explainer" on the advisor's live activity feed.
-  await db.insert(interactionEventsTable).values({
-    ownerId,
-    customerId,
-    eventType: "explainer_opened",
-    route: `/explainers/${row.id}`,
-    metadata: { title: row.title, topic: row.topic },
-  });
+  // Only the FIRST read emits the event: readCount === 1 exactly when this
+  // update set firstReadAt, so the advisor gets one closing-the-loop alert
+  // rather than a new one per re-open.
+  if (row.readCount === 1) {
+    await db.insert(interactionEventsTable).values({
+      ownerId,
+      customerId,
+      eventType: "explainer_opened",
+      route: `/explainers/${row.id}`,
+      metadata: { title: row.title, topic: row.topic },
+    });
+  }
   res.json(
     GetSharedExplainerResponse.parse({
       id: row.id,
