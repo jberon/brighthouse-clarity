@@ -8,6 +8,7 @@
  */
 import { eq, sql } from "drizzle-orm";
 import { db } from "@workspace/db";
+import { sharedExplainersTable, transitionUpdatesTable } from "@workspace/db";
 import {
   aiAuditEntriesTable,
   auditEventsTable,
@@ -354,6 +355,8 @@ export async function resetDemo(ownerId: string): Promise<void> {
     await tx.delete(handoffsTable).where(eq(handoffsTable.ownerId, ownerId));
     await tx.delete(conversationsTable).where(eq(conversationsTable.ownerId, ownerId));
     await tx.delete(scenariosTable).where(eq(scenariosTable.ownerId, ownerId));
+    await tx.delete(sharedExplainersTable).where(eq(sharedExplainersTable.ownerId, ownerId));
+    await tx.delete(transitionUpdatesTable).where(eq(transitionUpdatesTable.ownerId, ownerId));
     await tx.delete(serviceRequestsTable).where(eq(serviceRequestsTable.ownerId, ownerId));
     await tx.delete(consentsTable).where(eq(consentsTable.ownerId, ownerId));
     await tx.delete(aiAuditEntriesTable).where(eq(aiAuditEntriesTable.ownerId, ownerId));

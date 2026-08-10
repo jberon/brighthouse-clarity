@@ -10,9 +10,10 @@ import type {
   InteractionEventRow,
   ScenarioRow,
   ServiceRequestRow,
+  SharedExplainerRow,
 } from "@workspace/db";
 import type { ChatMessage, ScenarioResultPayload, SourceRef } from "./types";
-import { beneficiaryGapClosed } from "./customer";
+import { beneficiaryGapClosed, summarizeSharedExplainers } from "./customer";
 import {
   ADVISOR,
   CLIENTS,
@@ -30,6 +31,7 @@ export interface AdvisorLiveState {
   handoffs: HandoffRow[];
   events: InteractionEventRow[];
   comprehension: ComprehensionRecordRow[];
+  sharedExplainers: SharedExplainerRow[];
 }
 
 const SIMULATED = "Simulated demonstration data — all clients synthetic";
@@ -102,6 +104,14 @@ function describeEvent(e: InteractionEventRow): Omit<ActivityAlert, "clientId" |
         detail: meta.score
           ? `Rated her own understanding ${meta.score}/5${meta.context ? ` after "${meta.context}"` : ""}.`
           : "Before/after comprehension self-rating captured.",
+        tone: "positive",
+      };
+    case "explainer_opened":
+      return {
+        event: "Read your explainer",
+        detail: meta.title
+          ? `Opened "${meta.title}" — the plain-language walkthrough you sent her.`
+          : "Opened the plain-language explainer you shared.",
         tone: "positive",
       };
     default:
@@ -598,6 +608,7 @@ export function buildClientDetail(clientId: string, state: AdvisorLiveState) {
       "Pre-book the income-timing conversation for early 2027",
       "Renewal strategy preferences ahead of March 2028",
     ],
+    sharedExplainers: summarizeSharedExplainers(state.sharedExplainers),
   };
 }
 
@@ -655,6 +666,7 @@ function buildStaticClientDetail(client: (typeof CLIENTS)[number]) {
     suggestedTopics: isHarold
       ? ["Renewal rate expectations", "Partial income start at 73?"]
       : ["Re-engagement", "Beneficiary review"],
+    sharedExplainers: [],
   };
 }
 

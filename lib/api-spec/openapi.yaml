@@ -725,6 +725,64 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ClientExplanation"
+  /advisors/{advisorId}/clients/{customerId}/explanations/share:
+    post:
+      operationId: shareClientExplanation
+      tags: [advisor]
+      parameters:
+        - $ref: "#/components/parameters/AdvisorId"
+        - $ref: "#/components/parameters/CustomerId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShareExplanationInput"
+      responses:
+        "201":
+          description: >-
+            Explainer regenerated server-side, stored into the client's
+            customer experience with disclosures attached, and recorded in the
+            governance audit log. The summary includes read-receipt state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedExplainerSummary"
+  /customers/{customerId}/shared-explainers:
+    get:
+      operationId: listSharedExplainers
+      tags: [customer]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      responses:
+        "200":
+          description: Explainers the advisor has shared with this customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedExplainerList"
+  /customers/{customerId}/shared-explainers/{explainerId}:
+    get:
+      operationId: getSharedExplainer
+      tags: [customer]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+        - name: explainerId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: >-
+            Full shared explainer content. Opening it records the read receipt
+            (first read timestamp) and emits an interaction event that surfaces
+            on the advisor's live activity feed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedExplainer"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /insights/overview:
     get:
       operationId: getInsightsOverview
@@ -946,6 +1004,49 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DemoScript"
+  /admin/transition-updates:
+    get:
+      operationId: listTransitionUpdates
+      tags: [admin]
+      responses:
+        "200":
+          description: Presenter-published transition updates, newest first
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransitionUpdateList"
+    post:
+      operationId: publishTransitionUpdate
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransitionUpdateInput"
+      responses:
+        "201":
+          description: >-
+            Update passed the educational-copy review and was published to this
+            owner's transition change feed and Today page. An audit entry is
+            recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransitionUpdate"
+        "422":
+          description: Educational-copy review found advice or pressure language; nothing was published
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string }
+                  issues:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CopyReviewIssue"
+                required: [error, issues]
   /demo/reset:
     post:
       operationId: resetDemo
@@ -2164,8 +2265,12 @@ components:
         suggestedTopics:
           type: array
           items: { type: string }
+        sharedExplainers:
+          type: array
+          items:
+            $ref: "#/components/schemas/SharedExplainerSummary"
       required:
-        [client, contractFacts, strategyNarrative, recentQuestions, statementSummary, scenarioHistory, openRequests, sharedContext, productRules, meetingBrief, serviceCaseBrief, suggestedTopics]
+        [client, contractFacts, strategyNarrative, recentQuestions, statementSummary, scenarioHistory, openRequests, sharedContext, productRules, meetingBrief, serviceCaseBrief, suggestedTopics, sharedExplainers]
     ExplanationInput:
       type: object
       properties:
@@ -2202,6 +2307,99 @@ components:
         generatedAt: { type: string }
         approvalNote: { type: string }
       required: [id, topic, plainExplanation, emailDraft, meetingAgenda, onePageSummary, shareableTitle, preparedBy, disclosures, sources, generatedAt, approvalNote]
+    ShareExplanationInput:
+      type: object
+      properties:
+        topic:
+          type: string
+          minLength: 1
+        audienceNote: { type: string }
+      required: [topic]
+    SharedExplainerSummary:
+      type: object
+      properties:
+        id: { type: string }
+        topic: { type: string }
+        title: { type: string }
+        advisorName: { type: string }
+        sharedAtLabel: { type: string }
+        read: { type: boolean }
+        firstReadLabel: { type: ["string", "null"] }
+      required: [id, topic, title, advisorName, sharedAtLabel, read, firstReadLabel]
+    SharedExplainerList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SharedExplainerSummary"
+      required: [items]
+    SharedExplainer:
+      type: object
+      properties:
+        id: { type: string }
+        topic: { type: string }
+        title: { type: string }
+        body: { type: string }
+        preparedBy:
+          type: object
+          properties:
+            name: { type: string }
+            firm: { type: string }
+            phone: { type: string }
+            roleLabel: { type: string }
+          required: [name, firm, phone, roleLabel]
+        disclosures:
+          type: array
+          items: { type: string }
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/SourceRef"
+        sharedAtLabel: { type: string }
+        syntheticLabel: { type: string }
+      required: [id, topic, title, body, preparedBy, disclosures, sources, sharedAtLabel, syntheticLabel]
+    TransitionUpdateInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        detail:
+          type: string
+          minLength: 1
+        tone:
+          type: string
+          enum: [positive, neutral, caution]
+      required: [title, detail, tone]
+    TransitionUpdate:
+      type: object
+      properties:
+        id: { type: string }
+        dateLabel: { type: string }
+        title: { type: string }
+        detail: { type: string }
+        tone:
+          type: string
+          enum: [positive, neutral, caution]
+        publishedBy: { type: string }
+        publishedAt: { type: string }
+      required: [id, dateLabel, title, detail, tone, publishedBy, publishedAt]
+    TransitionUpdateList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TransitionUpdate"
+      required: [items]
+    CopyReviewIssue:
+      type: object
+      properties:
+        field: { type: string }
+        phrase: { type: string }
+        issue: { type: string }
+      required: [field, phrase, issue]
     InsightsOverview:
       type: object
       properties:

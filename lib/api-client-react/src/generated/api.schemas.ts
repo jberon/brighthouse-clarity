@@ -1092,6 +1092,17 @@ export type ClientDetailServiceCaseBrief = {
   openItems: string[];
 };
 
+export interface SharedExplainerSummary {
+  id: string;
+  topic: string;
+  title: string;
+  advisorName: string;
+  sharedAtLabel: string;
+  read: boolean;
+  /** @nullable */
+  firstReadLabel: string | null;
+}
+
 export interface ClientDetail {
   client: ClientSummary;
   contractFacts: KeyFact[];
@@ -1105,6 +1116,7 @@ export interface ClientDetail {
   meetingBrief: ClientDetailMeetingBrief;
   serviceCaseBrief: ClientDetailServiceCaseBrief;
   suggestedTopics: string[];
+  sharedExplainers: SharedExplainerSummary[];
 }
 
 export interface ExplanationInput {
@@ -1133,6 +1145,81 @@ export interface ClientExplanation {
   sources: SourceRef[];
   generatedAt: string;
   approvalNote: string;
+}
+
+export interface ShareExplanationInput {
+  /** @minLength 1 */
+  topic: string;
+  audienceNote?: string;
+}
+
+export interface SharedExplainerList {
+  items: SharedExplainerSummary[];
+}
+
+export type SharedExplainerPreparedBy = {
+  name: string;
+  firm: string;
+  phone: string;
+  roleLabel: string;
+};
+
+export interface SharedExplainer {
+  id: string;
+  topic: string;
+  title: string;
+  body: string;
+  preparedBy: SharedExplainerPreparedBy;
+  disclosures: string[];
+  sources: SourceRef[];
+  sharedAtLabel: string;
+  syntheticLabel: string;
+}
+
+export type TransitionUpdateInputTone = typeof TransitionUpdateInputTone[keyof typeof TransitionUpdateInputTone];
+
+
+export const TransitionUpdateInputTone = {
+  positive: 'positive',
+  neutral: 'neutral',
+  caution: 'caution',
+} as const;
+
+export interface TransitionUpdateInput {
+  /** @minLength 1 */
+  title: string;
+  /** @minLength 1 */
+  detail: string;
+  tone: TransitionUpdateInputTone;
+}
+
+export type TransitionUpdateTone = typeof TransitionUpdateTone[keyof typeof TransitionUpdateTone];
+
+
+export const TransitionUpdateTone = {
+  positive: 'positive',
+  neutral: 'neutral',
+  caution: 'caution',
+} as const;
+
+export interface TransitionUpdate {
+  id: string;
+  dateLabel: string;
+  title: string;
+  detail: string;
+  tone: TransitionUpdateTone;
+  publishedBy: string;
+  publishedAt: string;
+}
+
+export interface TransitionUpdateList {
+  items: TransitionUpdate[];
+}
+
+export interface CopyReviewIssue {
+  field: string;
+  phrase: string;
+  issue: string;
 }
 
 export type InsightsOverviewHeadline = {
@@ -1600,5 +1687,10 @@ iss?: string;
 
 export type LogoutBrowserSessionParams = {
 returnTo?: string;
+};
+
+export type PublishTransitionUpdate422 = {
+  error: string;
+  issues: CopyReviewIssue[];
 };
 

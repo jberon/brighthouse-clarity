@@ -3,7 +3,13 @@
  * world with live demo state (service requests, scenarios) so that actions
  * taken during a session visibly change Today, Contract, and Profile.
  */
-import type { ConsentRow, ScenarioRow, ServiceRequestRow } from "@workspace/db";
+import type {
+  ConsentRow,
+  ScenarioRow,
+  ServiceRequestRow,
+  SharedExplainerRow,
+  TransitionUpdateRow,
+} from "@workspace/db";
 import {
   ADVISOR,
   CONTRACT,
@@ -28,6 +34,26 @@ import { SUGGESTED_QUESTIONS } from "./assistant";
 export interface LiveState {
   requests: ServiceRequestRow[];
   scenarios: ScenarioRow[];
+  sharedExplainers: SharedExplainerRow[];
+  transitionUpdates: TransitionUpdateRow[];
+}
+
+/**
+ * Summary shape shared by the advisor's "sent to client" status list and the
+ * customer's explainer inbox — including the read-receipt state the advisor
+ * watches for. Dates are real timestamps: shares are live actions, and only
+ * the synthetic story is frozen in time.
+ */
+export function summarizeSharedExplainers(rows: SharedExplainerRow[]) {
+  return rows.map((r) => ({
+    id: r.id,
+    topic: r.topic,
+    title: r.title,
+    advisorName: (r.preparedBy as { name?: string })?.name ?? ADVISOR.name,
+    sharedAtLabel: r.sharedAt.toISOString().slice(0, 10),
+    read: r.firstReadAt !== null,
+    firstReadLabel: r.firstReadAt ? r.firstReadAt.toISOString().slice(0, 10) : null,
+  }));
 }
 
 export function beneficiaryGapClosed(requests: ServiceRequestRow[]): boolean {
@@ -69,7 +95,7 @@ export function openAddressRequest(requests: ServiceRequestRow[]) {
 /* Ownership transition center                                         */
 /* ------------------------------------------------------------------ */
 
-export function buildTransitionCenter() {
+export function buildTransitionCenter(updates: TransitionUpdateRow[] = []) {
   return {
     headline: TRANSITION.headline,
     subheadline: TRANSITION.subheadline,
@@ -78,7 +104,18 @@ export function buildTransitionCenter() {
     timeline: [...TRANSITION.timeline],
     explainers: [...TRANSITION.explainers],
     whatStaysTheSame: [...TRANSITION.whatStaysTheSame],
-    changeFeed: [...TRANSITION.changeFeed],
+    // Presenter-published updates ride on top of the fixed synthetic-world
+    // feed; world.ts stays the single source of the underlying story facts.
+    changeFeed: [
+      ...updates.map((u) => ({
+        id: u.id,
+        dateLabel: u.dateLabel,
+        title: u.title,
+        detail: u.detail,
+        tone: u.tone as "positive" | "neutral" | "caution",
+      })),
+      ...TRANSITION.changeFeed,
+    ],
     handoff: { ...TRANSITION.handoff },
     comprehensionContext: TRANSITION.comprehensionContext,
     prototypeLabel: PROTOTYPE_LABEL,
@@ -145,6 +182,34 @@ export function buildTodaySummary(state: LiveState) {
       tone: "neutral",
       linkLabel: null,
       linkTarget: null,
+    });
+  }
+  // Presenter-published transition updates: the newest one joins What Changed,
+  // linking to the full feed. (Published through the Governance console, which
+  // enforces the educational-copy review before anything reaches Linda.)
+  const latestUpdate = state.transitionUpdates[0];
+  if (latestUpdate) {
+    whatChanged.unshift({
+      id: `chg-trupdate-${latestUpdate.id}`,
+      title: `Transition update: ${latestUpdate.title}`,
+      detail: latestUpdate.detail,
+      tone: latestUpdate.tone as "positive" | "neutral" | "caution",
+      linkLabel: "See the full timeline",
+      linkTarget: "/transition",
+    });
+  }
+  // Advisor-shared explainers go on top: the freshest, most personal item in
+  // the feed. Framing shifts once she has opened it.
+  for (const sx of state.sharedExplainers.slice(0, 2).reverse()) {
+    whatChanged.unshift({
+      id: `chg-explainer-${sx.id}`,
+      title: `${(sx.preparedBy as { name?: string })?.name ?? "Your advisor"} sent you a plain-language explainer`,
+      detail: sx.firstReadAt
+        ? `"${sx.title}" — the version in normal words, with sources and required disclosures attached.`
+        : `"${sx.title}" — written for you in normal words, with sources attached. Two minutes, whenever you're ready.`,
+      tone: "positive",
+      linkLabel: sx.firstReadAt ? "Read it again" : "Read it now",
+      linkTarget: `/explainers/${sx.id}`,
     });
   }
   whatChanged.push({

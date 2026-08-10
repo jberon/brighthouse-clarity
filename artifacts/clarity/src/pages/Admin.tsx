@@ -8,15 +8,21 @@ import {
   useGetModelRiskReport,
   useSimulateEvidenceTamper,
   useRestoreEvidenceTamper,
+  useListTransitionUpdates,
+  usePublishTransitionUpdate,
   getVerifyEvidenceChainsQueryKey,
   getListAiAuditEntriesQueryKey,
 } from '@workspace/api-client-react';
+import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
 import {
   BookOpen,
   CheckCircle2,
@@ -25,6 +31,7 @@ import {
   FileCheck2,
   Flag,
   Link2,
+  Megaphone,
   Printer,
   ScrollText,
   ShieldAlert,
@@ -36,6 +43,22 @@ import {
 import { Link } from 'wouter';
 
 const API_BASE = '/api';
+
+type CopyReviewIssue = { field: string; phrase: string; issue: string };
+
+const UPDATE_EXAMPLE_OK = {
+  title: 'Regulators set a public comment period',
+  detail:
+    'State insurance regulators opened a 30-day public comment window on the pending transaction. Reviews like this are a normal step, your contract terms are unchanged, and there is nothing you need to do.',
+  tone: 'neutral' as const,
+};
+
+const UPDATE_EXAMPLE_REJECTED = {
+  title: 'Deal nearly done — act now',
+  detail:
+    "The acquisition is almost approved. You should move quickly and lock in your options before it's too late — we recommend calling today.",
+  tone: 'caution' as const,
+};
 
 function formatTimestamp(iso: string): string {
   const d = new Date(iso);
@@ -52,6 +75,51 @@ export default function AdminPage() {
   const { data: auditEvents, isLoading: auditLoading } = useListAuditEvents();
   const { data: aiEntries, isLoading: aiLoading } = useListAiAuditEntries();
   const { data: rules, isLoading: rulesLoading } = useListProductRules();
+  const { data: trUpdates } = useListTransitionUpdates();
+  const publishUpdate = usePublishTransitionUpdate();
+  const { toast } = useToast();
+  const [trTitle, setTrTitle] = useState('');
+  const [trDetail, setTrDetail] = useState('');
+  const [trTone, setTrTone] = useState<'positive' | 'neutral' | 'caution'>('neutral');
+  const [copyIssues, setCopyIssues] = useState<CopyReviewIssue[] | null>(null);
+
+  const loadUpdateExample = (ex: { title: string; detail: string; tone: 'positive' | 'neutral' | 'caution' }) => {
+    setCopyIssues(null);
+    setTrTitle(ex.title);
+    setTrDetail(ex.detail);
+    setTrTone(ex.tone);
+  };
+
+  const handlePublishUpdate = () => {
+    setCopyIssues(null);
+    publishUpdate.mutate(
+      { data: { title: trTitle, detail: trDetail, tone: trTone } },
+      {
+        onSuccess: (row) => {
+          toast({
+            title: 'Update published',
+            description: `"${row.title}" is now in the customer transition feed and on Today.`,
+          });
+          setTrTitle('');
+          setTrDetail('');
+          setTrTone('neutral');
+          queryClient.invalidateQueries();
+        },
+        onError: (err: unknown) => {
+          const data = (err as { data?: { issues?: CopyReviewIssue[] } }).data;
+          if (data?.issues?.length) {
+            setCopyIssues(data.issues);
+          } else {
+            toast({
+              title: 'Publish failed',
+              description: err instanceof Error ? err.message : 'Something went wrong.',
+              variant: 'destructive',
+            });
+          }
+        },
+      },
+    );
+  };
   const { data: roles, isLoading: rolesLoading } = useListAccessRoles();
   const { data: evidence, isLoading: evidenceLoading } = useVerifyEvidenceChains();
   const { data: reviews, isLoading: reviewsLoading } = useListContentReviews();
@@ -84,6 +152,7 @@ export default function AdminPage() {
       <Tabs defaultValue="audit" className="w-full">
         <TabsList className="mb-8 bg-muted/50 p-1 border flex-wrap h-auto">
           <TabsTrigger value="audit" className="gap-2"><ScrollText className="w-4 h-4" aria-hidden="true" /> Audit log ({auditEvents?.length ?? 0})</TabsTrigger>
+          <TabsTrigger value="transition" className="gap-2" data-testid="tab-transition-updates"><Megaphone className="w-4 h-4" aria-hidden="true" /> Transition updates ({trUpdates?.items.length ?? 0})</TabsTrigger>
           <TabsTrigger value="ai" className="gap-2"><ShieldCheck className="w-4 h-4" aria-hidden="true" /> AI answer audit ({aiEntries?.length ?? 0})</TabsTrigger>
           <TabsTrigger value="rules" className="gap-2"><BookOpen className="w-4 h-4" aria-hidden="true" /> Product rules ({rules?.length ?? 0})</TabsTrigger>
           <TabsTrigger value="access" className="gap-2"><Users className="w-4 h-4" aria-hidden="true" /> Access ({roles?.length ?? 0})</TabsTrigger>
@@ -91,6 +160,128 @@ export default function AdminPage() {
           <TabsTrigger value="content" className="gap-2" data-testid="tab-content-review"><CheckCircle2 className="w-4 h-4" aria-hidden="true" /> Content review ({reviews?.length ?? 0})</TabsTrigger>
           <TabsTrigger value="model-risk" className="gap-2" data-testid="tab-model-risk"><ShieldAlert className="w-4 h-4" aria-hidden="true" /> Model risk</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="transition">
+          <div className="grid lg:grid-cols-2 gap-6 items-start">
+            <Card className="border shadow-sm">
+              <CardContent className="p-6 space-y-4">
+                <div>
+                  <h3 className="font-serif text-xl mb-1">Publish a transition update</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Lands in the customer Transition Center feed and at the top of Today — after
+                    the educational-copy review. Facts only: advice and urgency language are
+                    rejected with the exact phrase named.
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium" htmlFor="tr-title">Title</label>
+                  <Input
+                    id="tr-title"
+                    value={trTitle}
+                    onChange={(e) => setTrTitle(e.target.value)}
+                    placeholder="e.g. Regulators set a public comment period"
+                    data-testid="input-update-title"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium" htmlFor="tr-detail">What happened (plain language)</label>
+                  <Textarea
+                    id="tr-detail"
+                    rows={4}
+                    value={trDetail}
+                    onChange={(e) => setTrDetail(e.target.value)}
+                    placeholder="What happened, what it means for the contract, and the reassurance if nothing is required."
+                    data-testid="input-update-detail"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <span className="text-sm font-medium">Tone</span>
+                  <div className="flex gap-2">
+                    {(['positive', 'neutral', 'caution'] as const).map((t) => (
+                      <Button
+                        key={t}
+                        size="sm"
+                        variant={trTone === t ? 'default' : 'outline'}
+                        onClick={() => setTrTone(t)}
+                        className="capitalize"
+                        data-testid={`button-tone-${t}`}
+                      >
+                        {t}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button
+                    onClick={handlePublishUpdate}
+                    disabled={!trTitle.trim() || !trDetail.trim() || publishUpdate.isPending}
+                    data-testid="button-publish-update"
+                  >
+                    {publishUpdate.isPending ? 'Reviewing…' : 'Review & publish'}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => loadUpdateExample(UPDATE_EXAMPLE_OK)}
+                    data-testid="button-load-example"
+                  >
+                    Load a compliant example
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => loadUpdateExample(UPDATE_EXAMPLE_REJECTED)}
+                    data-testid="button-load-bad-example"
+                  >
+                    Load one the review rejects
+                  </Button>
+                </div>
+                {copyIssues && (
+                  <div className="border border-destructive/40 bg-destructive/5 rounded-lg p-4 space-y-2" data-testid="copy-review-issues">
+                    <p className="text-sm font-medium text-destructive">
+                      Educational-copy review — {copyIssues.length} issue{copyIssues.length > 1 ? 's' : ''} found. Nothing was published.
+                    </p>
+                    <ul className="space-y-1.5">
+                      {copyIssues.map((iss, i) => (
+                        <li key={i} className="text-sm">
+                          <span className="font-mono text-xs bg-destructive/10 text-destructive px-1.5 py-0.5 rounded">"{iss.phrase}"</span>
+                          <span className="text-muted-foreground"> in {iss.field} — {iss.issue}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+            <Card className="border shadow-sm overflow-hidden">
+              <CardContent className="p-0 divide-y">
+                <div className="px-5 py-4 bg-muted/30">
+                  <h3 className="font-medium">Published updates ({trUpdates?.items.length ?? 0})</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Newest first. Customers see these merged into the change feed and on Today; a
+                    demo reset clears them. Every publish is in the audit log.
+                  </p>
+                </div>
+                {(trUpdates?.items ?? []).length === 0 && (
+                  <p className="p-8 text-center text-muted-foreground text-sm">Nothing published yet.</p>
+                )}
+                {trUpdates?.items.map((u) => (
+                  <div key={u.id} className="px-5 py-4" data-testid={`row-update-${u.id}`}>
+                    <div className="flex items-center gap-2 flex-wrap mb-1">
+                      <Badge
+                        variant={u.tone === 'caution' ? 'destructive' : u.tone === 'positive' ? 'default' : 'secondary'}
+                        className="capitalize"
+                      >
+                        {u.tone}
+                      </Badge>
+                      <span className="text-sm text-muted-foreground">{u.dateLabel}</span>
+                    </div>
+                    <p className="font-medium">{u.title}</p>
+                    <p className="text-sm text-muted-foreground mt-0.5">{u.detail}</p>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
 
         <TabsContent value="audit">
           {auditLoading ? (

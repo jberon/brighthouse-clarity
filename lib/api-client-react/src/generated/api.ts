@@ -67,6 +67,7 @@ import type {
   Opportunity,
   Persona,
   ProductRule,
+  PublishTransitionUpdate422,
   ResetResult,
   ScenarioInput,
   ScenarioResult,
@@ -75,12 +76,19 @@ import type {
   ServiceRequest,
   ServiceRequestInput,
   ServiceRequestUpdate,
+  ShareExplanationInput,
+  SharedExplainer,
+  SharedExplainerList,
+  SharedExplainerSummary,
   StatementExplanation,
   StatementSummary,
   TamperDemoResult,
   TodaySummary,
   TrackResult,
   TransitionCenter,
+  TransitionUpdate,
+  TransitionUpdateInput,
+  TransitionUpdateList,
   VoiceOfCustomer
 } from './api.schemas';
 
@@ -3043,6 +3051,221 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getCreateClientExplanationMutationOptions(options));
     }
 
+export const getShareClientExplanationUrl = (advisorId: string,
+    customerId: string,) => {
+
+
+
+
+  return `/api/advisors/${advisorId}/clients/${customerId}/explanations/share`
+}
+
+export const shareClientExplanation = async (advisorId: string,
+    customerId: string,
+    shareExplanationInput: ShareExplanationInput, options?: Parameters<typeof customFetch>[1]): Promise<SharedExplainerSummary> => {
+
+  return customFetch<SharedExplainerSummary>(getShareClientExplanationUrl(advisorId,customerId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(shareExplanationInput)
+  }
+);}
+
+
+
+
+
+export const getShareClientExplanationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shareClientExplanation>>, TError,{advisorId: string;customerId: string;data: BodyType<ShareExplanationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof shareClientExplanation>>, TError,{advisorId: string;customerId: string;data: BodyType<ShareExplanationInput>}, TContext> => {
+
+const mutationKey = ['shareClientExplanation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof shareClientExplanation>>, {advisorId: string;customerId: string;data: BodyType<ShareExplanationInput>}> = (props) => {
+          const {advisorId,customerId,data} = props ?? {};
+
+          return  shareClientExplanation(advisorId,customerId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ShareClientExplanationMutationResult = NonNullable<Awaited<ReturnType<typeof shareClientExplanation>>>
+    export type ShareClientExplanationMutationBody = BodyType<ShareExplanationInput>
+    export type ShareClientExplanationMutationError = ErrorType<unknown>
+
+    export const useShareClientExplanation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shareClientExplanation>>, TError,{advisorId: string;customerId: string;data: BodyType<ShareExplanationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof shareClientExplanation>>,
+        TError,
+        {advisorId: string;customerId: string;data: BodyType<ShareExplanationInput>},
+        TContext
+      > => {
+      return useMutation(getShareClientExplanationMutationOptions(options));
+    }
+
+export const getListSharedExplainersUrl = (customerId: string,) => {
+
+
+
+
+  return `/api/customers/${customerId}/shared-explainers`
+}
+
+export const listSharedExplainers = async (customerId: string, options?: Parameters<typeof customFetch>[1]): Promise<SharedExplainerList> => {
+
+  return customFetch<SharedExplainerList>(getListSharedExplainersUrl(customerId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListSharedExplainersQueryKey = (customerId: string,) => {
+    return [
+    `/api/customers/${customerId}/shared-explainers`
+    ] as const;
+    }
+
+
+export const getListSharedExplainersQueryOptions = <TData = Awaited<ReturnType<typeof listSharedExplainers>>, TError = ErrorType<unknown>>(customerId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listSharedExplainers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListSharedExplainersQueryKey(customerId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listSharedExplainers>>> = ({ signal }) => listSharedExplainers(customerId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: customerId !== null && customerId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listSharedExplainers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListSharedExplainersQueryResult = NonNullable<Awaited<ReturnType<typeof listSharedExplainers>>>
+export type ListSharedExplainersQueryError = ErrorType<unknown>
+
+
+
+export function useListSharedExplainers<TData = Awaited<ReturnType<typeof listSharedExplainers>>, TError = ErrorType<unknown>>(
+ customerId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listSharedExplainers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListSharedExplainersQueryOptions(customerId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetSharedExplainerUrl = (customerId: string,
+    explainerId: string,) => {
+
+
+
+
+  return `/api/customers/${customerId}/shared-explainers/${explainerId}`
+}
+
+export const getSharedExplainer = async (customerId: string,
+    explainerId: string, options?: Parameters<typeof customFetch>[1]): Promise<SharedExplainer> => {
+
+  return customFetch<SharedExplainer>(getGetSharedExplainerUrl(customerId,explainerId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSharedExplainerQueryKey = (customerId: string,
+    explainerId: string,) => {
+    return [
+    `/api/customers/${customerId}/shared-explainers/${explainerId}`
+    ] as const;
+    }
+
+
+export const getGetSharedExplainerQueryOptions = <TData = Awaited<ReturnType<typeof getSharedExplainer>>, TError = ErrorType<NotFoundResponse>>(customerId: string,
+    explainerId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSharedExplainer>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSharedExplainerQueryKey(customerId,explainerId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSharedExplainer>>> = ({ signal }) => getSharedExplainer(customerId,explainerId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: customerId !== null && customerId !== undefined && explainerId !== null && explainerId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSharedExplainer>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSharedExplainerQueryResult = NonNullable<Awaited<ReturnType<typeof getSharedExplainer>>>
+export type GetSharedExplainerQueryError = ErrorType<NotFoundResponse>
+
+
+
+export function useGetSharedExplainer<TData = Awaited<ReturnType<typeof getSharedExplainer>>, TError = ErrorType<NotFoundResponse>>(
+ customerId: string,
+    explainerId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSharedExplainer>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSharedExplainerQueryOptions(customerId,explainerId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getGetInsightsOverviewUrl = () => {
 
 
@@ -4379,6 +4602,142 @@ export function useGetDemoScript<TData = Awaited<ReturnType<typeof getDemoScript
 
 
 
+
+export const getListTransitionUpdatesUrl = () => {
+
+
+
+
+  return `/api/admin/transition-updates`
+}
+
+export const listTransitionUpdates = async ( options?: Parameters<typeof customFetch>[1]): Promise<TransitionUpdateList> => {
+
+  return customFetch<TransitionUpdateList>(getListTransitionUpdatesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListTransitionUpdatesQueryKey = () => {
+    return [
+    `/api/admin/transition-updates`
+    ] as const;
+    }
+
+
+export const getListTransitionUpdatesQueryOptions = <TData = Awaited<ReturnType<typeof listTransitionUpdates>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTransitionUpdates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTransitionUpdatesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTransitionUpdates>>> = ({ signal }) => listTransitionUpdates({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTransitionUpdates>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListTransitionUpdatesQueryResult = NonNullable<Awaited<ReturnType<typeof listTransitionUpdates>>>
+export type ListTransitionUpdatesQueryError = ErrorType<unknown>
+
+
+
+export function useListTransitionUpdates<TData = Awaited<ReturnType<typeof listTransitionUpdates>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTransitionUpdates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListTransitionUpdatesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPublishTransitionUpdateUrl = () => {
+
+
+
+
+  return `/api/admin/transition-updates`
+}
+
+export const publishTransitionUpdate = async (transitionUpdateInput: TransitionUpdateInput, options?: Parameters<typeof customFetch>[1]): Promise<TransitionUpdate> => {
+
+  return customFetch<TransitionUpdate>(getPublishTransitionUpdateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(transitionUpdateInput)
+  }
+);}
+
+
+
+
+
+export const getPublishTransitionUpdateMutationOptions = <TError = ErrorType<PublishTransitionUpdate422>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishTransitionUpdate>>, TError,{data: BodyType<TransitionUpdateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof publishTransitionUpdate>>, TError,{data: BodyType<TransitionUpdateInput>}, TContext> => {
+
+const mutationKey = ['publishTransitionUpdate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof publishTransitionUpdate>>, {data: BodyType<TransitionUpdateInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  publishTransitionUpdate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PublishTransitionUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof publishTransitionUpdate>>>
+    export type PublishTransitionUpdateMutationBody = BodyType<TransitionUpdateInput>
+    export type PublishTransitionUpdateMutationError = ErrorType<PublishTransitionUpdate422>
+
+    export const usePublishTransitionUpdate = <TError = ErrorType<PublishTransitionUpdate422>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishTransitionUpdate>>, TError,{data: BodyType<TransitionUpdateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof publishTransitionUpdate>>,
+        TError,
+        {data: BodyType<TransitionUpdateInput>},
+        TContext
+      > => {
+      return useMutation(getPublishTransitionUpdateMutationOptions(options));
+    }
 
 export const getResetDemoUrl = () => {
 

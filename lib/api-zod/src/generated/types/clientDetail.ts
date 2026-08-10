@@ -14,6 +14,7 @@ import type { ClientDetailServiceCaseBrief } from './clientDetailServiceCaseBrie
 import type { ClientDetailSharedContextItem } from './clientDetailSharedContextItem';
 import type { ClientSummary } from './clientSummary';
 import type { KeyFact } from './keyFact';
+import type { SharedExplainerSummary } from './sharedExplainerSummary';
 
 export interface ClientDetail {
   client: ClientSummary;
@@ -28,4 +29,5 @@ export interface ClientDetail {
   meetingBrief: ClientDetailMeetingBrief;
   serviceCaseBrief: ClientDetailServiceCaseBrief;
   suggestedTopics: string[];
+  sharedExplainers: SharedExplainerSummary[];
 }

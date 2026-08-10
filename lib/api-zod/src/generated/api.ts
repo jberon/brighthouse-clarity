@@ -1445,7 +1445,16 @@ export const GetAdvisorClientResponse = zod.object({
   "history": zod.array(zod.string()),
   "openItems": zod.array(zod.string())
 }),
-  "suggestedTopics": zod.array(zod.string())
+  "suggestedTopics": zod.array(zod.string()),
+  "sharedExplainers": zod.array(zod.object({
+  "id": zod.string(),
+  "topic": zod.string(),
+  "title": zod.string(),
+  "advisorName": zod.string(),
+  "sharedAtLabel": zod.string(),
+  "read": zod.boolean(),
+  "firstReadLabel": zod.string().nullable()
+}))
 })
 
 
@@ -1486,6 +1495,76 @@ export const CreateClientExplanationResponse = zod.object({
 })),
   "generatedAt": zod.string(),
   "approvalNote": zod.string()
+})
+
+
+export const ShareClientExplanationParams = zod.object({
+  "advisorId": zod.coerce.string(),
+  "customerId": zod.coerce.string()
+})
+
+
+
+
+export const ShareClientExplanationBody = zod.object({
+  "topic": zod.string().min(1),
+  "audienceNote": zod.string().optional()
+})
+
+export const ShareClientExplanationResponse = zod.object({
+  "id": zod.string(),
+  "topic": zod.string(),
+  "title": zod.string(),
+  "advisorName": zod.string(),
+  "sharedAtLabel": zod.string(),
+  "read": zod.boolean(),
+  "firstReadLabel": zod.string().nullable()
+})
+
+
+export const ListSharedExplainersParams = zod.object({
+  "customerId": zod.coerce.string()
+})
+
+export const ListSharedExplainersResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "topic": zod.string(),
+  "title": zod.string(),
+  "advisorName": zod.string(),
+  "sharedAtLabel": zod.string(),
+  "read": zod.boolean(),
+  "firstReadLabel": zod.string().nullable()
+}))
+})
+
+
+export const GetSharedExplainerParams = zod.object({
+  "customerId": zod.coerce.string(),
+  "explainerId": zod.coerce.string()
+})
+
+export const GetSharedExplainerResponse = zod.object({
+  "id": zod.string(),
+  "topic": zod.string(),
+  "title": zod.string(),
+  "body": zod.string(),
+  "preparedBy": zod.object({
+  "name": zod.string(),
+  "firm": zod.string(),
+  "phone": zod.string(),
+  "roleLabel": zod.string()
+}),
+  "disclosures": zod.array(zod.string()),
+  "sources": zod.array(zod.object({
+  "documentId": zod.string(),
+  "documentTitle": zod.string(),
+  "sectionId": zod.string().nullable(),
+  "sectionTitle": zod.string(),
+  "page": zod.string().nullable()
+})),
+  "sharedAtLabel": zod.string(),
+  "syntheticLabel": zod.string()
 })
 
 
@@ -1840,6 +1919,40 @@ export const GetDemoScriptResponse = zod.object({
 })),
   "disclaimer": zod.string()
 })
+})
+
+
+export const ListTransitionUpdatesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "dateLabel": zod.string(),
+  "title": zod.string(),
+  "detail": zod.string(),
+  "tone": zod.enum(['positive', 'neutral', 'caution']),
+  "publishedBy": zod.string(),
+  "publishedAt": zod.string()
+}))
+})
+
+
+
+
+
+
+export const PublishTransitionUpdateBody = zod.object({
+  "title": zod.string().min(1),
+  "detail": zod.string().min(1),
+  "tone": zod.enum(['positive', 'neutral', 'caution'])
+})
+
+export const PublishTransitionUpdateResponse = zod.object({
+  "id": zod.string(),
+  "dateLabel": zod.string(),
+  "title": zod.string(),
+  "detail": zod.string(),
+  "tone": zod.enum(['positive', 'neutral', 'caution']),
+  "publishedBy": zod.string(),
+  "publishedAt": zod.string()
 })
 
 

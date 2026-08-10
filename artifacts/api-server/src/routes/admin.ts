@@ -7,13 +7,18 @@ import {
   ListAuditEventsResponse,
   ListContentReviewsResponse,
   ListProductRulesResponse,
+  ListTransitionUpdatesResponse,
+  PublishTransitionUpdateBody,
+  PublishTransitionUpdateResponse,
   RestoreEvidenceTamperResponse,
   SimulateEvidenceTamperResponse,
   VerifyEvidenceChainsResponse,
 } from "@workspace/api-zod";
-import { aiAuditEntriesTable, auditEventsTable, db } from "@workspace/db";
+import { aiAuditEntriesTable, auditEventsTable, db, transitionUpdatesTable } from "@workspace/db";
+import type { TransitionUpdateRow } from "@workspace/db";
 import { requireOwner } from "../lib/owner";
-import { ACCESS_ROLES, PRODUCT_RULES } from "../lib/clarity/world";
+import { ACCESS_ROLES, PRODUCT_RULES, longDate, todayIso } from "../lib/clarity/world";
+import { reviewEducationalCopy } from "../lib/clarity/copyGuard";
 import {
   aiAuditCsv,
   auditLogCsv,
@@ -33,6 +38,70 @@ const router: IRouter = Router();
 router.get("/admin/product-rules", (req, res) => {
   if (!requireOwner(req, res)) return;
   res.json(ListProductRulesResponse.parse(PRODUCT_RULES));
+});
+
+function toTransitionUpdate(row: TransitionUpdateRow) {
+  return {
+    id: row.id,
+    dateLabel: row.dateLabel,
+    title: row.title,
+    detail: row.detail,
+    tone: row.tone as "positive" | "neutral" | "caution",
+    publishedBy: row.publishedBy,
+    publishedAt: row.publishedAt.toISOString(),
+  };
+}
+
+router.get("/admin/transition-updates", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
+  const rows = await db
+    .select()
+    .from(transitionUpdatesTable)
+    .where(eq(transitionUpdatesTable.ownerId, ownerId))
+    .orderBy(desc(transitionUpdatesTable.publishedAt));
+  res.json(ListTransitionUpdatesResponse.parse({ items: rows.map(toTransitionUpdate) }));
+});
+
+router.post("/admin/transition-updates", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
+  const body = PublishTransitionUpdateBody.parse(req.body);
+  // The publish gate, not a suggestion: advice or pressure language stops the
+  // update here, with the exact phrase and reason echoed back to the author.
+  const issues = reviewEducationalCopy({ title: body.title, detail: body.detail });
+  if (issues.length > 0) {
+    res.status(422).json({
+      error:
+        "Educational-copy review found language that reads as advice or pressure. Nothing was published.",
+      issues,
+    });
+    return;
+  }
+  const [row] = await db
+    .insert(transitionUpdatesTable)
+    .values({
+      id: `${ownerId}-tru-${Date.now()}`,
+      ownerId,
+      // Stamped from the frozen world clock so the feed reads coherently.
+      dateLabel: longDate(todayIso()),
+      title: body.title,
+      detail: body.detail,
+      tone: body.tone,
+      publishedBy: "Demo presenter",
+    })
+    .returning();
+  await db.insert(auditEventsTable).values({
+    ownerId,
+    timestamp: new Date(),
+    actor: "Demo presenter",
+    role: "admin",
+    action: "Transition update published",
+    target: "Customer transition center",
+    detail: `Published "${body.title}" to the change feed and Today page after automated educational-copy review (no advice language, no urgency pressure).`,
+    channel: "admin-console",
+  });
+  res.status(201).json(PublishTransitionUpdateResponse.parse(toTransitionUpdate(row)));
 });
 
 router.get("/admin/ai-audit", async (req, res) => {

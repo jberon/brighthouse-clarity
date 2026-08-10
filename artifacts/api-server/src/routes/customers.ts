@@ -1,13 +1,15 @@
 import { Router, type IRouter } from "express";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import {
   GetContractStoryResponse,
   GetDocumentResponse,
   GetProfileResponse,
+  GetSharedExplainerResponse,
   GetStatementExplanationResponse,
   GetTodaySummaryResponse,
   GetTransitionCenterResponse,
   ListDocumentsResponse,
+  ListSharedExplainersResponse,
   ListStatementsResponse,
   UpdateConsentBody,
   UpdateConsentResponse,
@@ -16,8 +18,11 @@ import {
   auditEventsTable,
   consentsTable,
   db,
+  interactionEventsTable,
   scenariosTable,
   serviceRequestsTable,
+  sharedExplainersTable,
+  transitionUpdatesTable,
 } from "@workspace/db";
 import { requireOwner } from "../lib/owner";
 import {
@@ -26,8 +31,9 @@ import {
   buildStatementExplanation,
   buildTodaySummary,
   buildTransitionCenter,
+  summarizeSharedExplainers,
 } from "../lib/clarity/customer";
-import { CUSTOMER_ID, DOCUMENTS, STATEMENTS } from "../lib/clarity/world";
+import { CUSTOMER_ID, DOCUMENTS, STATEMENTS, longDate } from "../lib/clarity/world";
 
 const router: IRouter = Router();
 
@@ -39,7 +45,7 @@ function withSyntheticLabel<T extends object>(doc: T): T & { syntheticLabel: str
 }
 
 async function liveState(ownerId: string, customerId: string) {
-  const [requests, scenarios] = await Promise.all([
+  const [requests, scenarios, sharedExplainers, transitionUpdates] = await Promise.all([
     db
       .select()
       .from(serviceRequestsTable)
@@ -50,8 +56,20 @@ async function liveState(ownerId: string, customerId: string) {
       .from(scenariosTable)
       .where(and(eq(scenariosTable.ownerId, ownerId), eq(scenariosTable.customerId, customerId)))
       .orderBy(desc(scenariosTable.createdAt)),
+    db
+      .select()
+      .from(sharedExplainersTable)
+      .where(and(eq(sharedExplainersTable.ownerId, ownerId), eq(sharedExplainersTable.customerId, customerId)))
+      .orderBy(desc(sharedExplainersTable.sharedAt)),
+    // Per-owner, not per-customer: transition updates address every customer
+    // in this owner's world.
+    db
+      .select()
+      .from(transitionUpdatesTable)
+      .where(eq(transitionUpdatesTable.ownerId, ownerId))
+      .orderBy(desc(transitionUpdatesTable.publishedAt)),
   ]);
-  return { requests, scenarios };
+  return { requests, scenarios, sharedExplainers, transitionUpdates };
 }
 
 function knownCustomer(customerId: string): boolean {
@@ -70,13 +88,87 @@ router.get("/customers/:customerId/today", async (req, res) => {
   res.json(GetTodaySummaryResponse.parse(buildTodaySummary(state)));
 });
 
-router.get("/customers/:customerId/transition", (req, res) => {
-  if (!requireOwner(req, res)) return;
+router.get("/customers/:customerId/transition", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
   if (!knownCustomer(req.params.customerId)) {
     res.status(404).json({ error: "Unknown customer" });
     return;
   }
-  res.json(GetTransitionCenterResponse.parse(buildTransitionCenter()));
+  const updates = await db
+    .select()
+    .from(transitionUpdatesTable)
+    .where(eq(transitionUpdatesTable.ownerId, ownerId))
+    .orderBy(desc(transitionUpdatesTable.publishedAt));
+  res.json(GetTransitionCenterResponse.parse(buildTransitionCenter(updates)));
+});
+
+router.get("/customers/:customerId/shared-explainers", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
+  const { customerId } = req.params;
+  if (!knownCustomer(customerId)) {
+    res.status(404).json({ error: "Unknown customer" });
+    return;
+  }
+  const rows = await db
+    .select()
+    .from(sharedExplainersTable)
+    .where(and(eq(sharedExplainersTable.ownerId, ownerId), eq(sharedExplainersTable.customerId, customerId)))
+    .orderBy(desc(sharedExplainersTable.sharedAt));
+  res.json(ListSharedExplainersResponse.parse({ items: summarizeSharedExplainers(rows) }));
+});
+
+router.get("/customers/:customerId/shared-explainers/:explainerId", async (req, res) => {
+  const ownerId = requireOwner(req, res);
+  if (!ownerId) return;
+  const { customerId, explainerId } = req.params;
+  if (!knownCustomer(customerId)) {
+    res.status(404).json({ error: "Unknown customer" });
+    return;
+  }
+  // Opening IS the read receipt: recorded server-side in the same statement
+  // that fetches the content, so the signal can't be faked or skipped by the
+  // client. First read is sticky; later opens only bump the counter.
+  const [row] = await db
+    .update(sharedExplainersTable)
+    .set({
+      readCount: sql`${sharedExplainersTable.readCount} + 1`,
+      firstReadAt: sql`COALESCE(${sharedExplainersTable.firstReadAt}, now())`,
+    })
+    .where(
+      and(
+        eq(sharedExplainersTable.id, explainerId),
+        eq(sharedExplainersTable.ownerId, ownerId),
+        eq(sharedExplainersTable.customerId, customerId),
+      ),
+    )
+    .returning();
+  if (!row) {
+    res.status(404).json({ error: "Explainer not found" });
+    return;
+  }
+  // Surfaces as "Read your explainer" on the advisor's live activity feed.
+  await db.insert(interactionEventsTable).values({
+    ownerId,
+    customerId,
+    eventType: "explainer_opened",
+    route: `/explainers/${row.id}`,
+    metadata: { title: row.title, topic: row.topic },
+  });
+  res.json(
+    GetSharedExplainerResponse.parse({
+      id: row.id,
+      topic: row.topic,
+      title: row.title,
+      body: row.body,
+      preparedBy: row.preparedBy,
+      disclosures: row.disclosures,
+      sources: row.sources,
+      sharedAtLabel: longDate(row.sharedAt.toISOString().slice(0, 10)),
+      syntheticLabel: SYNTHETIC_DOC_LABEL,
+    }),
+  );
 });
 
 router.get("/customers/:customerId/contract", async (req, res) => {

@@ -6,9 +6,12 @@ import {
   GetAdvisorClientResponse,
   GetAdvisorDashboardResponse,
   ListAdvisorClientsResponse,
+  ShareClientExplanationBody,
+  ShareClientExplanationResponse,
 } from "@workspace/api-zod";
 import {
   aiAuditEntriesTable,
+  auditEventsTable,
   comprehensionRecordsTable,
   conversationsTable,
   db,
@@ -16,6 +19,7 @@ import {
   interactionEventsTable,
   scenariosTable,
   serviceRequestsTable,
+  sharedExplainersTable,
 } from "@workspace/db";
 import { requireOwner } from "../lib/owner";
 import {
@@ -25,12 +29,15 @@ import {
   listClients,
   type AdvisorLiveState,
 } from "../lib/clarity/advisor";
-import { CUSTOMER_ID } from "../lib/clarity/world";
+import { summarizeSharedExplainers } from "../lib/clarity/customer";
+import { ADVISOR, ADVISOR_ID, CUSTOMER_ID } from "../lib/clarity/world";
 
 const router: IRouter = Router();
 
-async function advisorLiveState(ownerId: string): Promise<AdvisorLiveState> {
-  const [requests, scenarios, conversations, handoffs, events, comprehension] = await Promise.all([
+// Exported so the advisor-signals test exercises the exact same state
+// assembly the routes use — no parallel query logic to drift.
+export async function advisorLiveState(ownerId: string): Promise<AdvisorLiveState> {
+  const [requests, scenarios, conversations, handoffs, events, comprehension, sharedExplainers] = await Promise.all([
     db
       .select()
       .from(serviceRequestsTable)
@@ -63,8 +70,13 @@ async function advisorLiveState(ownerId: string): Promise<AdvisorLiveState> {
       .where(and(eq(comprehensionRecordsTable.ownerId, ownerId), eq(comprehensionRecordsTable.customerId, CUSTOMER_ID)))
       .orderBy(desc(comprehensionRecordsTable.createdAt))
       .limit(20),
+    db
+      .select()
+      .from(sharedExplainersTable)
+      .where(and(eq(sharedExplainersTable.ownerId, ownerId), eq(sharedExplainersTable.customerId, CUSTOMER_ID)))
+      .orderBy(desc(sharedExplainersTable.sharedAt)),
   ]);
-  return { requests, scenarios, conversations, handoffs, events, comprehension };
+  return { requests, scenarios, conversations, handoffs, events, comprehension, sharedExplainers };
 }
 
 router.get("/advisors/:advisorId/dashboard", async (req, res) => {
@@ -120,6 +132,54 @@ router.post(
       model: "curated-template-v1 (no generative model)",
     });
     res.status(201).json(CreateClientExplanationResponse.parse(explanation));
+  },
+);
+
+router.post(
+  "/advisors/:advisorId/clients/:customerId/explanations/share",
+  async (req, res) => {
+    const ownerId = requireOwner(req, res);
+    if (!ownerId) return;
+    // This route WRITES rows keyed by the path identities; unlike the
+    // read-only advisor routes, unknown ids must be rejected or they'd
+    // create orphaned explainers no view ever surfaces.
+    if (req.params.advisorId !== ADVISOR_ID || req.params.customerId !== CUSTOMER_ID) {
+      res.status(404).json({ error: "Unknown advisor or customer" });
+      return;
+    }
+    const body = ShareClientExplanationBody.parse(req.body);
+    // Regenerate deterministically server-side: the browser only names the
+    // topic, so what lands in the client's view is exactly what the generator
+    // produces — disclosures and citations can't be stripped in transit.
+    const explanation = buildClientExplanation(body.topic, body.audienceNote);
+    const [row] = await db
+      .insert(sharedExplainersTable)
+      .values({
+        id: `${ownerId}-shx-${Date.now()}`,
+        ownerId,
+        advisorId: req.params.advisorId,
+        customerId: req.params.customerId,
+        topic: explanation.topic,
+        title: explanation.shareableTitle,
+        body: explanation.onePageSummary,
+        preparedBy: explanation.preparedBy,
+        disclosures: explanation.disclosures,
+        sources: explanation.sources,
+      })
+      .returning();
+    // The share is a governance-relevant action: it lands in the
+    // tamper-evident audit log, not just the AI answer audit.
+    await db.insert(auditEventsTable).values({
+      ownerId,
+      timestamp: new Date(),
+      actor: ADVISOR.name,
+      role: "advisor",
+      action: "Explainer shared with client",
+      target: `customer:${req.params.customerId}`,
+      detail: `Shared "${explanation.shareableTitle}" (topic: ${explanation.topic}) after explicit review. Required disclosures and source citations attached; the client's first open will be recorded as a read receipt.`,
+      channel: "advisor-portal",
+    });
+    res.status(201).json(ShareClientExplanationResponse.parse(summarizeSharedExplainers([row])[0]));
   },
 );
 

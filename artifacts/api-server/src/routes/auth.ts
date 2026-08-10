@@ -178,7 +178,7 @@ async function cleanupStaleGuests(): Promise<void> {
       FOR g IN
         SELECT id FROM users
         WHERE id LIKE 'guest-%'
-          AND created_at < now() - make_interval(secs => ${SESSION_TTL / 1000})
+          AND created_at < now() - make_interval(secs => ${sql.raw(String(Math.floor(SESSION_TTL / 1000)))})
       LOOP
         FOR t IN
           SELECT DISTINCT table_name FROM information_schema.columns

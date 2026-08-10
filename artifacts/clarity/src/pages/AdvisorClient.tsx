@@ -1,11 +1,22 @@
-import { useGetAdvisorClient, useCreateClientExplanation } from '@workspace/api-client-react';
+import { useGetAdvisorClient, useCreateClientExplanation, useShareClientExplanation } from '@workspace/api-client-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useParams, Link } from 'wouter';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, BrainCircuit, FileText, CheckCircle2, ChevronRight, Copy, ShieldCheck, BookOpen } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { ArrowLeft, BrainCircuit, FileText, CheckCircle2, ChevronRight, Copy, ShieldCheck, BookOpen, Send, Eye } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useAppStore, ADVISOR_ID } from '@/lib/store';
+import { useAppStore, ADVISOR_ID, CUSTOMER_ID } from '@/lib/store';
 import { useState } from 'react';
 import type { ClientExplanation } from '@workspace/api-client-react';
 
@@ -14,23 +25,50 @@ export default function AdvisorClientPage() {
   const { activePersonaId } = useAppStore();
   const { data: detail, isLoading } = useGetAdvisorClient(ADVISOR_ID, id || '');
   const generateExplanation = useCreateClientExplanation();
+  const shareExplanation = useShareClientExplanation();
+  const queryClient = useQueryClient();
   const [explanation, setExplanation] = useState<ClientExplanation | null>(null);
   const [view, setView] = useState<'explainer' | 'email' | 'agenda'>('explainer');
+  const [shareOpen, setShareOpen] = useState(false);
   const { toast } = useToast();
 
   if (isLoading) return <div className="p-8">Loading client...</div>;
   if (!detail) return <div className="p-8">Client not found</div>;
 
+  const firstName = detail.client.name.split(' ')[0];
+  const audienceNote = `Client age ${detail.client.age}, product ${detail.client.product}`;
+  // Only Linda has a digital Clarity experience in this demo — in-app share
+  // is hidden for book-only clients (copy-to-clipboard still works).
+  const canShare = id === CUSTOMER_ID;
+
   const handleGenerate = (topic: string) => {
     generateExplanation.mutate({
       advisorId: ADVISOR_ID,
       customerId: id || '',
-      data: { topic, audienceNote: `Client age ${detail?.client.age}, product ${detail?.client.product}` }
+      data: { topic, audienceNote }
     }, {
       onSuccess: (res) => {
         setExplanation(res);
         setView('explainer');
         toast({ title: "Explanation generated", description: "Ready for your review." });
+      }
+    });
+  };
+
+  const handleShare = () => {
+    if (!explanation) return;
+    shareExplanation.mutate({
+      advisorId: ADVISOR_ID,
+      customerId: id || '',
+      data: { topic: explanation.topic, audienceNote }
+    }, {
+      onSuccess: () => {
+        setShareOpen(false);
+        toast({
+          title: `Shared with ${firstName}`,
+          description: "It's the top item on the client's Today page — you'll see a read receipt here after the first open.",
+        });
+        queryClient.invalidateQueries();
       }
     });
   };
@@ -151,6 +189,17 @@ export default function AdvisorClientPage() {
                     }}>
                       <Copy className="w-3 h-3 mr-1" /> Copy
                     </Button>
+                    {canShare && (
+                      <Button
+                        size="sm"
+                        className="h-8"
+                        onClick={() => setShareOpen(true)}
+                        disabled={shareExplanation.isPending}
+                        data-testid="button-share-explainer"
+                      >
+                        <Send className="w-3 h-3 mr-1" /> Share with {firstName}
+                      </Button>
+                    )}
                   </div>
 
                   {view === 'explainer' && (
@@ -207,6 +256,40 @@ export default function AdvisorClientPage() {
                   </div>
                 </div>
               )}
+
+              <AlertDialog open={shareOpen} onOpenChange={setShareOpen}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Share this explainer with {detail.client.name}?</AlertDialogTitle>
+                    <AlertDialogDescription asChild>
+                      <div className="space-y-2 text-sm">
+                        <p>
+                          Exactly what you previewed — content, your byline, sources, and all
+                          required disclosures — appears as the top item on {firstName}'s Today page.
+                        </p>
+                        <p>
+                          The first time {firstName} opens it, a read receipt shows up on your
+                          dashboard and in Live Client Activity.
+                        </p>
+                        <p className="text-muted-foreground">
+                          Nothing is emailed or texted — this is the in-app share only, and it is
+                          recorded in the governance audit log.
+                        </p>
+                      </div>
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Not yet</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={(e) => { e.preventDefault(); handleShare(); }}
+                      disabled={shareExplanation.isPending}
+                      data-testid="button-confirm-share"
+                    >
+                      {shareExplanation.isPending ? 'Sharing...' : 'Share now'}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </CardContent>
           </Card>
 
@@ -214,7 +297,32 @@ export default function AdvisorClientPage() {
 
         {/* Right Col */}
         <div className="space-y-8">
-          
+
+          {detail.sharedExplainers.length > 0 && (
+            <Card className="shadow-sm border-l-4 border-l-secondary">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base font-serif">Sent to Client</CardTitle>
+              </CardHeader>
+              <div className="divide-y border-t">
+                {detail.sharedExplainers.map((sx) => (
+                  <div key={sx.id} className="p-4" data-testid={`status-explainer-${sx.id}`}>
+                    <div className="flex justify-between items-start gap-2 mb-1">
+                      <span className="font-medium text-sm">{sx.title}</span>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap">{sx.sharedAtLabel}</span>
+                    </div>
+                    {sx.read ? (
+                      <span className="inline-flex items-center gap-1 text-xs text-emerald-700 font-medium">
+                        <Eye className="w-3 h-3" /> Read {sx.firstReadLabel}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-muted-foreground italic">Not opened yet</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+
           <Card className="shadow-sm">
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-serif">Shared Scenarios</CardTitle>

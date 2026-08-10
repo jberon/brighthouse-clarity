@@ -23,6 +23,7 @@ import AdminPage from '@/pages/Admin';
 import DemoPage from '@/pages/Demo';
 import DocumentsPage from '@/pages/Documents';
 import TransitionPage from '@/pages/Transition';
+import ExplainerViewPage from '@/pages/ExplainerView';
 
 const queryClient = new QueryClient();
 
@@ -40,6 +41,7 @@ function Router() {
         <Route path="/actions" component={ActionsPage} />
         <Route path="/actions/flow/:intentId" component={ActionFlowPage} />
         <Route path="/assistant" component={AssistantPage} />
+        <Route path="/explainers/:id" component={ExplainerViewPage} />
 
         <Route path="/advisor" component={AdvisorDashboardPage} />
         <Route path="/advisor/client/:id" component={AdvisorClientPage} />
