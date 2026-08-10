@@ -30,9 +30,14 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const { user: authUser, isLoading: authLoading, login, loginAsGuest, logout } = useAuth();
 
   // Only fetch world data once signed in — every API surface is account-scoped.
-  const { data: personas = [] } = useListPersonas({
+  const { data: allPersonas = [] } = useListPersonas({
     query: { queryKey: getListPersonasQueryKey(), enabled: !!authUser },
   });
+  // The governance lens is presenter-only; the server enforces this on every
+  // /api/admin/* route — hiding it here just keeps the UI honest.
+  const personas = allPersonas.filter(
+    (p) => p.role !== 'admin' || authUser?.role === 'presenter',
+  );
   const activePersona = personas.find(p => p.id === activePersonaId) || null;
 
   const setActivePersonaId = (id: string | null) => {

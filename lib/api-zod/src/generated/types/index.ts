@@ -34,6 +34,7 @@ export * from './auditEvent';
 export * from './authorizationSessionHeaderParameter';
 export * from './authUser';
 export * from './authUserEnvelope';
+export * from './authUserRole';
 export * from './badRequestResponse';
 export * from './beginBrowserLoginParams';
 export * from './callReadyCard';

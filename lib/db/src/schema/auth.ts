@@ -21,6 +21,10 @@ export const usersTable = pgTable('users', {
   firstName: varchar('first_name'),
   lastName: varchar('last_name'),
   profileImageUrl: varchar('profile_image_url'),
+  // Server-side authorization role. 'presenter' unlocks the governance
+  // console (/api/admin/*); everyone else is a 'viewer'. Assigned via the
+  // PRESENTER_EMAILS allowlist at login, or set directly for a pilot.
+  role: varchar('role').notNull().default('viewer'),
   createdAt: timestamp('created_at', { withTimezone: true })
     .notNull()
     .defaultNow(),

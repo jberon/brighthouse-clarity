@@ -32,6 +32,10 @@ args = "test-advisor-signals"
 task = "workflow.run"
 args = "test-evidence-pack"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "test-admin-gate"
+
 [[workflows.workflow]]
 name = "test-evidence"
 author = "agent"
@@ -76,6 +80,17 @@ args = "pnpm --filter @workspace/api-server run test:evidence-pack"
 [workflows.workflow.metadata]
 isValidation = true
 
+[[workflows.workflow]]
+name = "test-admin-gate"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm --filter @workspace/api-server run test:admin-gate"
+
+[workflows.workflow.metadata]
+outputType = "console"
+
 [agent]
 stack = "PNPM_WORKSPACE"
 expertMode = true
@@ -83,3 +98,8 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[userenv]
+
+[userenv.development]
+OPEN_ADMIN_SANDBOX = "true"

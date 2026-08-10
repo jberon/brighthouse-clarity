@@ -5,6 +5,17 @@
  * Brighthouse Clarity — API specification (synthetic demonstration data only)
  * OpenAPI spec version: 0.1.0
  */
+/**
+ * Effective authorization role. Only presenters can use the governance console; when the server runs with OPEN_ADMIN_SANDBOX=true (demo mode) every session is effectively a presenter.
+ */
+export type AuthUserRole = typeof AuthUserRole[keyof typeof AuthUserRole];
+
+
+export const AuthUserRole = {
+  presenter: 'presenter',
+  viewer: 'viewer',
+} as const;
+
 export interface AuthUser {
   id: string;
   /** @nullable */
@@ -15,6 +26,8 @@ export interface AuthUser {
   lastName: string | null;
   /** @nullable */
   profileImageUrl: string | null;
+  /** Effective authorization role. Only presenters can use the governance console; when the server runs with OPEN_ADMIN_SANDBOX=true (demo mode) every session is effectively a presenter. */
+  role: AuthUserRole;
 }
 
 export interface AuthUserEnvelope {

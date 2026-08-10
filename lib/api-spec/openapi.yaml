@@ -1105,7 +1105,7 @@ components:
   schemas:
     AuthUser:
       type: object
-      required: [id, email, firstName, lastName, profileImageUrl]
+      required: [id, email, firstName, lastName, profileImageUrl, role]
       properties:
         id:
           type: string
@@ -1117,6 +1117,10 @@ components:
           type: [string, 'null']
         profileImageUrl:
           type: [string, 'null']
+        role:
+          type: string
+          enum: [presenter, viewer]
+          description: Effective authorization role. Only presenters can use the governance console; when the server runs with OPEN_ADMIN_SANDBOX=true (demo mode) every session is effectively a presenter.
     AuthUserEnvelope:
       type: object
       required: [user]

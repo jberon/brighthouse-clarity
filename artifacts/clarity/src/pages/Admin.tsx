@@ -41,6 +41,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { Link } from 'wouter';
+import { useAppStore } from '@/lib/store';
 
 const API_BASE = '/api';
 
@@ -72,6 +73,29 @@ function formatTimestamp(iso: string): string {
 }
 
 export default function AdminPage() {
+  const { authUser } = useAppStore();
+  // Server-side, every /api/admin/* route rejects non-presenters with 403 —
+  // this guard just replaces a wall of failed requests with a clear message.
+  if (authUser && authUser.role !== 'presenter') {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16" data-testid="admin-access-denied">
+        <Card className="border shadow-sm">
+          <CardContent className="p-8 text-center space-y-3">
+            <ShieldAlert className="w-8 h-8 mx-auto text-muted-foreground" aria-hidden="true" />
+            <h1 className="text-2xl font-serif">Presenter access required</h1>
+            <p className="text-muted-foreground">
+              The governance console is restricted to presenter accounts. Ask an administrator to
+              grant your account the presenter role.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+  return <AdminConsole />;
+}
+
+function AdminConsole() {
   const { data: auditEvents, isLoading: auditLoading } = useListAuditEvents();
   const { data: aiEntries, isLoading: aiLoading } = useListAiAuditEntries();
   const { data: rules, isLoading: rulesLoading } = useListProductRules();

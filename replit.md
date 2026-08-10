@@ -53,6 +53,8 @@ An independent concept prototype of a personalized understanding-and-action laye
 - **/admin** — governance: product rules registry, AI audit (every assistant answer with citations/validation), tamper-evident-style audit log, access roles.
 - **/demo** — 10-minute guided walkthrough with presenter notes and environment reset.
 
+- **Presenter role gate on governance**: every `/api/admin/*` route goes through `requirePresenter` (`api-server/src/lib/presenter.ts`). `OPEN_ADMIN_SANDBOX=true` (set in the development environment) keeps the demo sandbox open — every session is effectively a presenter. Unset (pilot/production default) only `users.role = 'presenter'` passes; others get 403. Role is granted at login via the `PRESENTER_EMAILS` comma-list allowlist (grant-only; direct DB grants are never revoked by the allowlist). `/api/auth/user` returns the effective `role`; the web app hides the governance lens and shows an access-denied card for non-presenters. Regression: `pnpm --filter @workspace/api-server run test:admin-gate`.
+
 ## User preferences
 
 - Time-to-first-output prioritized for the first build; no session plan / e2e testing round requested.

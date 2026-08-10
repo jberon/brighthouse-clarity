@@ -24,6 +24,18 @@ import {
   SESSION_TTL,
   type SessionData,
 } from '../lib/auth';
+import { getEffectiveRole } from '../lib/presenter';
+
+// Comma-separated email allowlist: matching accounts get the presenter role
+// (and with it the governance console) on their next login.
+function isPresenterEmail(email: unknown): boolean {
+  if (typeof email !== 'string' || !email) return false;
+  return (process.env.PRESENTER_EMAILS ?? '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+    .includes(email.toLowerCase());
+}
 
 const OIDC_COOKIE_TTL = 10 * 60 * 1000;
 
@@ -117,13 +129,18 @@ async function upsertUser(claims: Record<string, unknown>) {
       | null,
   };
 
+  // Only grant, never silently revoke: a presenter promoted directly in the
+  // database keeps the role even if their email is not on the allowlist.
+  const grantPresenter = isPresenterEmail(userData.email);
+
   const [user] = await db
     .insert(usersTable)
-    .values(userData)
+    .values({ ...userData, ...(grantPresenter ? { role: 'presenter' } : {}) })
     .onConflictDoUpdate({
       target: usersTable.id,
       set: {
         ...userData,
+        ...(grantPresenter ? { role: 'presenter' } : {}),
         updatedAt: new Date(),
       },
     })
@@ -131,12 +148,13 @@ async function upsertUser(claims: Record<string, unknown>) {
   return user;
 }
 
-router.get('/auth/user', (req: Request, res: Response) => {
-  res.json(
-    GetCurrentAuthUserResponse.parse({
-      user: req.isAuthenticated() ? req.user : null,
-    }),
-  );
+router.get('/auth/user', async (req: Request, res: Response) => {
+  // Role is resolved fresh on every call (not from the session snapshot) so
+  // grants/revocations and the sandbox flag take effect immediately.
+  const user = req.isAuthenticated()
+    ? { ...req.user, role: await getEffectiveRole(req.user.id) }
+    : null;
+  res.json(GetCurrentAuthUserResponse.parse({ user }));
 });
 
 // ---- Guest access controls ------------------------------------------------
@@ -217,13 +235,20 @@ router.post('/auth/guest', async (req: Request, res: Response) => {
       firstName: dbUser.firstName,
       lastName: dbUser.lastName,
       profileImageUrl: dbUser.profileImageUrl,
+      role: dbUser.role === 'presenter' ? 'presenter' : 'viewer',
     },
     access_token: '',
   };
 
   const sid = await createSession(sessionData);
   setSessionCookie(res, sid);
-  res.json(StartGuestSessionResponse.parse({ user: sessionData.user }));
+  // The client adopts this user object directly, so return the effective
+  // role (sandbox mode makes every guest a presenter).
+  res.json(
+    StartGuestSessionResponse.parse({
+      user: { ...sessionData.user, role: await getEffectiveRole(dbUser.id) },
+    }),
+  );
 
   cleanupStaleGuests().catch((err) => {
     console.error('Stale-guest cleanup failed:', err);
@@ -314,6 +339,7 @@ router.get('/callback', async (req: Request, res: Response) => {
       firstName: dbUser.firstName,
       lastName: dbUser.lastName,
       profileImageUrl: dbUser.profileImageUrl,
+      role: dbUser.role === 'presenter' ? 'presenter' : 'viewer',
     },
     access_token: tokens.access_token,
     refresh_token: tokens.refresh_token,
@@ -396,6 +422,7 @@ router.post(
           firstName: dbUser.firstName,
           lastName: dbUser.lastName,
           profileImageUrl: dbUser.profileImageUrl,
+          role: dbUser.role === 'presenter' ? 'presenter' : 'viewer',
         },
         access_token: tokens.access_token,
         refresh_token: tokens.refresh_token,

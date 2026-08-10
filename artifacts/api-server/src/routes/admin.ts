@@ -16,7 +16,7 @@ import {
 } from "@workspace/api-zod";
 import { aiAuditEntriesTable, auditEventsTable, db, transitionUpdatesTable } from "@workspace/db";
 import type { TransitionUpdateRow } from "@workspace/db";
-import { requireOwner } from "../lib/owner";
+import { requirePresenter } from "../lib/presenter";
 import { ACCESS_ROLES, PRODUCT_RULES, longDate, todayIso } from "../lib/clarity/world";
 import { reviewEducationalCopy } from "../lib/clarity/copyGuard";
 import {
@@ -35,8 +35,8 @@ import { buildZip } from "../lib/zip";
 
 const router: IRouter = Router();
 
-router.get("/admin/product-rules", (req, res) => {
-  if (!requireOwner(req, res)) return;
+router.get("/admin/product-rules", async (req, res) => {
+  if (!(await requirePresenter(req, res))) return;
   res.json(ListProductRulesResponse.parse(PRODUCT_RULES));
 });
 
@@ -53,7 +53,7 @@ function toTransitionUpdate(row: TransitionUpdateRow) {
 }
 
 router.get("/admin/transition-updates", async (req, res) => {
-  const ownerId = requireOwner(req, res);
+  const ownerId = await requirePresenter(req, res);
   if (!ownerId) return;
   const rows = await db
     .select()
@@ -64,7 +64,7 @@ router.get("/admin/transition-updates", async (req, res) => {
 });
 
 router.post("/admin/transition-updates", async (req, res) => {
-  const ownerId = requireOwner(req, res);
+  const ownerId = await requirePresenter(req, res);
   if (!ownerId) return;
   const body = PublishTransitionUpdateBody.parse(req.body);
   // The publish gate, not a suggestion: advice or pressure language stops the
@@ -105,7 +105,7 @@ router.post("/admin/transition-updates", async (req, res) => {
 });
 
 router.get("/admin/ai-audit", async (req, res) => {
-  const ownerId = requireOwner(req, res);
+  const ownerId = await requirePresenter(req, res);
   if (!ownerId) return;
   await sealAiAuditChain(ownerId);
   const rows = await db
@@ -134,7 +134,7 @@ router.get("/admin/ai-audit", async (req, res) => {
 });
 
 router.get("/admin/audit-log", async (req, res) => {
-  const ownerId = requireOwner(req, res);
+  const ownerId = await requirePresenter(req, res);
   if (!ownerId) return;
   await sealAuditLogChain(ownerId);
   const rows = await db
@@ -161,7 +161,7 @@ router.get("/admin/audit-log", async (req, res) => {
 });
 
 router.get("/admin/ai-audit/export", async (req, res) => {
-  const ownerId = requireOwner(req, res);
+  const ownerId = await requirePresenter(req, res);
   if (!ownerId) return;
   const { rows } = await sealAiAuditChain(ownerId);
   res
@@ -171,7 +171,7 @@ router.get("/admin/ai-audit/export", async (req, res) => {
 });
 
 router.get("/admin/audit-log/export", async (req, res) => {
-  const ownerId = requireOwner(req, res);
+  const ownerId = await requirePresenter(req, res);
   if (!ownerId) return;
   const { rows } = await sealAuditLogChain(ownerId);
   res
@@ -181,7 +181,7 @@ router.get("/admin/audit-log/export", async (req, res) => {
 });
 
 router.get("/admin/evidence/pack", async (req, res) => {
-  const ownerId = requireOwner(req, res);
+  const ownerId = await requirePresenter(req, res);
   if (!ownerId) return;
   const [ai, log] = await Promise.all([sealAiAuditChain(ownerId), sealAuditLogChain(ownerId)]);
   const verifiedAt = new Date().toISOString();
@@ -201,7 +201,7 @@ router.get("/admin/evidence/pack", async (req, res) => {
 });
 
 router.get("/admin/evidence/verify", async (req, res) => {
-  const ownerId = requireOwner(req, res);
+  const ownerId = await requirePresenter(req, res);
   if (!ownerId) return;
   const [ai, log, tamperDemoActive] = await Promise.all([
     sealAiAuditChain(ownerId),
@@ -223,7 +223,7 @@ router.get("/admin/evidence/verify", async (req, res) => {
 });
 
 router.post("/admin/evidence/tamper", async (req, res) => {
-  const ownerId = requireOwner(req, res);
+  const ownerId = await requirePresenter(req, res);
   if (!ownerId) return;
   const tampered = await simulateTamper(ownerId);
   res.json(
@@ -238,7 +238,7 @@ router.post("/admin/evidence/tamper", async (req, res) => {
 });
 
 router.post("/admin/evidence/restore", async (req, res) => {
-  const ownerId = requireOwner(req, res);
+  const ownerId = await requirePresenter(req, res);
   if (!ownerId) return;
   await restoreTamper(ownerId);
   res.json(
@@ -250,18 +250,18 @@ router.post("/admin/evidence/restore", async (req, res) => {
   );
 });
 
-router.get("/admin/content-reviews", (req, res) => {
-  if (!requireOwner(req, res)) return;
+router.get("/admin/content-reviews", async (req, res) => {
+  if (!(await requirePresenter(req, res))) return;
   res.json(ListContentReviewsResponse.parse(listContentReviews()));
 });
 
-router.get("/admin/model-risk", (req, res) => {
-  if (!requireOwner(req, res)) return;
+router.get("/admin/model-risk", async (req, res) => {
+  if (!(await requirePresenter(req, res))) return;
   res.json(GetModelRiskReportResponse.parse(MODEL_RISK_REPORT));
 });
 
-router.get("/admin/access", (req, res) => {
-  if (!requireOwner(req, res)) return;
+router.get("/admin/access", async (req, res) => {
+  if (!(await requirePresenter(req, res))) return;
   res.json(ListAccessRolesResponse.parse(ACCESS_ROLES));
 });
 
