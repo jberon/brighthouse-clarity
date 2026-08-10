@@ -6,5 +6,5 @@
 - [Brighthouse business facts](brighthouse-business.md) — real product lineup (Shield Level II, SecureKey, FlexChoice, SmartCare), independent-only distribution, FY25 $10.3B sales, pending Aquarian deal (Aug 2026).
 - [Backslash open redirect](url-backslash-open-redirect.md) — `new URL()` turns `/\evil.example` into `https://evil.example/`; returnTo checks must reject `\` and control chars, or redirect with the relative path.
 - [Mobile guest auth uses bearer token](mobile-guest-auth.md) — cross-origin Expo clients can't use the SameSite=Lax cookie; guest endpoint returns the sid as a bearer token, and each guest session is an isolated world.
-- [React types must come from the catalog](react-types-catalog.md) — a hard-pinned @types/react in any package duplicates React types and breaks other apps' typecheck; always use `catalog:`.
+- [React types must come from the catalog](react-types-catalog.md) — every package uses `catalog:`, and the catalog's @types/react minor must match the runtime react minor (Expo enforces it).
 - [pg DO-block params](pg-do-block-params.md) — node-postgres can't bind `$1` params inside `DO $$` blocks; inline trusted constants with `sql.raw` or the statement fails at runtime.
