@@ -87,11 +87,6 @@ export const LogoutBrowserSessionResponse = zod.void()
  */
 
 
-
-
-
-
-
 export const ExchangeMobileAuthorizationCodeBody = zod.object({
   "code": zod.string().min(1),
   "code_verifier": zod.string().min(1),
@@ -1018,8 +1013,6 @@ export const SendMessageParams = zod.object({
 })
 
 
-
-
 export const SendMessageBody = zod.object({
   "content": zod.string().min(1)
 })
@@ -1111,8 +1104,6 @@ export const ListHandoffsResponse = zod.array(ListHandoffsResponseItem)
 export const CreateHandoffParams = zod.object({
   "customerId": zod.coerce.string()
 })
-
-
 
 
 export const CreateHandoffBody = zod.object({
@@ -1256,7 +1247,6 @@ export const TrackEventResponse = zod.object({
 
 
 export const recordComprehensionBodyScoreMax = 5;
-
 
 
 export const RecordComprehensionBody = zod.object({
@@ -1467,8 +1457,6 @@ export const CreateClientExplanationParams = zod.object({
 })
 
 
-
-
 export const CreateClientExplanationBody = zod.object({
   "topic": zod.string().min(1),
   "audienceNote": zod.string().optional()
@@ -1505,8 +1493,6 @@ export const ShareClientExplanationParams = zod.object({
   "advisorId": zod.coerce.string(),
   "customerId": zod.coerce.string()
 })
-
-
 
 
 export const ShareClientExplanationBody = zod.object({
@@ -1792,7 +1778,16 @@ export const ListAccessRolesResponseItem = zod.object({
 })
 export const ListAccessRolesResponse = zod.array(ListAccessRolesResponseItem)
 
-
+export const ListAccessUsersResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "email": zod.string().nullable(),
+  "name": zod.string(),
+  "role": zod.enum(['presenter', 'viewer']),
+  "createdAt": zod.string(),
+  "isSelf": zod.boolean()
+}))
+})
 export const ExportAiAuditCsvResponse = zod.unknown()
 
 
@@ -1938,10 +1933,6 @@ export const ListTransitionUpdatesResponse = zod.object({
 })
 
 
-
-
-
-
 export const PublishTransitionUpdateBody = zod.object({
   "title": zod.string().min(1),
   "detail": zod.string().min(1),
@@ -1965,3 +1956,19 @@ export const ResetDemoResponse = zod.object({
 })
 
 
+export const SetAccessUserRoleParams = zod.object({
+  "userId": zod.coerce.string()
+})
+
+export const SetAccessUserRoleResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.string().nullable(),
+  "name": zod.string(),
+  "role": zod.enum(['presenter', 'viewer']),
+  "createdAt": zod.string(),
+  "isSelf": zod.boolean()
+})
+
+export const SetAccessUserRoleBody = zod.object({
+  "role": zod.enum(['presenter', 'viewer'])
+})

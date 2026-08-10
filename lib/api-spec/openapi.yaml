@@ -916,6 +916,45 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/AccessRole"
+  /admin/access/users:
+    get:
+      operationId: listAccessUsers
+      tags: [admin]
+      responses:
+        "200":
+          description: Real user accounts with their governance role, newest first
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessUserList"
+  /admin/access/users/{userId}/role:
+    post:
+      operationId: setAccessUserRole
+      tags: [admin]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetAccessUserRoleInput"
+      responses:
+        "200":
+          description: >-
+            Role updated; takes effect on the user's next request. The change is
+            recorded in the audit log.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessUser"
+        "404":
+          description: No such user account
+        "409":
+          description: A presenter cannot revoke their own presenter role
   /admin/ai-audit/export:
     get:
       operationId: exportAiAuditCsv
@@ -2701,6 +2740,33 @@ components:
         lastActive: { type: string }
         status: { type: string }
       required: [id, name, role, permissions, lastActive, status]
+    AccessUser:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: ["string", "null"] }
+        name: { type: string }
+        role:
+          type: string
+          enum: [presenter, viewer]
+        createdAt: { type: string }
+        isSelf: { type: boolean }
+      required: [id, email, name, role, createdAt, isSelf]
+    AccessUserList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccessUser"
+      required: [items]
+    SetAccessUserRoleInput:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [presenter, viewer]
+      required: [role]
     ChainStatus:
       type: object
       properties:

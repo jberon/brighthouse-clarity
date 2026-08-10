@@ -3,6 +3,9 @@ import { desc, eq } from "drizzle-orm";
 import {
   GetModelRiskReportResponse,
   ListAccessRolesResponse,
+  ListAccessUsersResponse,
+  SetAccessUserRoleBody,
+  SetAccessUserRoleResponse,
   ListAiAuditEntriesResponse,
   ListAuditEventsResponse,
   ListContentReviewsResponse,
@@ -14,8 +17,8 @@ import {
   SimulateEvidenceTamperResponse,
   VerifyEvidenceChainsResponse,
 } from "@workspace/api-zod";
-import { aiAuditEntriesTable, auditEventsTable, db, transitionUpdatesTable } from "@workspace/db";
-import type { TransitionUpdateRow } from "@workspace/db";
+import { aiAuditEntriesTable, auditEventsTable, db, transitionUpdatesTable, usersTable } from "@workspace/db";
+import type { TransitionUpdateRow, User } from "@workspace/db";
 import { requirePresenter } from "../lib/presenter";
 import { ACCESS_ROLES, PRODUCT_RULES, longDate, todayIso } from "../lib/clarity/world";
 import { reviewEducationalCopy } from "../lib/clarity/copyGuard";
@@ -263,6 +266,72 @@ router.get("/admin/model-risk", async (req, res) => {
 router.get("/admin/access", async (req, res) => {
   if (!(await requirePresenter(req, res))) return;
   res.json(ListAccessRolesResponse.parse(ACCESS_ROLES));
+});
+
+function accessUserName(u: User): string {
+  const full = [u.firstName, u.lastName].filter(Boolean).join(" ").trim();
+  return full || u.email || u.id;
+}
+
+function toAccessUser(u: User, actingUserId: string) {
+  return {
+    id: u.id,
+    email: u.email ?? null,
+    name: accessUserName(u),
+    role: u.role === "presenter" ? ("presenter" as const) : ("viewer" as const),
+    createdAt: u.createdAt.toISOString(),
+    isSelf: u.id === actingUserId,
+  };
+}
+
+router.get("/admin/access/users", async (req, res) => {
+  const ownerId = await requirePresenter(req, res);
+  if (!ownerId) return;
+  const rows = await db.select().from(usersTable).orderBy(desc(usersTable.createdAt));
+  res.json(
+    ListAccessUsersResponse.parse({ items: rows.map((u) => toAccessUser(u, ownerId)) }),
+  );
+});
+
+router.post("/admin/access/users/:userId/role", async (req, res) => {
+  const ownerId = await requirePresenter(req, res);
+  if (!ownerId) return;
+  const { role } = SetAccessUserRoleBody.parse(req.body);
+  const userId = req.params.userId;
+  const [target] = await db.select().from(usersTable).where(eq(usersTable.id, userId));
+  if (!target) {
+    res.status(404).json({ error: "No user account with that id." });
+    return;
+  }
+  if (userId === ownerId && role !== "presenter") {
+    res.status(409).json({
+      error:
+        "You can't revoke your own presenter role — ask another presenter to do it, so the console is never left without a presenter by accident.",
+    });
+    return;
+  }
+  const [updated] = await db
+    .update(usersTable)
+    .set({ role })
+    .where(eq(usersTable.id, userId))
+    .returning();
+  const [actor] = await db.select().from(usersTable).where(eq(usersTable.id, ownerId));
+  const actorName = actor ? accessUserName(actor) : "Demo presenter";
+  const targetName = accessUserName(updated);
+  await db.insert(auditEventsTable).values({
+    ownerId,
+    timestamp: new Date(),
+    actor: actorName,
+    role: "admin",
+    action: role === "presenter" ? "Presenter role granted" : "Presenter role revoked",
+    target: `User account ${targetName}`,
+    detail:
+      role === "presenter"
+        ? `Granted the presenter role to ${targetName}${updated.email ? ` (${updated.email})` : ""}. The governance console unlocks on their next request — roles are checked fresh on every call.`
+        : `Revoked the presenter role from ${targetName}${updated.email ? ` (${updated.email})` : ""}. Their access to the governance console ends on their next request.`,
+    channel: "admin-console",
+  });
+  res.json(SetAccessUserRoleResponse.parse(toAccessUser(updated, ownerId)));
 });
 
 export default router;

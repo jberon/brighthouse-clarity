@@ -7,6 +7,9 @@
  */
 
 export * from './accessRole';
+export * from './accessUser';
+export * from './accessUserList';
+export * from './accessUserRole';
 export * from './actionLink';
 export * from './advisorChannelReport';
 export * from './advisorChannelReportHeadline';
@@ -164,6 +167,8 @@ export * from './serviceRequestStatus';
 export * from './serviceRequestUpdate';
 export * from './serviceRequestUpdateAction';
 export * from './serviceRequestUpdatePayload';
+export * from './setAccessUserRoleInput';
+export * from './setAccessUserRoleInputRole';
 export * from './sharedExplainer';
 export * from './sharedExplainerList';
 export * from './sharedExplainerPreparedBy';

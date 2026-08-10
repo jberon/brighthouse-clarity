@@ -8,13 +8,22 @@
  *   4. Viewer, OPEN_ADMIN_SANDBOX=true → allowed (demo sandbox behavior)
  *   5. PRESENTER_EMAILS-style grant: role flipped to presenter in the DB is
  *      honored on the next check
+ *   6. Access-tab role management: presenter can list users, grant and revoke
+ *      the presenter role, each change writes an audit entry, self-revocation
+ *      is refused with 409, unknown users get 404, viewers get 403
+ *   7. Revocation is durable: an allowlisted email seeds the presenter role
+ *      only on first provisioning — after a revoke, signing in again does NOT
+ *      re-grant it
  *
  * Run: pnpm --filter @workspace/api-server run test:admin-gate
  */
-import type { Request, Response } from "express";
-import { eq } from "drizzle-orm";
-import { db, usersTable } from "@workspace/db";
+import express, { type Request, type Response } from "express";
+import type { Server } from "http";
+import { and, desc, eq } from "drizzle-orm";
+import { auditEventsTable, db, usersTable } from "@workspace/db";
 import { requirePresenter } from "../lib/presenter";
+import adminRouter from "../routes/admin";
+import { upsertUser } from "../routes/auth";
 
 let failures = 0;
 function check(name: string, cond: boolean, detail?: string) {
@@ -100,6 +109,9 @@ async function main() {
       const after = await requirePresenter(mockReq(userId), res2);
       check("role change takes effect immediately", before === null && after === userId);
     }
+
+    // 6 & 7. Access-tab role management over the real routes
+    await testRoleManagement();
   } finally {
     await db.delete(usersTable).where(eq(usersTable.id, userId));
   }
@@ -110,6 +122,150 @@ async function main() {
   }
   console.log("\nAll admin-gate checks passed");
   process.exit(0);
+}
+
+/** Mounts the real admin router behind a header-driven fake session. */
+async function testRoleManagement() {
+  const stamp = Date.now();
+  const presenterId = `agt-presenter-${stamp}`;
+  const targetId = `agt-target-${stamp}`;
+  const allowEmail = `agt-allow-${stamp}@example.com`;
+
+  const app = express();
+  app.use(express.json());
+  app.use((req, _res, next) => {
+    const uid = req.headers["x-test-user"];
+    (req as unknown as { isAuthenticated: () => boolean }).isAuthenticated = () =>
+      typeof uid === "string" && uid.length > 0;
+    if (typeof uid === "string" && uid) {
+      (req as unknown as { user: { id: string } }).user = { id: uid };
+    }
+    next();
+  });
+  app.use(adminRouter);
+
+  const server: Server = await new Promise((resolve) => {
+    const s = app.listen(0, () => resolve(s));
+  });
+  const addr = server.address();
+  const base = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}`;
+  const call = (path: string, userId: string | null, init?: RequestInit) =>
+    fetch(`${base}${path}`, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(userId ? { "x-test-user": userId } : {}),
+        ...(init?.headers ?? {}),
+      },
+    });
+  const setRole = (actor: string, target: string, role: string) =>
+    call(`/admin/access/users/${target}/role`, actor, {
+      method: "POST",
+      body: JSON.stringify({ role }),
+    });
+
+  const savedAllowlist = process.env.PRESENTER_EMAILS;
+  try {
+    delete process.env.OPEN_ADMIN_SANDBOX;
+    await db.insert(usersTable).values([
+      { id: presenterId, firstName: "Access", lastName: "Presenter", role: "presenter" },
+      { id: targetId, firstName: "Access", lastName: "Target", role: "viewer" },
+    ]);
+
+    // Viewer callers are rejected
+    {
+      const r = await setRole(targetId, presenterId, "viewer");
+      check("role endpoint rejects non-presenters with 403", r.status === 403);
+    }
+
+    // Listing shows real accounts with roles
+    {
+      const r = await call("/admin/access/users", presenterId);
+      const body = (await r.json()) as { items: { id: string; role: string; isSelf: boolean }[] };
+      const me = body.items.find((u) => u.id === presenterId);
+      const tgt = body.items.find((u) => u.id === targetId);
+      check(
+        "access list shows real users with roles",
+        r.status === 200 && me?.role === "presenter" && me.isSelf === true && tgt?.role === "viewer",
+      );
+    }
+
+    // Grant takes effect and lands in the audit log
+    {
+      const r = await setRole(presenterId, targetId, "presenter");
+      const body = (await r.json()) as { role?: string };
+      const [row] = await db.select().from(usersTable).where(eq(usersTable.id, targetId));
+      const [audit] = await db
+        .select()
+        .from(auditEventsTable)
+        .where(
+          and(
+            eq(auditEventsTable.ownerId, presenterId),
+            eq(auditEventsTable.action, "Presenter role granted"),
+          ),
+        )
+        .orderBy(desc(auditEventsTable.timestamp))
+        .limit(1);
+      check(
+        "grant updates the role and writes an audit entry",
+        r.status === 200 && body.role === "presenter" && row?.role === "presenter" && !!audit,
+      );
+    }
+
+    // Revoke takes effect and lands in the audit log
+    {
+      const r = await setRole(presenterId, targetId, "viewer");
+      const [row] = await db.select().from(usersTable).where(eq(usersTable.id, targetId));
+      const [audit] = await db
+        .select()
+        .from(auditEventsTable)
+        .where(
+          and(
+            eq(auditEventsTable.ownerId, presenterId),
+            eq(auditEventsTable.action, "Presenter role revoked"),
+          ),
+        )
+        .orderBy(desc(auditEventsTable.timestamp))
+        .limit(1);
+      check(
+        "revoke updates the role and writes an audit entry",
+        r.status === 200 && row?.role === "viewer" && !!audit,
+      );
+    }
+
+    // Self-revocation refused; unknown user 404
+    {
+      const self = await setRole(presenterId, presenterId, "viewer");
+      const missing = await setRole(presenterId, `agt-missing-${stamp}`, "presenter");
+      const [row] = await db.select().from(usersTable).where(eq(usersTable.id, presenterId));
+      check(
+        "self-revocation is refused with 409 and role kept",
+        self.status === 409 && row?.role === "presenter",
+      );
+      check("unknown user gets 404", missing.status === 404);
+    }
+
+    // 7. Allowlist seeds only on first provisioning — revoke survives re-login
+    {
+      process.env.PRESENTER_EMAILS = allowEmail;
+      const created = await upsertUser({ sub: `agt-allow-${stamp}`, email: allowEmail });
+      check("allowlisted email is seeded as presenter on first login", created.role === "presenter");
+      await setRole(presenterId, created.id, "viewer");
+      const relogged = await upsertUser({ sub: created.id, email: allowEmail });
+      check(
+        "revocation survives the user signing in again despite the allowlist",
+        relogged.role === "viewer",
+      );
+      await db.delete(usersTable).where(eq(usersTable.id, created.id));
+    }
+  } finally {
+    if (savedAllowlist === undefined) delete process.env.PRESENTER_EMAILS;
+    else process.env.PRESENTER_EMAILS = savedAllowlist;
+    server.close();
+    await db.delete(auditEventsTable).where(eq(auditEventsTable.ownerId, presenterId));
+    await db.delete(usersTable).where(eq(usersTable.id, presenterId));
+    await db.delete(usersTable).where(eq(usersTable.id, targetId));
+  }
 }
 
 main().catch((err) => {

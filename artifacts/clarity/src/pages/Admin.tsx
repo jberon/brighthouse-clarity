@@ -10,8 +10,12 @@ import {
   useRestoreEvidenceTamper,
   useListTransitionUpdates,
   usePublishTransitionUpdate,
+  useListAccessUsers,
+  useSetAccessUserRole,
   getVerifyEvidenceChainsQueryKey,
   getListAiAuditEntriesQueryKey,
+  getListAccessUsersQueryKey,
+  getListAuditEventsQueryKey,
 } from '@workspace/api-client-react';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -145,6 +149,30 @@ function AdminConsole() {
     );
   };
   const { data: roles, isLoading: rolesLoading } = useListAccessRoles();
+  const { data: accessUsers, isLoading: accessUsersLoading } = useListAccessUsers();
+  const setRole = useSetAccessUserRole({
+    mutation: {
+      onSuccess: (updated) => {
+        toast({
+          title: updated.role === 'presenter' ? 'Presenter role granted' : 'Presenter role revoked',
+          description:
+            updated.role === 'presenter'
+              ? `${updated.name} can now open the governance console. Takes effect on their next request.`
+              : `${updated.name} no longer has presenter access. Takes effect on their next request.`,
+        });
+        queryClient.invalidateQueries({ queryKey: getListAccessUsersQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getListAuditEventsQueryKey() });
+      },
+      onError: (err: unknown) => {
+        const data = (err as { data?: { error?: string } }).data;
+        toast({
+          title: 'Role change failed',
+          description: data?.error ?? (err instanceof Error ? err.message : 'Something went wrong.'),
+          variant: 'destructive',
+        });
+      },
+    },
+  });
   const { data: evidence, isLoading: evidenceLoading } = useVerifyEvidenceChains();
   const { data: reviews, isLoading: reviewsLoading } = useListContentReviews();
   const { data: modelRisk, isLoading: modelRiskLoading } = useGetModelRiskReport();
@@ -670,6 +698,72 @@ function AdminConsole() {
         </TabsContent>
 
         <TabsContent value="access" className="space-y-4">
+          <Card className="border shadow-sm overflow-hidden">
+            <CardContent className="p-0 divide-y">
+              <div className="px-5 py-4 bg-muted/30">
+                <h2 className="text-lg font-serif font-medium">User accounts ({accessUsers?.items.length ?? 0})</h2>
+                <p className="text-sm text-muted-foreground mt-0.5">
+                  Real accounts in this pilot and their governance role. Grants and revocations take
+                  effect on the user's next request — roles are checked fresh on every call — and
+                  every change lands in the audit log.
+                </p>
+              </div>
+              {accessUsersLoading && <Skeleton className="h-32 w-full" />}
+              {!accessUsersLoading && (accessUsers?.items ?? []).length === 0 && (
+                <p className="p-8 text-center text-muted-foreground text-sm">No user accounts yet.</p>
+              )}
+              {accessUsers?.items.map((u) => (
+                <div
+                  key={u.id}
+                  className="px-5 py-4 flex flex-wrap items-center gap-x-4 gap-y-2"
+                  data-testid={`row-access-user-${u.id}`}
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium truncate">
+                      {u.name}
+                      {u.isSelf && <span className="text-muted-foreground font-normal"> (you)</span>}
+                    </p>
+                    {u.email && <p className="text-sm text-muted-foreground truncate">{u.email}</p>}
+                  </div>
+                  <Badge
+                    variant={u.role === 'presenter' ? 'default' : 'secondary'}
+                    className="capitalize"
+                    data-testid={`badge-role-${u.id}`}
+                  >
+                    {u.role}
+                  </Badge>
+                  {u.role === 'presenter' ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={u.isSelf || setRole.isPending}
+                      title={u.isSelf ? "You can't revoke your own presenter role." : undefined}
+                      onClick={() => setRole.mutate({ userId: u.id, data: { role: 'viewer' } })}
+                      data-testid={`button-revoke-${u.id}`}
+                    >
+                      Revoke presenter
+                    </Button>
+                  ) : (
+                    <Button
+                      size="sm"
+                      disabled={setRole.isPending}
+                      onClick={() => setRole.mutate({ userId: u.id, data: { role: 'presenter' } })}
+                      data-testid={`button-grant-${u.id}`}
+                    >
+                      Grant presenter
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          <div className="pt-2">
+            <h2 className="text-lg font-serif font-medium mb-1">Demo role matrix</h2>
+            <p className="text-sm text-muted-foreground mb-4">
+              The synthetic personas in the demo world and what each is allowed to see and do.
+            </p>
+          </div>
           {rolesLoading ? (
             <Skeleton className="h-96 w-full rounded-xl" />
           ) : (

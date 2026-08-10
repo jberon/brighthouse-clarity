@@ -118,7 +118,7 @@ function getSafeErrorMetadata(error: unknown) {
   };
 }
 
-async function upsertUser(claims: Record<string, unknown>) {
+export async function upsertUser(claims: Record<string, unknown>) {
   const userData = {
     id: claims.sub as string,
     email: (claims.email as string) || null,
@@ -129,8 +129,11 @@ async function upsertUser(claims: Record<string, unknown>) {
       | null,
   };
 
-  // Only grant, never silently revoke: a presenter promoted directly in the
-  // database keeps the role even if their email is not on the allowlist.
+  // The email allowlist seeds the presenter role only when the account is
+  // first provisioned. After that, the role stored in the database is the
+  // single source of truth, so a grant or revocation made in the governance
+  // console's Access tab survives the user's next sign-in instead of being
+  // silently overwritten by the allowlist.
   const grantPresenter = isPresenterEmail(userData.email);
 
   const [user] = await db
@@ -140,7 +143,6 @@ async function upsertUser(claims: Record<string, unknown>) {
       target: usersTable.id,
       set: {
         ...userData,
-        ...(grantPresenter ? { role: 'presenter' } : {}),
         updatedAt: new Date(),
       },
     })

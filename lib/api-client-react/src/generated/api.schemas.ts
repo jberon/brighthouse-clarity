@@ -1531,6 +1531,7 @@ export interface AccessRole {
   status: string;
 }
 
+export type AccessUserRole = typeof AccessUserRole[keyof typeof AccessUserRole];
 export interface ChainStatus {
   label: string;
   entries: number;
@@ -1713,3 +1714,33 @@ export type PublishTransitionUpdate422 = {
   issues: CopyReviewIssue[];
 };
 
+
+export const AccessUserRole = {
+  presenter: 'presenter',
+  viewer: 'viewer',
+} as const;
+
+export type SetAccessUserRoleInputRole = typeof SetAccessUserRoleInputRole[keyof typeof SetAccessUserRoleInputRole];
+
+export const SetAccessUserRoleInputRole = {
+  presenter: 'presenter',
+  viewer: 'viewer',
+} as const;
+
+export interface AccessUser {
+  id: string;
+  /** @nullable */
+  email: string | null;
+  name: string;
+  role: AccessUserRole;
+  createdAt: string;
+  isSelf: boolean;
+}
+
+export interface SetAccessUserRoleInput {
+  role: SetAccessUserRoleInputRole;
+}
+
+export interface AccessUserList {
+  items: AccessUser[];
+}
