@@ -27,8 +27,9 @@ export default function Slide7Risks() {
             Education must never blur into advice
           </p>
           <p className="font-body text-[1.8vw] leading-[1.45] text-muted">
-            A refusal boundary in the assistant, citations on every answer,
-            and counsel review before pilot.
+            A refusal boundary in the assistant, a copy review that rejects
+            advice language before anything publishes, citations on every
+            answer, and counsel review before pilot.
           </p>
         </div>
         <div className="grid grid-cols-[38fr_54fr] gap-x-[3vw] border-t-[2px] border-primary/15 pt-[2.2vh]">
@@ -36,8 +37,8 @@ export default function Slide7Risks() {
             Advisors must gain, not lose
           </p>
           <p className="font-body text-[1.8vw] leading-[1.45] text-muted">
-            Advisors see everything the client consents to share; the
-            composer keeps them as the sender.
+            Advisors see consented context; the composer keeps them as the
+            sender and confirms the read.
           </p>
         </div>
       </div>

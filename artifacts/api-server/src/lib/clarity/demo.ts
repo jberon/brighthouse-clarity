@@ -126,13 +126,13 @@ export const DEMO_SCRIPT = {
       title: "Robert already knows",
       route: "/advisor",
       narration:
-        "Switch personas. Robert Chen's morning: an attention queue ranked by why, not just who. Linda is at the top — beneficiary gap closed (there's her confirmation), a shared withdrawal scenario, and her address change in verification. His meeting prep is written. His client explanation generator drafts plain-language follow-ups with the disclosures attached. The customer experience and the advisor experience are the same data, seen from two sides.",
-      highlight: "Everything Linda did downstairs surfaces here — no swivel-chair, no 'so tell me what happened.'",
+        "Switch personas. Robert Chen's morning: an attention queue ranked by why, not just who. Linda is at the top — beneficiary gap closed (there's her confirmation), a shared withdrawal scenario, and her address change in verification. His meeting prep is written. His client explanation generator drafts plain-language follow-ups with the disclosures attached — and this time, hit Share. Flip back to Linda's view: the explainer is the top card on her Today page. Open it, return to Robert — his 'Sent to Client' card has already flipped to Read, with the time. The customer experience and the advisor experience are the same data, seen from two sides, and the loop between them closes on stage.",
+      highlight: "Send the explainer, open it as Linda, watch Robert's card flip to Read — no swivel-chair, no 'so tell me what happened.'",
       presenterNotes: {
         customerPain: "Clients repeat themselves to their own advisor; advisors fly blind into meetings.",
-        productDecision: "One event spine feeds customer, advisor, and analytics views; consent gates what crosses over.",
+        productDecision: "One event spine feeds customer, advisor, and analytics views; consent gates what crosses over. Shared explainers are regenerated server-side from the reviewed content — disclosures can't be stripped — and the client's first open writes a read receipt.",
         organizationalValue: "Advisors retained by workflow value churn less themselves — distribution loyalty compounds.",
-        measurableOutcome: "Simulated: advisor-assisted journeys complete at 81% vs 68% baseline.",
+        measurableOutcome: "Simulated: advisor-assisted journeys complete at 81% vs 68% baseline; the read receipt closes the did-she-see-it loop without a phone call.",
         executiveQuestion: "Ask: do our advisors see what their clients experienced this morning, or last quarter?",
       },
     },
@@ -155,6 +155,23 @@ export const DEMO_SCRIPT = {
     {
       id: "demo-10",
       order: 10,
+      title: "Publish the news — watch it refuse advice",
+      route: "/admin",
+      narration:
+        "Before the finale, one more governance beat. In Admin, open Transition updates and load the example the review rejects — 'act now,' 'you should.' Publish it. The copy review refuses, names every phrase, and nothing reaches customers. Now load the clean version and publish: flip to Linda's Today and the update is already her top card, dated in story time, linked to her transition timeline. The system just refused advice language from its own operator — live, in front of the room.",
+      highlight:
+        "Load the REJECTED example first and let the review name the phrases. The refusal is the point; the clean publish is the encore.",
+      presenterNotes: {
+        customerPain: "Transition news reaches customers as headlines and rumor first; companies answer weeks later in letters written by legal.",
+        productDecision: "Every published update passes a server-side educational-copy review that rejects advice and urgency language with the exact phrases named — the guardrail is in the pipeline, not in a meeting.",
+        organizationalValue: "Communications keep pace with the news cycle without adding advice-boundary risk; every publish lands in the audit log.",
+        measurableOutcome: "Live in-demo proof: rejected draft → named phrases → clean publish → on the customer's Today page in one second.",
+        executiveQuestion: "Ask: today, what stands between a well-meaning employee and advice language reaching a customer — a policy, or a system?",
+      },
+    },
+    {
+      id: "demo-11",
+      order: 11,
       title: "Twenty seconds of proof: break the chain, watch it catch",
       route: "/admin",
       narration:

@@ -12,7 +12,7 @@ export default function Slide4System() {
         Every number, from one source, on every screen.
       </h2>
 
-      <div className="absolute left-[7vw] right-[7vw] top-[30vh] grid grid-cols-2 gap-x-[2.4vw] gap-y-[3.4vh]">
+      <div className="absolute left-[7vw] right-[7vw] top-[28vh] grid grid-cols-2 gap-x-[2.4vw] gap-y-[2.6vh]">
         <div className="bg-white rounded-md border border-primary/10 px-[2vw] py-[3vh] shadow-sm">
           <p className="font-body font-semibold uppercase tracking-[0.18em] text-[1.5vw] text-accent">
             Customer
@@ -29,10 +29,11 @@ export default function Slide4System() {
           </p>
           <p className="mt-[1.4vh] font-body text-[2vw] leading-[1.45] text-primary">
             An attention queue, consented shared context, and a composer that
-            keeps the advisor as the sender.
+            keeps the advisor as the sender — with a read receipt the moment
+            the client opens it.
           </p>
         </div>
-        <div className="bg-white rounded-md border border-primary/10 px-[2vw] py-[3vh] shadow-sm">
+        <div className="bg-white rounded-md border border-primary/10 px-[2vw] py-[2.2vh] shadow-sm">
           <p className="font-body font-semibold uppercase tracking-[0.18em] text-[1.5vw] text-teal">
             Executive
           </p>
@@ -41,13 +42,13 @@ export default function Slide4System() {
             live band reporting only what prototype visitors actually did.
           </p>
         </div>
-        <div className="bg-white rounded-md border border-primary/10 px-[2vw] py-[3vh] shadow-sm">
+        <div className="bg-white rounded-md border border-primary/10 px-[2vw] py-[2.2vh] shadow-sm">
           <p className="font-body font-semibold uppercase tracking-[0.18em] text-[1.5vw] text-accent">
             Governance
           </p>
           <p className="mt-[1.4vh] font-body text-[2vw] leading-[1.45] text-primary">
-            A product-rule registry, a per-answer AI audit, and an append-only
-            log of every state change.
+            A product-rule registry, a per-answer AI audit, a copy review that
+            blocks advice language, and an append-only change log.
           </p>
         </div>
       </div>
