@@ -186,6 +186,13 @@ function MessageBubble({ message, onReveal }: { message: ChatMessage; onReveal?:
           title: "Handoff complete",
           description: "Your conversation context has been sent to our team. A representative will review it before calling."
         });
+      },
+      onError: () => {
+        toast({
+          variant: "destructive",
+          title: "Couldn't reach our team",
+          description: "Something went wrong sending your request. Please try again."
+        });
       }
     });
   };
