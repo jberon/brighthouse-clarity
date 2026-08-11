@@ -143,6 +143,7 @@ function MessageBubble({ message, onReveal }: { message: ChatMessage; onReveal?:
   const { activePersonaId } = useAppStore();
   const createHandoff = useCreateHandoff();
   const { toast } = useToast();
+  const [handoffSent, setHandoffSent] = useState(false);
 
   // Reveal brand-new assistant answers progressively. The answer is fully
   // validated, cited, and audited server-side before it ever reaches the
@@ -170,6 +171,7 @@ function MessageBubble({ message, onReveal }: { message: ChatMessage; onReveal?:
   }, [animate, revealDone, message.content.length, onReveal]);
 
   const handleHandoff = () => {
+    if (createHandoff.isPending || handoffSent) return;
     createHandoff.mutate({
       customerId: CUSTOMER_ID,
       data: {
@@ -179,6 +181,7 @@ function MessageBubble({ message, onReveal }: { message: ChatMessage; onReveal?:
       }
     }, {
       onSuccess: () => {
+        setHandoffSent(true);
         toast({
           title: "Handoff complete",
           description: "Your conversation context has been sent to our team. A representative will review it before calling."
@@ -212,8 +215,14 @@ function MessageBubble({ message, onReveal }: { message: ChatMessage; onReveal?:
           
           {!isUser && message.refused && (
             <div className="mt-4 pt-4 border-t border-warning/20">
-              <Button variant="outline" className="w-full bg-white border-warning/30 hover:bg-warning/5" onClick={handleHandoff}>
-                <Phone className="w-4 h-4 mr-2" /> Connect me to a person
+              <Button
+                variant="outline"
+                className="w-full bg-white border-warning/30 hover:bg-warning/5"
+                onClick={handleHandoff}
+                disabled={createHandoff.isPending || handoffSent}
+              >
+                <Phone className="w-4 h-4 mr-2" />
+                {handoffSent ? 'Request sent' : createHandoff.isPending ? 'Connecting…' : 'Connect me to a person'}
               </Button>
               <p className="text-xs text-muted-foreground text-center mt-2">You won't have to explain your situation again.</p>
             </div>

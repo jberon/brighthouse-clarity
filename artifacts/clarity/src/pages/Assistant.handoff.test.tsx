@@ -10,7 +10,16 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import AssistantPage from './Assistant';
 
-const handoffMutate = vi.fn();
+// Mimics react-query: on success, the mutate options' onSuccess fires,
+// which the page uses to lock the button into its "Request sent" state.
+const handoffMutate = vi.fn(
+  (
+    _payload: { customerId: string; data: Record<string, unknown> },
+    opts?: { onSuccess?: () => void },
+  ) => {
+    opts?.onSuccess?.();
+  },
+);
 
 // Mutable conversation the mocked API hands to the page on each render.
 const apiState = {
@@ -108,6 +117,20 @@ describe('Assistant refusal handoff', () => {
       consent: true,
     });
     expect(typeof payload.data.question).toBe('string');
-    expect(payload.data.question.length).toBeGreaterThan(0);
+    expect((payload.data.question as string).length).toBeGreaterThan(0);
+  });
+
+  it('a second click does not fire a second handoff mutation', () => {
+    apiState.messages = [assistantMessage({ refused: true })];
+    render(<AssistantPage />);
+
+    const button = screen.getByRole('button', { name: buttonMatcher });
+    fireEvent.click(button);
+    // After a successful handoff the button is disabled and relabeled.
+    const sentButton = screen.getByRole('button', { name: /request sent/i });
+    expect((sentButton as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(sentButton);
+
+    expect(handoffMutate).toHaveBeenCalledTimes(1);
   });
 });
