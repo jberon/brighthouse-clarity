@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Menu, Home, FileText, PiggyBank, Sparkles, Inbox, MessageCircle, User, Activity, ShieldCheck, LayoutDashboard, Brain, BookOpen, Settings, Presentation, Landmark } from 'lucide-react';
+import { Menu, Home, FileText, PiggyBank, Sparkles, Inbox, MessageCircle, User, Activity, ShieldCheck, LayoutDashboard, Brain, BookOpen, Settings, Presentation, Landmark, Eye } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 
 interface ShellProps {
@@ -110,6 +110,18 @@ export function Shell({ children }: ShellProps) {
                   );
                 })}
               </nav>
+              {isCustomer && (
+                <div className="mt-auto border-t pt-4 pb-2 flex items-center gap-2">
+                  <Switch
+                    id="simplify-toggle-mobile"
+                    checked={simplifyPage}
+                    onCheckedChange={setSimplifyPage}
+                  />
+                  <Label htmlFor="simplify-toggle-mobile" className="text-sm font-medium cursor-pointer">
+                    Simplify page
+                  </Label>
+                </div>
+              )}
             </SheetContent>
           </Sheet>
 
@@ -137,7 +149,7 @@ export function Shell({ children }: ShellProps) {
 
         <div className="flex items-center gap-4 shrink-0">
           {isCustomer && (
-            <div className="hidden lg:flex items-center gap-2 mr-4 border-r pr-4">
+            <div className="hidden md:flex items-center gap-2 mr-4 border-r pr-4">
               <Switch
                 id="simplify-toggle"
                 checked={simplifyPage}
@@ -195,6 +207,20 @@ export function Shell({ children }: ShellProps) {
           </DropdownMenu>
         </div>
       </header>
+
+      {/* Simplify confirmation band — on several pages the toggle only hides
+          fine print further down, so the mode change itself must be visible
+          the instant it happens, on every page. */}
+      {isCustomer && simplifyPage && (
+        <div
+          className="bg-secondary/10 border-b border-secondary/20 px-4 py-2.5 text-center text-sm"
+          data-testid="banner-simplified-view"
+        >
+          <Eye className="inline w-4 h-4 mr-2 align-[-2px] text-secondary" />
+          Simplified view is on — precise rules, sources, and calculations are tucked away so the
+          essentials stand out. Flip the toggle off anytime to see every detail.
+        </div>
+      )}
 
       {/* MAIN LAYOUT */}
       <div className="flex flex-1 overflow-hidden">
