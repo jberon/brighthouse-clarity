@@ -97,9 +97,23 @@ function ChatInterface({ convId }: { convId: string }) {
   return (
     <>
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-8 bg-slate-50/50">
-        {conv.messages.map((msg) => (
-          <MessageBubble key={msg.id} message={msg} onReveal={scrollToBottom} />
-        ))}
+        {conv.messages.map((msg, i) => {
+          // The user question that led to this assistant reply: the nearest
+          // preceding user message. Used so a refusal handoff carries the
+          // customer's actual question, not generic text.
+          const precedingUser = conv.messages
+            .slice(0, i)
+            .reverse()
+            .find((m) => m.role === 'user');
+          return (
+            <MessageBubble
+              key={msg.id}
+              message={msg}
+              precedingQuestion={precedingUser?.content ?? null}
+              onReveal={scrollToBottom}
+            />
+          );
+        })}
         {sendMsg.isPending && (
           <div className="flex gap-4 animate-pulse">
             <div className="w-8 h-8 rounded-full bg-secondary/20 flex items-center justify-center shrink-0">
@@ -138,7 +152,7 @@ function ChatInterface({ convId }: { convId: string }) {
   );
 }
 
-function MessageBubble({ message, onReveal }: { message: ChatMessage; onReveal?: () => void }) {
+function MessageBubble({ message, precedingQuestion, onReveal }: { message: ChatMessage; precedingQuestion?: string | null; onReveal?: () => void }) {
   const isUser = message.role === 'user';
   const { activePersonaId } = useAppStore();
   const createHandoff = useCreateHandoff();
@@ -184,7 +198,7 @@ function MessageBubble({ message, onReveal }: { message: ChatMessage; onReveal?:
     createHandoff.mutate({
       customerId: CUSTOMER_ID,
       data: {
-        question: "I need human assistance following a bot conversation.",
+        question: precedingQuestion?.trim() || "I need human assistance following a bot conversation.",
         kind: "service_case",
         consent: true,
         sourceMessageId: message.id
