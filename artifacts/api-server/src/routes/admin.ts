@@ -228,7 +228,24 @@ router.get("/admin/evidence/verify", async (req, res) => {
 router.post("/admin/evidence/tamper", async (req, res) => {
   const ownerId = await requirePresenter(req, res);
   if (!ownerId) return;
+  const wasActive = await isTamperDemoActive(ownerId);
   const tampered = await simulateTamper(ownerId);
+  // Every governance action lands in the change log — including deliberately
+  // breaking the demo chain. Guard on wasActive so an idempotent re-click
+  // doesn't write a duplicate entry.
+  if (tampered && !wasActive) {
+    await db.insert(auditEventsTable).values({
+      ownerId,
+      timestamp: new Date(),
+      actor: "Demo presenter",
+      role: "admin",
+      action: "Tamper simulation started",
+      target: "AI answer audit trail",
+      detail:
+        "Deliberately edited one sealed AI-audit entry in place — in this synthetic world only — to demonstrate that re-verification detects a broken hash chain.",
+      channel: "admin-console",
+    });
+  }
   res.json(
     SimulateEvidenceTamperResponse.parse({
       ok: tampered,
@@ -243,7 +260,22 @@ router.post("/admin/evidence/tamper", async (req, res) => {
 router.post("/admin/evidence/restore", async (req, res) => {
   const ownerId = await requirePresenter(req, res);
   if (!ownerId) return;
+  const wasActive = await isTamperDemoActive(ownerId);
   await restoreTamper(ownerId);
+  // Only log a restore that actually undid an active tamper simulation.
+  if (wasActive) {
+    await db.insert(auditEventsTable).values({
+      ownerId,
+      timestamp: new Date(),
+      actor: "Demo presenter",
+      role: "admin",
+      action: "Tamper simulation restored",
+      target: "AI answer audit trail",
+      detail:
+        "Restored the edited entry to its sealed content. Re-verification recomputes the original hashes and the chain verifies end to end again.",
+      channel: "admin-console",
+    });
+  }
   res.json(
     RestoreEvidenceTamperResponse.parse({
       ok: true,

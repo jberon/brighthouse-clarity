@@ -14,13 +14,16 @@
  *   7. Revocation is durable: an allowlisted email seeds the presenter role
  *      only on first provisioning — after a revoke, signing in again does NOT
  *      re-grant it
+ *   8. Tamper demo start/restore each write exactly one audit entry —
+ *      idempotent re-clicks and no-op restores do not duplicate
  *
  * Run: pnpm --filter @workspace/api-server run test:admin-gate
  */
 import express, { type Request, type Response } from "express";
 import type { Server } from "http";
 import { and, desc, eq } from "drizzle-orm";
-import { auditEventsTable, db, usersTable } from "@workspace/db";
+import { aiAuditEntriesTable, auditEventsTable, db, usersTable } from "@workspace/db";
+import { deleteAnchor } from "../lib/clarity/anchorStore";
 import { requirePresenter } from "../lib/presenter";
 import adminRouter from "../routes/admin";
 import { upsertUser } from "../routes/auth";
@@ -258,10 +261,61 @@ async function testRoleManagement() {
       );
       await db.delete(usersTable).where(eq(usersTable.id, created.id));
     }
+
+    // 8. Tamper demo start/restore each land exactly one audit entry
+    {
+      await db.insert(aiAuditEntriesTable).values({
+        ownerId: presenterId,
+        timestamp: new Date(Date.UTC(2026, 7, 1, 11, 0)),
+        question: "Tamper gate test question",
+        answerSummary: "Tamper gate test answer",
+        citations: [],
+        confidence: "high",
+        passedValidation: true,
+        validationNotes: [],
+        flagged: false,
+        model: "test-model",
+      });
+      const tamperEvents = async (action: string) =>
+        (
+          await db
+            .select()
+            .from(auditEventsTable)
+            .where(
+              and(eq(auditEventsTable.ownerId, presenterId), eq(auditEventsTable.action, action)),
+            )
+        ).length;
+      const t1 = await call("/admin/evidence/tamper", presenterId, { method: "POST" });
+      const t1body = (await t1.json()) as { active?: boolean };
+      check(
+        "tamper simulation activates and writes one audit entry",
+        t1.status === 200 &&
+          t1body.active === true &&
+          (await tamperEvents("Tamper simulation started")) === 1,
+      );
+      const t2 = await call("/admin/evidence/tamper", presenterId, { method: "POST" });
+      check(
+        "repeat tamper click does not duplicate the audit entry",
+        t2.status === 200 && (await tamperEvents("Tamper simulation started")) === 1,
+      );
+      const r1 = await call("/admin/evidence/restore", presenterId, { method: "POST" });
+      check(
+        "restore writes one audit entry",
+        r1.status === 200 && (await tamperEvents("Tamper simulation restored")) === 1,
+      );
+      const r2 = await call("/admin/evidence/restore", presenterId, { method: "POST" });
+      check(
+        "no-op restore does not log a second entry",
+        r2.status === 200 && (await tamperEvents("Tamper simulation restored")) === 1,
+      );
+    }
   } finally {
     if (savedAllowlist === undefined) delete process.env.PRESENTER_EMAILS;
     else process.env.PRESENTER_EMAILS = savedAllowlist;
     server.close();
+    await db.delete(aiAuditEntriesTable).where(eq(aiAuditEntriesTable.ownerId, presenterId));
+    await deleteAnchor(presenterId, "ai_audit");
+    await deleteAnchor(presenterId, "audit_log");
     await db.delete(auditEventsTable).where(eq(auditEventsTable.ownerId, presenterId));
     await db.delete(usersTable).where(eq(usersTable.id, presenterId));
     await db.delete(usersTable).where(eq(usersTable.id, targetId));

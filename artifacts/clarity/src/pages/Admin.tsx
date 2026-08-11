@@ -182,8 +182,42 @@ function AdminConsole() {
     queryClient.invalidateQueries({ queryKey: getVerifyEvidenceChainsQueryKey() });
     queryClient.invalidateQueries({ queryKey: getListAiAuditEntriesQueryKey() });
   };
-  const tamperMutation = useSimulateEvidenceTamper({ mutation: { onSuccess: refreshEvidence } });
-  const restoreMutation = useRestoreEvidenceTamper({ mutation: { onSuccess: refreshEvidence } });
+  const tamperMutation = useSimulateEvidenceTamper({
+    mutation: {
+      onSuccess: (data) => {
+        refreshEvidence();
+        queryClient.invalidateQueries({ queryKey: getListAuditEventsQueryKey() });
+        toast({
+          title: data.active ? 'Tamper simulation active' : 'Nothing to tamper with yet',
+          description: data.message,
+          ...(data.active ? { variant: 'destructive' as const } : {}),
+        });
+      },
+      onError: (err: unknown) => {
+        toast({
+          title: 'Tamper simulation failed',
+          description: err instanceof Error ? err.message : 'Something went wrong.',
+          variant: 'destructive',
+        });
+      },
+    },
+  });
+  const restoreMutation = useRestoreEvidenceTamper({
+    mutation: {
+      onSuccess: (data) => {
+        refreshEvidence();
+        queryClient.invalidateQueries({ queryKey: getListAuditEventsQueryKey() });
+        toast({ title: 'Sealed entry restored', description: data.message });
+      },
+      onError: (err: unknown) => {
+        toast({
+          title: 'Restore failed',
+          description: err instanceof Error ? err.message : 'Something went wrong.',
+          variant: 'destructive',
+        });
+      },
+    },
+  });
   const tamperBusy = tamperMutation.isPending || restoreMutation.isPending;
 
   const pendingReviews = reviews?.filter((r) => r.status !== 'approved').length ?? 0;
