@@ -118,3 +118,6 @@ timeoutMs = 20000
 
 [userenv.development]
 OPEN_ADMIN_SANDBOX = "true"
+
+[userenv.production]
+OPEN_ADMIN_SANDBOX = "true"
