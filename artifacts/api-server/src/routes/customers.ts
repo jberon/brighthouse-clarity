@@ -248,7 +248,9 @@ router.get("/customers/:customerId/profile", async (req, res) => {
   res.json(GetProfileResponse.parse(buildProfile(state, consents)));
 });
 
-router.patch("/customers/:customerId/consents", async (req, res) => {
+// POST (not PATCH) — must match the generated api-client, which both web and
+// mobile consume; the OpenAPI spec declares this operation as POST.
+router.post("/customers/:customerId/consents", async (req, res) => {
   const ownerId = requireOwner(req, res);
   if (!ownerId) return;
   const { customerId } = req.params;

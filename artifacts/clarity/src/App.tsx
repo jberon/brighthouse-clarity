@@ -22,6 +22,7 @@ import InsightsPage from '@/pages/Insights';
 import AdminPage from '@/pages/Admin';
 import DemoPage from '@/pages/Demo';
 import DocumentsPage from '@/pages/Documents';
+import ProfilePage from '@/pages/Profile';
 import TransitionPage from '@/pages/Transition';
 import ExplainerViewPage from '@/pages/ExplainerView';
 
@@ -52,9 +53,8 @@ function Router() {
 
         <Route path="/admin" component={AdminPage} />
 
-        {/* Simple placeholders for docs/profile which weren't specifically detailed in core flows */}
         <Route path="/documents" component={DocumentsPage} />
-        <Route path="/profile"><div className="p-12 text-center text-muted-foreground">Profile & Consents placeholder</div></Route>
+        <Route path="/profile" component={ProfilePage} />
 
         <Route component={NotFound} />
       </Switch>
