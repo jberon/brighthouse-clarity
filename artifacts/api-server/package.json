@@ -12,7 +12,8 @@
     "test:advisor-signals": "tsx ./src/scripts/advisorSignalsTest.ts",
     "test:evidence-pack": "tsx ./src/scripts/evidencePackTest.ts",
     "test:admin-gate": "tsx ./src/scripts/adminGateTest.ts",
-    "test:today-reminder": "tsx ./src/scripts/todayReminderTest.ts"
+    "test:today-reminder": "tsx ./src/scripts/todayReminderTest.ts",
+    "test:simplify": "tsx ./src/scripts/simplifyModeTest.ts"
   },
   "dependencies": {
     "@google-cloud/storage": "^7.21.0",
