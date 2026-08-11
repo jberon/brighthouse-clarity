@@ -137,6 +137,52 @@ describe('Assistant refusal handoff', () => {
     expect(payload.data.sourceMessageId).toBe('msg-1');
   });
 
+  it("sends the customer's actual preceding question in the handoff, not generic text", () => {
+    const realQuestion = 'Can I move my money out without losing my income rider?';
+    apiState.messages = [
+      { id: 'msg-u1', role: 'user', content: realQuestion, refused: false, citations: [], createdAt: new Date(Date.now() - 120_000).toISOString() },
+      assistantMessage({ refused: true, content: "I can't answer that from your documents." }),
+    ];
+    render(<AssistantPage />);
+
+    fireEvent.click(screen.getByRole('button', { name: buttonMatcher }));
+
+    expect(handoffMutate).toHaveBeenCalledTimes(1);
+    const [payload] = handoffMutate.mock.calls[0];
+    // The brief must carry the customer's own words — verbatim.
+    expect(payload.data.question).toBe(realQuestion);
+    expect(payload.data.question).not.toBe(
+      'I need human assistance following a bot conversation.',
+    );
+  });
+
+  it('uses the NEAREST preceding user question when several exist', () => {
+    apiState.messages = [
+      { id: 'msg-u1', role: 'user', content: 'Old question about fees.', refused: false, citations: [], createdAt: new Date(Date.now() - 300_000).toISOString() },
+      assistantMessage({ id: 'msg-a1', content: 'Answer about fees.' }),
+      { id: 'msg-u2', role: 'user', content: 'What happens to my rider if I remarry?', refused: false, citations: [], createdAt: new Date(Date.now() - 120_000).toISOString() },
+      assistantMessage({ id: 'msg-a2', refused: true }),
+    ];
+    render(<AssistantPage />);
+
+    fireEvent.click(screen.getByRole('button', { name: buttonMatcher }));
+
+    const [payload] = handoffMutate.mock.calls[0];
+    expect(payload.data.question).toBe('What happens to my rider if I remarry?');
+  });
+
+  it('falls back to generic text only when NO user question precedes the refusal', () => {
+    apiState.messages = [assistantMessage({ refused: true })];
+    render(<AssistantPage />);
+
+    fireEvent.click(screen.getByRole('button', { name: buttonMatcher }));
+
+    const [payload] = handoffMutate.mock.calls[0];
+    expect(payload.data.question).toBe(
+      'I need human assistance following a bot conversation.',
+    );
+  });
+
   it("shows 'Request sent' after a refresh when the server already has a handoff for this message", () => {
     apiState.messages = [assistantMessage({ refused: true })];
     // Simulate a fresh page load where the persisted handoff already exists.

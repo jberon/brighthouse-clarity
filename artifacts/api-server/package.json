@@ -14,7 +14,8 @@
     "test:admin-gate": "tsx ./src/scripts/adminGateTest.ts",
     "test:today-reminder": "tsx ./src/scripts/todayReminderTest.ts",
     "test:simplify": "tsx ./src/scripts/simplifyModeTest.ts",
-    "test:handoff-dedupe": "tsx ./src/scripts/handoffDedupeTest.ts"
+    "test:handoff-dedupe": "tsx ./src/scripts/handoffDedupeTest.ts",
+    "test:handoff-brief": "tsx ./src/scripts/handoffBriefTest.ts"
   },
   "dependencies": {
     "@google-cloud/storage": "^7.21.0",
