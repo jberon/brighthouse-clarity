@@ -786,6 +786,8 @@ export interface Conversation {
 export interface MessageInput {
   /** @minLength 1 */
   content: string;
+  /** When true, the assistant answers in shorter, plainer sentences (easy-reading mode). Citations and guardrails are unchanged. */
+  simplify?: boolean;
 }
 
 export interface MessageExchange {
@@ -1532,6 +1534,39 @@ export interface AccessRole {
 }
 
 export type AccessUserRole = typeof AccessUserRole[keyof typeof AccessUserRole];
+
+
+export const AccessUserRole = {
+  presenter: 'presenter',
+  viewer: 'viewer',
+} as const;
+
+export interface AccessUser {
+  id: string;
+  /** @nullable */
+  email: string | null;
+  name: string;
+  role: AccessUserRole;
+  createdAt: string;
+  isSelf: boolean;
+}
+
+export interface AccessUserList {
+  items: AccessUser[];
+}
+
+export type SetAccessUserRoleInputRole = typeof SetAccessUserRoleInputRole[keyof typeof SetAccessUserRoleInputRole];
+
+
+export const SetAccessUserRoleInputRole = {
+  presenter: 'presenter',
+  viewer: 'viewer',
+} as const;
+
+export interface SetAccessUserRoleInput {
+  role: SetAccessUserRoleInputRole;
+}
+
 export interface ChainStatus {
   label: string;
   entries: number;
@@ -1714,33 +1749,3 @@ export type PublishTransitionUpdate422 = {
   issues: CopyReviewIssue[];
 };
 
-
-export const AccessUserRole = {
-  presenter: 'presenter',
-  viewer: 'viewer',
-} as const;
-
-export type SetAccessUserRoleInputRole = typeof SetAccessUserRoleInputRole[keyof typeof SetAccessUserRoleInputRole];
-
-export const SetAccessUserRoleInputRole = {
-  presenter: 'presenter',
-  viewer: 'viewer',
-} as const;
-
-export interface AccessUser {
-  id: string;
-  /** @nullable */
-  email: string | null;
-  name: string;
-  role: AccessUserRole;
-  createdAt: string;
-  isSelf: boolean;
-}
-
-export interface SetAccessUserRoleInput {
-  role: SetAccessUserRoleInputRole;
-}
-
-export interface AccessUserList {
-  items: AccessUser[];
-}

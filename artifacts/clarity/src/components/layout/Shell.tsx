@@ -24,6 +24,14 @@ export function Shell({ children }: ShellProps) {
   const { activePersona, simplifyPage, setSimplifyPage, personas, setActivePersonaId, authUser, logout } = useAppStore();
   const [, setLocation] = useLocation();
 
+  // Easy-reading mode: larger base type and more generous spacing across every
+  // customer page. Applied on <html> so all rem-based Tailwind sizes scale.
+  const easyReading = Boolean(activePersona?.role === 'customer' && simplifyPage);
+  useEffect(() => {
+    document.documentElement.classList.toggle('easy-reading', easyReading);
+    return () => document.documentElement.classList.remove('easy-reading');
+  }, [easyReading]);
+
   useEffect(() => {
     if (!activePersona) {
       // Allow users to stay on landing page
@@ -217,8 +225,9 @@ export function Shell({ children }: ShellProps) {
           data-testid="banner-simplified-view"
         >
           <Eye className="inline w-4 h-4 mr-2 align-[-2px] text-secondary" />
-          Simplified view is on — precise rules, sources, and calculations are tucked away so the
-          essentials stand out. Flip the toggle off anytime to see every detail.
+          Easy-reading view is on — larger text, more breathing room, and the fine print tucked
+          away so the essentials stand out. The assistant will answer in shorter, plainer
+          sentences too. Flip the toggle off anytime to see every detail.
         </div>
       )}
 

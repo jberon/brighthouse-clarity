@@ -54,7 +54,7 @@ export default function AssistantPage() {
 }
 
 function ChatInterface({ convId }: { convId: string }) {
-  const { activePersonaId } = useAppStore();
+  const { activePersonaId, simplifyPage } = useAppStore();
   const { data: conv, isLoading } = useGetConversation(convId, { query: { queryKey: getGetConversationQueryKey(convId), refetchInterval: 5000 }}); // simple polling for demo
   const sendMsg = useSendMessage();
   const [input, setInput] = useState('');
@@ -82,7 +82,7 @@ function ChatInterface({ convId }: { convId: string }) {
     
     sendMsg.mutate({
       conversationId: convId,
-      data: { content: userText }
+      data: { content: userText, simplify: simplifyPage }
     }, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ['getConversation'] });

@@ -113,7 +113,7 @@ const OUTPUT_ADVICE_SCAN =
 
 let aiCounter = 0;
 
-function buildSystemPrompt(context: IndexedSection[]): string {
+function buildSystemPrompt(context: IndexedSection[], simplify: boolean): string {
   const contextBlock = context
     .map(
       (s) =>
@@ -127,7 +127,11 @@ You explain what her contract documents say, in plain English a smart 14-year-ol
 HARD RULES — no exceptions:
 1. Use ONLY facts found in the CONTEXT sections below. Never use outside knowledge for numbers, dates, rates, or product features. If the context doesn't answer the question, say so plainly and suggest asking her financial professional, Robert Chen.
 2. NEVER give advice or recommendations — no "you should", no opinions on what she ought to choose. If the question asks for a decision, explain the tradeoffs the documents describe and stop there.
-3. Keep the answer under 150 words. Warm, direct, no filler, no greeting.
+3. ${
+    simplify
+      ? "EASY-READING MODE is on. Keep the answer under 80 words. Use short sentences — one idea per sentence, no more than about 12 words each. Use everyday words; avoid jargon entirely. Warm, direct, no filler, no greeting."
+      : "Keep the answer under 150 words. Warm, direct, no filler, no greeting."
+  }
 4. Cite every section you actually drew from.
 
 Respond with ONLY a JSON object, no markdown fences:
@@ -153,6 +157,7 @@ interface AiJson {
 async function generate(
   question: string,
   history: ChatMessage[],
+  simplify: boolean,
 ): Promise<{ message: ChatMessage; audit: ReturnType<typeof auditFor> }> {
   const context = retrieveSections(question);
   const historyMsgs = history.slice(-6).map((m) => ({
@@ -166,7 +171,7 @@ async function generate(
       max_completion_tokens: 8192,
       response_format: { type: "json_object" },
       messages: [
-        { role: "system", content: buildSystemPrompt(context) },
+        { role: "system", content: buildSystemPrompt(context, simplify) },
         ...historyMsgs,
         { role: "user", content: question },
       ],
@@ -223,6 +228,9 @@ async function generate(
       `${citations.length} citation${citations.length === 1 ? "" : "s"} verified against the document library`,
       "Post-generation advice scan clean",
       "Grounding: model context restricted to retrieved document sections only",
+      ...(simplify
+        ? ["Easy-reading mode: answer composed with shorter, plainer sentences"]
+        : []),
     ],
     flagged: false,
     model: `${MODEL} (grounded retrieval, JSON-validated)`,
@@ -241,7 +249,9 @@ async function generate(
 export async function respondTo(
   question: string,
   history: ChatMessage[],
+  opts: { simplify?: boolean } = {},
 ): Promise<{ message: ChatMessage; audit: ReturnType<typeof auditFor> }> {
+  const simplify = opts.simplify === true;
   // Layer 1: the advice boundary is enforced before any model call.
   if (ADVICE_PATTERN.test(question)) {
     const message = answerQuestion(question);
@@ -249,7 +259,7 @@ export async function respondTo(
   }
 
   try {
-    return await generate(question, history);
+    return await generate(question, history, simplify);
   } catch (err) {
     // Curated engine keeps the demo alive no matter what the model does.
     const message = answerQuestion(question);

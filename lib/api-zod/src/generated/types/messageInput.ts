@@ -9,4 +9,6 @@
 export interface MessageInput {
   /** @minLength 1 */
   content: string;
+  /** When true, the assistant answers in shorter, plainer sentences (easy-reading mode). Citations and guardrails are unchanged. */
+  simplify?: boolean;
 }

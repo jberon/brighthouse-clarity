@@ -96,7 +96,9 @@ router.post("/conversations/:conversationId/messages", async (req, res) => {
   const question = body.content.trim();
   const uMsg = userMessage(question);
   const prior = (row.messages ?? []) as ChatMessage[];
-  const { message: aMsg, audit } = await respondTo(question, prior);
+  const { message: aMsg, audit } = await respondTo(question, prior, {
+    simplify: body.simplify === true,
+  });
   const messages = [...prior, uMsg, aMsg];
 
   await Promise.all([

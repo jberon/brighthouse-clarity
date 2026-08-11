@@ -1937,6 +1937,9 @@ components:
       type: object
       properties:
         content: { type: string, minLength: 1 }
+        simplify:
+          type: boolean
+          description: When true, the assistant answers in shorter, plainer sentences (easy-reading mode). Citations and guardrails are unchanged.
       required: [content]
     MessageExchange:
       type: object
