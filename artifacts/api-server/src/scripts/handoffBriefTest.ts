@@ -140,6 +140,62 @@ async function main() {
         !stored?.summary?.includes(GENERIC),
       `question=${stored?.question}`,
     );
+
+    // ---- 4. Personal note survives the API boundary ------------------------
+    const NOTE = "Please call after 3pm — mornings are hard for me.";
+    const postHandoff = async (extraNote: unknown, tag: string) => {
+      const r = await fetch(`${base}/customers/${CUSTOMER}/handoffs`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: REAL_QUESTION,
+          kind: "service_case",
+          consent: true,
+          sourceMessageId: `note-test-${tag}-${Date.now()}`,
+          ...(extraNote === undefined ? {} : { extraNote }),
+        }),
+      });
+      return { status: r.status, body: (await r.json()) as { id: string; summary?: string } };
+    };
+
+    const withNote = await postHandoff(NOTE, "present");
+    check("handoff with note created (201)", withNote.status === 201, `got ${withNote.status}`);
+    check(
+      "note present → summary quotes it verbatim",
+      !!withNote.body.summary?.includes(`Her note: "${NOTE}"`),
+      String(withNote.body.summary),
+    );
+
+    const noNote = await postHandoff(undefined, "absent");
+    check(
+      "note absent → summary has no 'Her note' line",
+      noNote.status === 201 && !noNote.body.summary?.includes("Her note"),
+      String(noNote.body.summary),
+    );
+
+    const blankNote = await postHandoff("", "blank");
+    check(
+      "blank note → summary has no 'Her note' line",
+      blankNote.status === 201 && !blankNote.body.summary?.includes("Her note"),
+      String(blankNote.body.summary),
+    );
+
+    const wsNote = await postHandoff("   \n\t ", "whitespace");
+    check(
+      "whitespace-only note treated as absent",
+      wsNote.status === 201 && !wsNote.body.summary?.includes("Her note"),
+      String(wsNote.body.summary),
+    );
+
+    // Stored note round-trips through the list endpoint.
+    const rl2 = await fetch(`${base}/customers/${CUSTOMER}/handoffs`);
+    const list2 = (await rl2.json()) as { id: string; summary?: string }[];
+    const storedWithNote = list2.find((h) => h.id === withNote.body.id);
+    check(
+      "stored brief keeps the note verbatim",
+      !!storedWithNote?.summary?.includes(`Her note: "${NOTE}"`),
+      String(storedWithNote?.summary),
+    );
   } finally {
     server.close();
     await cleanup();
