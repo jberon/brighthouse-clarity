@@ -30,15 +30,11 @@ args = "test-advisor-signals"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "test-evidence-pack"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
 args = "test-admin-gate"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "test-today-reminder"
+args = "test-simplify-ui"
 
 [[workflows.workflow]]
 name = "test-evidence"
@@ -49,7 +45,7 @@ isValidation = true
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm --filter @workspace/api-server run test:evidence"
+args = "pnpm --filter @workspace/api-server run test:evidence && pnpm --filter @workspace/api-server run test:evidence-pack"
 
 [[workflows.workflow]]
 name = "typecheck"
@@ -74,37 +70,26 @@ args = "pnpm --filter @workspace/api-server run test:advisor-signals"
 isValidation = true
 
 [[workflows.workflow]]
-name = "test-evidence-pack"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "pnpm --filter @workspace/api-server run test:evidence-pack"
-
-[workflows.workflow.metadata]
-isValidation = true
-
-[[workflows.workflow]]
 name = "test-admin-gate"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm --filter @workspace/api-server run test:admin-gate"
+args = "pnpm --filter @workspace/api-server run test:admin-gate && pnpm --filter @workspace/api-server run test:today-reminder"
 
 [workflows.workflow.metadata]
-outputType = "console"
+isValidation = true
 
 [[workflows.workflow]]
-name = "test-today-reminder"
+name = "test-simplify-ui"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm --filter @workspace/api-server run test:today-reminder"
+args = "pnpm --filter @workspace/clarity run test:simplify-ui"
 
 [workflows.workflow.metadata]
-outputType = "console"
+isValidation = true
 
 [agent]
 stack = "PNPM_WORKSPACE"
@@ -121,3 +106,6 @@ OPEN_ADMIN_SANDBOX = "true"
 
 [userenv.production]
 OPEN_ADMIN_SANDBOX = "true"
+
+[nix]
+channel = "stable-25_05"
