@@ -57,6 +57,7 @@ export default function ActionsPage() {
 }
 
 function RequestTrackerCard({ request }: { request: ServiceRequest }) {
+  const [, navigate] = useLocation();
   const isUrgent = request.status === 'action_needed';
   const isDone = request.status === 'completed';
 
@@ -124,7 +125,11 @@ function RequestTrackerCard({ request }: { request: ServiceRequest }) {
             </div>
             
             {isUrgent && (
-              <Button className="w-full text-wrap h-auto py-3">
+              <Button
+                className="w-full text-wrap h-auto py-3"
+                onClick={() => navigate(`/actions/flow/${request.intentId}`)}
+                data-testid={`button-next-action-${request.intentId}`}
+              >
                 {request.nextAction}
               </Button>
             )}

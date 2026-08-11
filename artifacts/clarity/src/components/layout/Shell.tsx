@@ -1,4 +1,4 @@
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useAppStore } from '@/lib/store';
 import { Switch } from '@/components/ui/switch';
@@ -23,6 +23,8 @@ interface ShellProps {
 export function Shell({ children }: ShellProps) {
   const { activePersona, simplifyPage, setSimplifyPage, personas, setActivePersonaId, authUser, logout } = useAppStore();
   const [, setLocation] = useLocation();
+  // Controlled so the sheet closes when a nav link is tapped.
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Easy-reading mode: larger base type and more generous spacing across every
   // customer page. Applied on <html> so all rem-based Tailwind sizes scale.
@@ -96,7 +98,7 @@ export function Shell({ children }: ShellProps) {
       {/* HEADER */}
       <header className="border-b bg-card px-4 md:px-8 py-4 flex items-center justify-between sticky top-[30px] z-40">
         <div className="flex items-center gap-4">
-          <Sheet>
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden">
                 <Menu className="w-5 h-5" />
@@ -110,6 +112,7 @@ export function Shell({ children }: ShellProps) {
                     <Link
                       key={item.href}
                       href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
                       className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-muted text-sm font-medium transition-colors"
                     >
                       <Icon className="w-5 h-5 text-muted-foreground" />

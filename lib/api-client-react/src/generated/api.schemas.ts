@@ -860,6 +860,11 @@ export interface Handoff {
      * @nullable
      */
   sourceMessageId?: string | null;
+  /**
+     * The customer's personal note, quoted verbatim in the brief.
+     * @nullable
+     */
+  extraNote?: string | null;
 }
 
 export interface Consent {

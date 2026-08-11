@@ -2009,6 +2009,9 @@ components:
         sourceMessageId:
           type: ["string", "null"]
           description: Assistant message this handoff was created from, if any.
+        extraNote:
+          type: ["string", "null"]
+          description: The customer's personal note, quoted verbatim in the brief.
       required:
         [id, kind, status, createdAt, customerName, contractLabel, question, summary, relevantFacts, documentsReviewed, scenariosExplored, actionsAttempted, sentiment, urgency, citations, destinationTeam, consentGiven, promise]
     Consent:

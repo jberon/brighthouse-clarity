@@ -637,7 +637,8 @@ export const ShareScenarioResponse = zod.object({
   "destinationTeam": zod.string(),
   "consentGiven": zod.boolean(),
   "promise": zod.string(),
-  "sourceMessageId": zod.string().nullish().describe('Assistant message this handoff was created from, if any.')
+  "sourceMessageId": zod.string().nullish().describe('Assistant message this handoff was created from, if any.'),
+  "extraNote": zod.string().nullish().describe('The customer\'s personal note, quoted verbatim in the brief.')
 })
 
 
@@ -1106,7 +1107,8 @@ export const ListHandoffsResponseItem = zod.object({
   "destinationTeam": zod.string(),
   "consentGiven": zod.boolean(),
   "promise": zod.string(),
-  "sourceMessageId": zod.string().nullish().describe('Assistant message this handoff was created from, if any.')
+  "sourceMessageId": zod.string().nullish().describe('Assistant message this handoff was created from, if any.'),
+  "extraNote": zod.string().nullish().describe('The customer\'s personal note, quoted verbatim in the brief.')
 })
 export const ListHandoffsResponse = zod.array(ListHandoffsResponseItem)
 
@@ -1158,7 +1160,8 @@ export const CreateHandoffResponse = zod.object({
   "destinationTeam": zod.string(),
   "consentGiven": zod.boolean(),
   "promise": zod.string(),
-  "sourceMessageId": zod.string().nullish().describe('Assistant message this handoff was created from, if any.')
+  "sourceMessageId": zod.string().nullish().describe('Assistant message this handoff was created from, if any.'),
+  "extraNote": zod.string().nullish().describe('The customer\'s personal note, quoted verbatim in the brief.')
 })
 
 
@@ -1194,7 +1197,8 @@ export const GetHandoffResponse = zod.object({
   "destinationTeam": zod.string(),
   "consentGiven": zod.boolean(),
   "promise": zod.string(),
-  "sourceMessageId": zod.string().nullish().describe('Assistant message this handoff was created from, if any.')
+  "sourceMessageId": zod.string().nullish().describe('Assistant message this handoff was created from, if any.'),
+  "extraNote": zod.string().nullish().describe('The customer\'s personal note, quoted verbatim in the brief.')
 })
 
 

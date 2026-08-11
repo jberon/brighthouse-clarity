@@ -169,6 +169,11 @@ function MessageBubble({ message, precedingQuestion, onReveal }: { message: Chat
   // Optional personal note sent along with the handoff (quoted in the brief).
   const [handoffNote, setHandoffNote] = useState('');
   const handoffSent = justSent || !!handoffs?.some((h) => h.sourceMessageId === message.id);
+  // Echo the customer's note back in the confirmation. Server data covers
+  // page refreshes; the local field covers the instant after sending.
+  const sentNote =
+    (handoffs?.find((h) => h.sourceMessageId === message.id)?.extraNote ??
+      (justSent ? handoffNote.trim() : '')) || '';
 
   // Reveal brand-new assistant answers progressively. The answer is fully
   // validated, cited, and audited server-side before it ever reaches the
@@ -269,7 +274,13 @@ function MessageBubble({ message, precedingQuestion, onReveal }: { message: Chat
                 <Phone className="w-4 h-4 mr-2" />
                 {handoffSent ? 'Request sent' : createHandoff.isPending ? 'Connecting…' : 'Connect me to a person'}
               </Button>
-              <p className="text-xs text-muted-foreground text-center mt-2">You won't have to explain your situation again.</p>
+              {handoffSent ? (
+                <p className="text-xs text-muted-foreground text-center mt-2" data-testid="text-handoff-confirmation">
+                  Our team received your question{sentNote ? <> and your note “<span className="italic">{sentNote}</span>”</> : null}. A representative will review everything before calling you.
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground text-center mt-2">You won't have to explain your situation again.</p>
+              )}
             </div>
           )}
 

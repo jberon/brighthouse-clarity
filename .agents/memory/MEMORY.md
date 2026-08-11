@@ -8,4 +8,5 @@
 - [Mobile guest auth uses bearer token](mobile-guest-auth.md) — cross-origin Expo clients can't use the SameSite=Lax cookie; guest endpoint returns the sid as a bearer token, and each guest session is an isolated world.
 - [React types must come from the catalog](react-types-catalog.md) — every package uses `catalog:`, and the catalog's @types/react minor must match the runtime react minor (Expo enforces it).
 - [pg DO-block params](pg-do-block-params.md) — node-postgres can't bind `$1` params inside `DO $$` blocks; inline trusted constants with `sql.raw` or the statement fails at runtime.
+- [Browser console log triage](console-log-triage.md) — console logs accumulate across merges/codegen; timestamp-check errors against those windows before treating them as live bugs.
 - [Validation workflows vs configureWorkflow](validation-workflows.md) — test-* suites are validation commands; use setValidationCommand, not configureWorkflow; 10-workflow cap includes artifact services.

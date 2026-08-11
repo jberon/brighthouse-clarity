@@ -147,6 +147,9 @@ export function buildHandoffData(opts: {
     customerName: CONTRACT.ownerName,
     contractLabel: CONTRACT_LABEL,
     question: opts.question,
+    // Stored as its own field (not only inside the summary prose) so the
+    // client can echo the note back to the customer after a refresh.
+    extraNote: opts.extraNote ?? null,
     summary: [
       `Linda asked: "${opts.question}"`,
       opts.extraNote ? `Her note: "${opts.extraNote}"` : null,
