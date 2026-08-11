@@ -31,6 +31,9 @@ const toastSpy = vi.fn();
 // Mutable conversation the mocked API hands to the page on each render.
 const apiState = {
   messages: [] as Array<Record<string, unknown>>,
+  // Persisted handoffs the server already knows about — this is what keeps
+  // "Request sent" locked after a page refresh.
+  handoffs: [] as Array<{ id: string; sourceMessageId?: string | null }>,
 };
 
 vi.mock('@workspace/api-client-react', () => ({
@@ -46,6 +49,8 @@ vi.mock('@workspace/api-client-react', () => ({
   getGetConversationQueryKey: (id: string) => ['getConversation', id],
   useSendMessage: () => ({ mutate: vi.fn(), isPending: false }),
   useCreateHandoff: () => ({ mutate: handoffMutate, isPending: false }),
+  useListHandoffs: () => ({ data: apiState.handoffs, isLoading: false }),
+  getListHandoffsQueryKey: (id: string) => ['listHandoffs', id],
 }));
 
 vi.mock('@tanstack/react-query', () => ({
@@ -84,6 +89,7 @@ describe('Assistant refusal handoff', () => {
     cleanup();
     vi.clearAllMocks();
     apiState.messages = [];
+    apiState.handoffs = [];
     handoffOutcome = 'success';
   });
 
@@ -126,6 +132,31 @@ describe('Assistant refusal handoff', () => {
     });
     expect(typeof payload.data.question).toBe('string');
     expect((payload.data.question as string).length).toBeGreaterThan(0);
+    // The handoff must be tied to the refused message so the server can
+    // dedupe and the client can restore "Request sent" after a refresh.
+    expect(payload.data.sourceMessageId).toBe('msg-1');
+  });
+
+  it("shows 'Request sent' after a refresh when the server already has a handoff for this message", () => {
+    apiState.messages = [assistantMessage({ refused: true })];
+    // Simulate a fresh page load where the persisted handoff already exists.
+    apiState.handoffs = [{ id: 'hoff-1', sourceMessageId: 'msg-1' }];
+    render(<AssistantPage />);
+
+    const sentButton = screen.getByRole('button', { name: /request sent/i });
+    expect((sentButton as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(sentButton);
+    expect(handoffMutate).not.toHaveBeenCalled();
+  });
+
+  it('a persisted handoff for a DIFFERENT message leaves the button clickable', () => {
+    apiState.messages = [assistantMessage({ refused: true })];
+    apiState.handoffs = [{ id: 'hoff-2', sourceMessageId: 'msg-other' }];
+    render(<AssistantPage />);
+
+    expect(
+      screen.getByRole('button', { name: buttonMatcher }),
+    ).toBeTruthy();
   });
 
   it('a second click does not fire a second handoff mutation', () => {

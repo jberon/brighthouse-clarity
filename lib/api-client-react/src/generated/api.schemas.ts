@@ -819,6 +819,8 @@ export interface HandoffInput {
   scenarioIds?: string[];
   urgency?: HandoffInputUrgency;
   consent: boolean;
+  /** Assistant message (e.g. a refusal) this handoff was created from. Used to prevent duplicate handoffs for the same message. */
+  sourceMessageId?: string;
 }
 
 export type HandoffKind = typeof HandoffKind[keyof typeof HandoffKind];
@@ -848,6 +850,11 @@ export interface Handoff {
   destinationTeam: string;
   consentGiven: boolean;
   promise: string;
+  /**
+     * Assistant message this handoff was created from, if any.
+     * @nullable
+     */
+  sourceMessageId?: string | null;
 }
 
 export interface Consent {

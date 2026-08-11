@@ -28,4 +28,9 @@ export interface Handoff {
   destinationTeam: string;
   consentGiven: boolean;
   promise: string;
+  /**
+     * Assistant message this handoff was created from, if any.
+     * @nullable
+     */
+  sourceMessageId?: string | null;
 }

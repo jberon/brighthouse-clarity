@@ -173,8 +173,13 @@ router.post("/customers/:customerId/handoffs", async (req, res) => {
     urgency: body.urgency ?? "normal",
     scenarios: relevantScenarios,
     requests,
+    sourceMessageId: body.sourceMessageId ?? null,
   });
 
+  // Deduplication is atomic at the database boundary: a unique index on
+  // (owner, customer, source_message_id) means concurrent duplicate
+  // submissions (e.g. a refresh racing the original click) can't both
+  // insert. The loser of the race gets back the existing handoff.
   const [handoff] = await db
     .insert(handoffsTable)
     .values({
@@ -182,9 +187,31 @@ router.post("/customers/:customerId/handoffs", async (req, res) => {
       ownerId,
       customerId,
       advisorId: ADVISOR_ID,
+      sourceMessageId: body.sourceMessageId ?? null,
       data,
     })
+    .onConflictDoNothing()
     .returning();
+
+  if (!handoff) {
+    // Conflict: a handoff for this message already exists — return it.
+    const [existing] = await db
+      .select()
+      .from(handoffsTable)
+      .where(
+        and(
+          eq(handoffsTable.ownerId, ownerId),
+          eq(handoffsTable.customerId, customerId),
+          eq(handoffsTable.sourceMessageId, body.sourceMessageId!),
+        ),
+      );
+    if (!existing) {
+      res.status(500).json({ error: "Handoff creation failed" });
+      return;
+    }
+    res.status(200).json(CreateHandoffResponse.parse(serializeHandoff(existing)));
+    return;
+  }
 
   await Promise.all([
     db.insert(interactionEventsTable).values({

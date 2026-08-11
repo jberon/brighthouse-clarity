@@ -636,7 +636,8 @@ export const ShareScenarioResponse = zod.object({
 })),
   "destinationTeam": zod.string(),
   "consentGiven": zod.boolean(),
-  "promise": zod.string()
+  "promise": zod.string(),
+  "sourceMessageId": zod.string().nullish().describe('Assistant message this handoff was created from, if any.')
 })
 
 
@@ -1104,7 +1105,8 @@ export const ListHandoffsResponseItem = zod.object({
 })),
   "destinationTeam": zod.string(),
   "consentGiven": zod.boolean(),
-  "promise": zod.string()
+  "promise": zod.string(),
+  "sourceMessageId": zod.string().nullish().describe('Assistant message this handoff was created from, if any.')
 })
 export const ListHandoffsResponse = zod.array(ListHandoffsResponseItem)
 
@@ -1121,7 +1123,8 @@ export const CreateHandoffBody = zod.object({
   "kind": zod.enum(['advisor_question', 'service_case']).optional(),
   "scenarioIds": zod.array(zod.string()).optional(),
   "urgency": zod.enum(['low', 'normal', 'elevated']).optional(),
-  "consent": zod.boolean()
+  "consent": zod.boolean(),
+  "sourceMessageId": zod.string().optional().describe('Assistant message (e.g. a refusal) this handoff was created from. Used to prevent duplicate handoffs for the same message.')
 })
 
 export const CreateHandoffResponse = zod.object({
@@ -1151,7 +1154,8 @@ export const CreateHandoffResponse = zod.object({
 })),
   "destinationTeam": zod.string(),
   "consentGiven": zod.boolean(),
-  "promise": zod.string()
+  "promise": zod.string(),
+  "sourceMessageId": zod.string().nullish().describe('Assistant message this handoff was created from, if any.')
 })
 
 
@@ -1186,7 +1190,8 @@ export const GetHandoffResponse = zod.object({
 })),
   "destinationTeam": zod.string(),
   "consentGiven": zod.boolean(),
-  "promise": zod.string()
+  "promise": zod.string(),
+  "sourceMessageId": zod.string().nullish().describe('Assistant message this handoff was created from, if any.')
 })
 
 

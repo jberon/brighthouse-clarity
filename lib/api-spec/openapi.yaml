@@ -1963,6 +1963,9 @@ components:
           type: string
           enum: [low, normal, elevated]
         consent: { type: boolean }
+        sourceMessageId:
+          type: string
+          description: Assistant message (e.g. a refusal) this handoff was created from. Used to prevent duplicate handoffs for the same message.
       required: [question, consent]
     Handoff:
       type: object
@@ -1999,6 +2002,9 @@ components:
         destinationTeam: { type: string }
         consentGiven: { type: boolean }
         promise: { type: string }
+        sourceMessageId:
+          type: ["string", "null"]
+          description: Assistant message this handoff was created from, if any.
       required:
         [id, kind, status, createdAt, customerName, contractLabel, question, summary, relevantFacts, documentsReviewed, scenariosExplored, actionsAttempted, sentiment, urgency, citations, destinationTeam, consentGiven, promise]
     Consent:

@@ -15,4 +15,6 @@ export interface HandoffInput {
   scenarioIds?: string[];
   urgency?: HandoffInputUrgency;
   consent: boolean;
+  /** Assistant message (e.g. a refusal) this handoff was created from. Used to prevent duplicate handoffs for the same message. */
+  sourceMessageId?: string;
 }

@@ -118,6 +118,7 @@ export function buildHandoffData(opts: {
   scenarios: ScenarioRow[];
   requests: ServiceRequestRow[];
   extraNote?: string | null;
+  sourceMessageId?: string | null;
 }) {
   // Probe the curated retriever purely to reuse its citations for context.
   const probe = answerQuestion(opts.question);
@@ -184,5 +185,6 @@ export function buildHandoffData(opts: {
         : "Contract Services",
     consentGiven: true,
     promise: "You won't have to explain this again. Whoever you reach starts from this brief.",
+    sourceMessageId: opts.sourceMessageId ?? null,
   };
 }

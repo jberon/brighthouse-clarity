@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { useListConversations, useCreateConversation, useGetConversation, getGetConversationQueryKey, useSendMessage, useCreateHandoff, ChatMessage, SourceRef } from '@workspace/api-client-react';
+import { useListConversations, useCreateConversation, useGetConversation, getGetConversationQueryKey, useSendMessage, useCreateHandoff, useListHandoffs, getListHandoffsQueryKey, ChatMessage, SourceRef } from '@workspace/api-client-react';
 import { useAppStore, CUSTOMER_ID } from '@/lib/store';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -143,7 +143,16 @@ function MessageBubble({ message, onReveal }: { message: ChatMessage; onReveal?:
   const { activePersonaId } = useAppStore();
   const createHandoff = useCreateHandoff();
   const { toast } = useToast();
-  const [handoffSent, setHandoffSent] = useState(false);
+  const queryClient = useQueryClient();
+  // Persisted "Request sent" state: a handoff created from this exact message
+  // survives page refreshes because the server records its sourceMessageId.
+  const { data: handoffs } = useListHandoffs(CUSTOMER_ID, {
+    query: { queryKey: getListHandoffsQueryKey(CUSTOMER_ID), enabled: !isUser && message.refused === true },
+  });
+  // Local state locks the button instantly on success; the server-derived
+  // check keeps it locked after a refresh (and across the refetch gap).
+  const [justSent, setJustSent] = useState(false);
+  const handoffSent = justSent || !!handoffs?.some((h) => h.sourceMessageId === message.id);
 
   // Reveal brand-new assistant answers progressively. The answer is fully
   // validated, cited, and audited server-side before it ever reaches the
@@ -177,11 +186,13 @@ function MessageBubble({ message, onReveal }: { message: ChatMessage; onReveal?:
       data: {
         question: "I need human assistance following a bot conversation.",
         kind: "service_case",
-        consent: true
+        consent: true,
+        sourceMessageId: message.id
       }
     }, {
       onSuccess: () => {
-        setHandoffSent(true);
+        setJustSent(true);
+        queryClient.invalidateQueries({ queryKey: getListHandoffsQueryKey(CUSTOMER_ID) });
         toast({
           title: "Handoff complete",
           description: "Your conversation context has been sent to our team. A representative will review it before calling."
