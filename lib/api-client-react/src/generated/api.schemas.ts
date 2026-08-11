@@ -819,6 +819,11 @@ export interface HandoffInput {
   scenarioIds?: string[];
   urgency?: HandoffInputUrgency;
   consent: boolean;
+  /**
+     * Optional personal note from the customer, quoted in the handoff brief summary.
+     * @maxLength 280
+     */
+  extraNote?: string;
   /** Assistant message (e.g. a refusal) this handoff was created from. Used to prevent duplicate handoffs for the same message. */
   sourceMessageId?: string;
 }

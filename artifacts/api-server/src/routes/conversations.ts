@@ -173,6 +173,7 @@ router.post("/customers/:customerId/handoffs", async (req, res) => {
     urgency: body.urgency ?? "normal",
     scenarios: relevantScenarios,
     requests,
+    extraNote: body.extraNote?.trim() || null,
     sourceMessageId: body.sourceMessageId ?? null,
   });
 

@@ -1963,6 +1963,10 @@ components:
           type: string
           enum: [low, normal, elevated]
         consent: { type: boolean }
+        extraNote:
+          type: string
+          maxLength: 280
+          description: Optional personal note from the customer, quoted in the handoff brief summary.
         sourceMessageId:
           type: string
           description: Assistant message (e.g. a refusal) this handoff was created from. Used to prevent duplicate handoffs for the same message.

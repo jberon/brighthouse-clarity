@@ -166,6 +166,8 @@ function MessageBubble({ message, precedingQuestion, onReveal }: { message: Chat
   // Local state locks the button instantly on success; the server-derived
   // check keeps it locked after a refresh (and across the refetch gap).
   const [justSent, setJustSent] = useState(false);
+  // Optional personal note sent along with the handoff (quoted in the brief).
+  const [handoffNote, setHandoffNote] = useState('');
   const handoffSent = justSent || !!handoffs?.some((h) => h.sourceMessageId === message.id);
 
   // Reveal brand-new assistant answers progressively. The answer is fully
@@ -201,6 +203,7 @@ function MessageBubble({ message, precedingQuestion, onReveal }: { message: Chat
         question: precedingQuestion?.trim() || "I need human assistance following a bot conversation.",
         kind: "service_case",
         consent: true,
+        extraNote: handoffNote.trim() || undefined,
         sourceMessageId: message.id
       }
     }, {
@@ -247,6 +250,16 @@ function MessageBubble({ message, precedingQuestion, onReveal }: { message: Chat
           
           {!isUser && message.refused && (
             <div className="mt-4 pt-4 border-t border-warning/20">
+              {!handoffSent && (
+                <Input
+                  value={handoffNote}
+                  onChange={(e) => setHandoffNote(e.target.value)}
+                  maxLength={280}
+                  placeholder="Optional: add a note in your own words…"
+                  className="mb-2 text-sm bg-white border-warning/30 focus-visible:ring-warning/30"
+                  disabled={createHandoff.isPending}
+                />
+              )}
               <Button
                 variant="outline"
                 className="w-full bg-white border-warning/30 hover:bg-warning/5"

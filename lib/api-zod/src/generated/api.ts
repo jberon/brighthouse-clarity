@@ -1116,6 +1116,8 @@ export const CreateHandoffParams = zod.object({
 })
 
 
+export const createHandoffBodyExtraNoteMax = 280;
+
 
 
 export const CreateHandoffBody = zod.object({
@@ -1124,6 +1126,7 @@ export const CreateHandoffBody = zod.object({
   "scenarioIds": zod.array(zod.string()).optional(),
   "urgency": zod.enum(['low', 'normal', 'elevated']).optional(),
   "consent": zod.boolean(),
+  "extraNote": zod.string().max(createHandoffBodyExtraNoteMax).optional().describe('Optional personal note from the customer, quoted in the handoff brief summary.'),
   "sourceMessageId": zod.string().optional().describe('Assistant message (e.g. a refusal) this handoff was created from. Used to prevent duplicate handoffs for the same message.')
 })
 
