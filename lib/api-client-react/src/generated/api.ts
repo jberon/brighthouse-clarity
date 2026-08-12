@@ -1533,6 +1533,73 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getShareScenarioMutationOptions(options));
     }
 
+export const getSaveScenarioUrl = (customerId: string,
+    scenarioId: string,) => {
+
+
+
+
+  return `/api/customers/${customerId}/scenarios/${scenarioId}/save`
+}
+
+export const saveScenario = async (customerId: string,
+    scenarioId: string, options?: Parameters<typeof customFetch>[1]): Promise<ScenarioResult> => {
+
+  return customFetch<ScenarioResult>(getSaveScenarioUrl(customerId,scenarioId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSaveScenarioMutationOptions = <TError = ErrorType<NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveScenario>>, TError,{customerId: string;scenarioId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveScenario>>, TError,{customerId: string;scenarioId: string}, TContext> => {
+
+const mutationKey = ['saveScenario'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveScenario>>, {customerId: string;scenarioId: string}> = (props) => {
+          const {customerId,scenarioId} = props ?? {};
+
+          return  saveScenario(customerId,scenarioId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveScenarioMutationResult = NonNullable<Awaited<ReturnType<typeof saveScenario>>>
+
+    export type SaveScenarioMutationError = ErrorType<NotFoundResponse>
+
+    export const useSaveScenario = <TError = ErrorType<NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveScenario>>, TError,{customerId: string;scenarioId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveScenario>>,
+        TError,
+        {customerId: string;scenarioId: string},
+        TContext
+      > => {
+      return useMutation(getSaveScenarioMutationOptions(options));
+    }
+
 export const getListIntentsUrl = () => {
 
 

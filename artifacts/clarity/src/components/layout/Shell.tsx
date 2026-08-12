@@ -236,8 +236,8 @@ export function Shell({ children }: ShellProps) {
           data-testid="banner-simplified-view"
         >
           <Eye className="inline w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 align-[-2px] text-secondary" />
-          Easy-reading view is on — larger text, more breathing room, and the fine print tucked
-          away so the essentials stand out. The assistant will answer in shorter, plainer
+          Easy-reading view is on — each page now shows just what matters: what you have,
+          what changed, and the one thing that needs you. The assistant answers in plainer
           sentences too. Flip the toggle off anytime to see every detail.
         </div>
       )}

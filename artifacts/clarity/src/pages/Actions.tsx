@@ -126,7 +126,7 @@ function RequestTrackerCard({ request }: { request: ServiceRequest }) {
             
             {isUrgent && (
               <Button
-                className="w-full text-wrap h-auto py-3"
+                className="w-full whitespace-normal break-words h-auto py-3"
                 onClick={() => navigate(`/actions/flow/${request.intentId}`)}
                 data-testid={`button-next-action-${request.intentId}`}
               >

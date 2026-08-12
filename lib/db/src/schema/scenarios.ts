@@ -10,6 +10,8 @@ export const scenariosTable = pgTable("scenarios", {
   scenarioTypeId: text("scenario_type_id").notNull(),
   /** Full ScenarioResult payload as returned by the rules engine. */
   result: jsonb("result").notNull(),
+  /** True once the customer explicitly keeps this run in "Saved & Shared". */
+  saved: boolean("saved").notNull().default(false),
   sharedWithAdvisor: boolean("shared_with_advisor").notNull().default(false),
   sharedNote: text("shared_note"),
   createdAt: timestamp("created_at", { withTimezone: true })

@@ -243,6 +243,7 @@ export async function seed(executor: Executor, ownerId: string): Promise<void> {
     customerId: CUSTOMER_ID,
     scenarioTypeId: "withdrawal",
     result,
+    saved: true,
     sharedWithAdvisor: true,
     sharedNote: "Thinking about helping with my granddaughter's tuition. Not urgent.",
     createdAt: new Date("2026-08-03T16:40:00.000Z"),

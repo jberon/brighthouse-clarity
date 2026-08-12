@@ -13,3 +13,4 @@
 - [Validation workflows vs configureWorkflow](validation-workflows.md) — test-* suites are validation commands; use setValidationCommand, not configureWorkflow; 10-workflow cap includes artifact services.
 - [Stranded-session cascade](stranded-session-cascade.md) — clearing persona/session state without navigating unmounts all chrome; later e2e "missing element" failures cascade — check the header first.
 - [Identity keys for display joins](identity-joins.md) — never join UI data by text equality (identical questions borrowed each other's notes); use the stored id the write flow already keeps.
+- [Orval react-query cache keys](orval-query-keys.md) — generated hooks key by URL; invalidate via get<Op>QueryKey helpers, never hand-written `['opName']` keys (they silently no-op).

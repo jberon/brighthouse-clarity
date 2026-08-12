@@ -13,7 +13,7 @@ import { ExternalLink, ShieldCheck, CheckCircle2, ChevronRight, FileText } from 
 import { Link } from 'wouter';
 
 export default function ContractPage() {
-  const { activePersonaId, simplifyPage } = useAppStore();
+  const { activePersonaId, simplifyPage, setSimplifyPage } = useAppStore();
   const { data: contract, isLoading, error } = useGetContractStory(CUSTOMER_ID);
 
   if (isLoading) return <ContractSkeleton />;
@@ -47,6 +47,63 @@ export default function ContractPage() {
       {!simplifyPage && renderSourceRef(val.source)}
     </div>
   );
+
+  // Easy-reading view: what you own, what it's worth, what it guarantees —
+  // as a calm single column of plain sentences. No timeline, no rules, no fees
+  // tables. Every detail is one flip away.
+  if (simplifyPage) {
+    const essentials = [...contract.values, ...contract.protections];
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-10 md:py-16 pb-24 animate-in fade-in duration-500">
+        <div className="mb-10">
+          <h1 className="text-3xl md:text-4xl font-serif mb-4">My Contract in Plain English</h1>
+          <p className="text-xl text-muted-foreground leading-relaxed">
+            You own a {contract.product.name} ({contract.product.productType}). Here is what it
+            does for you, in plain words.
+          </p>
+        </div>
+
+        <div className="mb-12 divide-y border rounded-xl bg-white shadow-sm" data-testid="list-simplified-essentials">
+          {essentials.map((val) => (
+            <div key={val.id} className="p-6 md:p-8 min-w-0">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2">
+                <h3 className="font-medium text-lg break-words">{val.label}</h3>
+                {val.value && (
+                  <div className="text-2xl md:text-3xl font-serif break-words">
+                    {val.value}
+                    {val.isEstimate && <span className="ml-2 inline-block align-middle px-2 py-0.5 bg-muted text-xs font-sans rounded-full text-muted-foreground break-normal">Estimate</span>}
+                  </div>
+                )}
+              </div>
+              <p className="text-muted-foreground text-lg leading-relaxed">{val.simpleTerms}</p>
+            </div>
+          ))}
+        </div>
+
+        {contract.beneficiaryGapMessage && (
+          <div className="mb-12 bg-warning/10 border border-warning/20 p-6 rounded-xl flex flex-col sm:flex-row gap-6 justify-between items-start sm:items-center">
+            <div>
+              <h3 className="text-lg font-medium text-foreground mb-1">Beneficiary Review</h3>
+              <p className="text-muted-foreground">{contract.beneficiaryGapMessage}</p>
+            </div>
+            <Link href="/actions" className="shrink-0 bg-white text-foreground hover:bg-muted font-medium px-4 py-2 rounded-md border shadow-sm transition-colors">
+              Update Beneficiaries
+            </Link>
+          </div>
+        )}
+
+        <div className="text-center border-t pt-8">
+          <button
+            className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            onClick={() => setSimplifyPage(false)}
+            data-testid="button-see-every-detail"
+          >
+            See every detail
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 md:py-12 pb-24">

@@ -26,4 +26,5 @@ export interface ScenarioResult {
   rulesUsed: SourceRef[];
   disclaimer: string;
   sharedWithAdvisor: boolean;
+  saved: boolean;
 }

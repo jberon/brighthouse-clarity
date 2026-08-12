@@ -547,7 +547,8 @@ export const ListScenariosResponseItem = zod.object({
   "page": zod.string().nullable()
 })),
   "disclaimer": zod.string(),
-  "sharedWithAdvisor": zod.boolean()
+  "sharedWithAdvisor": zod.boolean(),
+  "saved": zod.boolean()
 })
 export const ListScenariosResponse = zod.array(ListScenariosResponseItem)
 
@@ -595,7 +596,8 @@ export const RunScenarioResponse = zod.object({
   "page": zod.string().nullable()
 })),
   "disclaimer": zod.string(),
-  "sharedWithAdvisor": zod.boolean()
+  "sharedWithAdvisor": zod.boolean(),
+  "saved": zod.boolean()
 })
 
 
@@ -639,6 +641,50 @@ export const ShareScenarioResponse = zod.object({
   "promise": zod.string(),
   "sourceMessageId": zod.string().nullish().describe('Assistant message this handoff was created from, if any.'),
   "extraNote": zod.string().nullish().describe('The customer\'s personal note, quoted verbatim in the brief.')
+})
+
+
+export const SaveScenarioParams = zod.object({
+  "customerId": zod.coerce.string(),
+  "scenarioId": zod.coerce.string()
+})
+
+export const SaveScenarioResponse = zod.object({
+  "id": zod.string(),
+  "scenarioTypeId": zod.string(),
+  "title": zod.string(),
+  "question": zod.string(),
+  "createdAt": zod.string(),
+  "calculationTimestamp": zod.string(),
+  "assumptions": zod.array(zod.object({
+  "label": zod.string(),
+  "value": zod.string()
+})),
+  "outcomes": zod.array(zod.object({
+  "label": zod.string(),
+  "before": zod.string().nullable(),
+  "after": zod.string(),
+  "explanation": zod.string(),
+  "isEstimate": zod.boolean(),
+  "tone": zod.enum(['positive', 'neutral', 'caution'])
+})),
+  "narrative": zod.string(),
+  "considerations": zod.array(zod.string()),
+  "advisorReviewRecommended": zod.boolean(),
+  "confidence": zod.object({
+  "level": zod.enum(['high', 'medium', 'low', 'insufficient']),
+  "note": zod.string()
+}),
+  "rulesUsed": zod.array(zod.object({
+  "documentId": zod.string(),
+  "documentTitle": zod.string(),
+  "sectionId": zod.string().nullable(),
+  "sectionTitle": zod.string(),
+  "page": zod.string().nullable()
+})),
+  "disclaimer": zod.string(),
+  "sharedWithAdvisor": zod.boolean(),
+  "saved": zod.boolean()
 })
 
 

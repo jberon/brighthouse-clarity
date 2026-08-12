@@ -7,7 +7,7 @@ import { AlertCircle, ArrowRight, ChevronRight, Info, TrendingUp, TrendingDown, 
 import { Link } from 'wouter';
 
 export default function TodayPage() {
-  const { activePersonaId, simplifyPage } = useAppStore();
+  const { activePersonaId, simplifyPage, setSimplifyPage } = useAppStore();
   const { data: summary, isLoading, error } = useGetTodaySummary(CUSTOMER_ID);
 
   if (isLoading) return <TodaySkeleton />;
@@ -16,6 +16,88 @@ export default function TodayPage() {
   const statusColor = summary.statusLevel === 'action_required' ? 'text-destructive' 
     : summary.statusLevel === 'attention' ? 'text-warning' 
     : 'text-secondary';
+
+  // Easy-reading view: the whole page in one breath — the answer, the one
+  // number that matters, the one thing to do. Every detail is one flip away.
+  if (simplifyPage) {
+    const heroValue = summary.keyValues.find(v => v.id === 'kv-value') ?? summary.keyValues[0];
+    const topAttention =
+      summary.attentionItems.find(i => i.severity === 'urgent') ??
+      summary.attentionItems.find(i => i.severity === 'warning') ??
+      summary.attentionItems[0];
+    const latestChange = summary.whatChanged[0];
+
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-10 md:py-16 pb-24 animate-in fade-in duration-500">
+        <div className="mb-12">
+          <p className="text-muted-foreground font-medium mb-3">{summary.greeting}</p>
+          <h1 className={`text-4xl md:text-5xl font-serif leading-tight mb-4 ${statusColor}`}>
+            {summary.headline}
+          </h1>
+          <p className="text-xl text-muted-foreground leading-relaxed">{summary.subheadline}</p>
+        </div>
+
+        {heroValue && (
+          <div className="mb-12 border rounded-xl bg-white shadow-sm p-8 md:p-10 text-center" data-testid="card-simplified-value">
+            <div className="text-sm uppercase tracking-wider text-muted-foreground mb-3">{heroValue.label}</div>
+            <div className="text-5xl md:text-6xl font-serif mb-4 break-words">{heroValue.value}</div>
+            <p className="text-muted-foreground text-lg leading-relaxed">{heroValue.simpleTerms}</p>
+          </div>
+        )}
+
+        <div className="mb-12" data-testid="section-simplified-action">
+          {topAttention ? (
+            <Card className="border-l-4 border-l-warning bg-warning/5">
+              <CardContent className="p-6 md:p-8 flex flex-col sm:flex-row justify-between gap-4 sm:items-center min-w-0">
+                <div className="min-w-0">
+                  <div className="text-sm uppercase tracking-wider text-muted-foreground mb-1">The one thing that needs you</div>
+                  <h2 className="font-serif text-xl md:text-2xl break-words">{topAttention.title}</h2>
+                </div>
+                <Button asChild size="lg" className="shrink-0 w-full sm:w-auto whitespace-normal break-words h-auto py-3">
+                  <Link href={topAttention.actionTarget}>{topAttention.actionLabel}</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <p className="text-lg text-muted-foreground flex items-center gap-2">
+              <CheckCircle2 className="w-5 h-5 text-secondary shrink-0" />
+              Nothing needs your attention today.
+            </p>
+          )}
+          <p className="text-muted-foreground mt-5 text-lg">
+            {summary.nextMilestone.title} — {summary.nextMilestone.daysAway} days away ({summary.nextMilestone.date}).
+          </p>
+        </div>
+
+        {latestChange && (
+          <p className="mb-12 text-lg text-muted-foreground">
+            <span className="font-medium text-foreground">Since your last visit:</span> {latestChange.title}.
+            {latestChange.linkTarget && latestChange.linkLabel && (
+              <>
+                {' '}
+                <Link href={latestChange.linkTarget} className="text-info font-medium hover:underline" data-testid={`link-${latestChange.id}`}>
+                  {latestChange.linkLabel}
+                </Link>
+              </>
+            )}
+          </p>
+        )}
+
+        <div className="flex flex-col sm:flex-row gap-4 items-center justify-between border-t pt-8">
+          <Button asChild variant="outline" className="bg-white w-full sm:w-auto">
+            <Link href="/assistant">Ask a question in your own words</Link>
+          </Button>
+          <button
+            className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            onClick={() => setSimplifyPage(false)}
+            data-testid="button-see-every-detail"
+          >
+            See every detail
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 md:py-12 pb-24">

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useListScenarioTypes, useRunScenario, useListScenarios, useShareScenario, ScenarioType, ScenarioInput, ScenarioResult } from '@workspace/api-client-react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useListScenarioTypes, useRunScenario, useListScenarios, useSaveScenario, useShareScenario, getListScenariosQueryKey, ScenarioType, ScenarioInput, ScenarioResult } from '@workspace/api-client-react';
 import { useAppStore, CUSTOMER_ID } from '@/lib/store';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Sparkles, ArrowRight, Save, Share, AlertTriangle, TrendingUp, TrendingDown, BookOpen } from 'lucide-react';
+import { Sparkles, ArrowRight, Save, Share, AlertTriangle, TrendingUp, TrendingDown, BookOpen, Check } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -89,7 +89,7 @@ export default function ExplorePage() {
                 </div>
                 <div className="lg:col-span-8">
                   {activeResult ? (
-                    <ScenarioOutput result={activeResult} />
+                    <ScenarioOutput result={activeResult} onResultUpdate={setActiveResult} />
                   ) : (
                     <div className="h-full min-h-[400px] border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center text-muted-foreground p-8 text-center bg-muted/10">
                       <Sparkles className="w-12 h-12 mb-4 opacity-20" />
@@ -228,11 +228,26 @@ function ScenarioForm({ type, onResult }: { type: ScenarioType, onResult: (res: 
   );
 }
 
-function ScenarioOutput({ result }: { result: ScenarioResult }) {
+function ScenarioOutput({ result, onResultUpdate }: { result: ScenarioResult, onResultUpdate?: Dispatch<SetStateAction<ScenarioResult | null>> }) {
   const { activePersonaId } = useAppStore();
   const shareMutation = useShareScenario();
+  const saveMutation = useSaveScenario();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  const handleSave = () => {
+    saveMutation.mutate({
+      customerId: CUSTOMER_ID,
+      scenarioId: result.id,
+    }, {
+      onSuccess: (data) => {
+        toast({ title: "Scenario saved", description: "Find it anytime under Saved & Shared." });
+        queryClient.invalidateQueries({ queryKey: getListScenariosQueryKey(CUSTOMER_ID) });
+        // Monotonic merge: only flip this flag — never clobber a concurrent share.
+        onResultUpdate?.(prev => prev && prev.id === data.id ? { ...prev, saved: true } : prev);
+      }
+    });
+  };
 
   const handleShare = () => {
     shareMutation.mutate({
@@ -242,7 +257,9 @@ function ScenarioOutput({ result }: { result: ScenarioResult }) {
     }, {
       onSuccess: () => {
         toast({ title: "Shared with Advisor", description: "Robert has been notified and can see this scenario." });
-        queryClient.invalidateQueries({ queryKey: ['listScenarios'] });
+        queryClient.invalidateQueries({ queryKey: getListScenariosQueryKey(CUSTOMER_ID) });
+        // Monotonic merge: only flip this flag — never clobber a concurrent save.
+        onResultUpdate?.(prev => prev && prev.id === result.id ? { ...prev, sharedWithAdvisor: true } : prev);
       }
     });
   };
@@ -300,13 +317,20 @@ function ScenarioOutput({ result }: { result: ScenarioResult }) {
             )}
           </div>
           <div className="flex gap-3 w-full sm:w-auto">
-            <Button variant="outline" className="flex-1 sm:flex-none">
-              <Save className="w-4 h-4 mr-2" /> Save
+            <Button
+              variant="outline"
+              className="flex-1 sm:flex-none"
+              onClick={handleSave}
+              disabled={saveMutation.isPending || shareMutation.isPending || result.saved}
+              data-testid="button-save-scenario"
+            >
+              {result.saved ? <Check className="w-4 h-4 mr-2" /> : <Save className="w-4 h-4 mr-2" />}
+              {result.saved ? 'Saved' : saveMutation.isPending ? 'Saving…' : 'Save'}
             </Button>
             <Button 
               className="flex-1 sm:flex-none bg-secondary hover:bg-secondary/90 text-white"
               onClick={handleShare}
-              disabled={shareMutation.isPending || result.sharedWithAdvisor}
+              disabled={shareMutation.isPending || saveMutation.isPending || result.sharedWithAdvisor}
             >
               <Share className="w-4 h-4 mr-2" /> 
               {result.sharedWithAdvisor ? 'Shared' : 'Share with Advisor'}

@@ -86,6 +86,7 @@ export function serializeScenario(row: ScenarioRow) {
     scenarioTypeId: row.scenarioTypeId,
     createdAt: row.createdAt.toISOString(),
     sharedWithAdvisor: row.sharedWithAdvisor,
+    saved: row.saved,
   };
 }
 

@@ -64,7 +64,7 @@ export default function StatementsPage() {
 }
 
 function StatementDetail({ statementId }: { statementId: string }) {
-  const { activePersonaId, simplifyPage } = useAppStore();
+  const { activePersonaId, simplifyPage, setSimplifyPage } = useAppStore();
   const { data: detail, isLoading, error } = useGetStatementExplanation(CUSTOMER_ID, statementId);
 
   if (isLoading) return <div className="p-8"><Skeleton className="h-8 w-2/3 mb-6" /><Skeleton className="h-40 w-full mb-6" /></div>;
@@ -101,14 +101,23 @@ function StatementDetail({ statementId }: { statementId: string }) {
                     <h5 className="font-medium text-lg mb-1">{change.label}</h5>
                     <p className="text-muted-foreground mb-4">{change.explanation}</p>
                     
-                    <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-sm font-mono bg-white p-3 rounded-md border shadow-sm inline-flex max-w-full">
-                      <div className="text-muted-foreground line-through opacity-70 break-words">{change.before}</div>
-                      <div className="text-border shrink-0">→</div>
-                      <div className="font-bold text-foreground break-words">{change.after}</div>
-                      <div className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-sans ${change.direction === 'up' ? 'bg-secondary/10 text-secondary' : change.direction === 'down' ? 'bg-warning/10 text-warning' : 'bg-muted text-muted-foreground'}`}>
-                        {change.delta}
+                    {simplifyPage ? (
+                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <span className="text-2xl font-serif break-words">{change.after}</span>
+                        <span className={`px-2 py-0.5 rounded-full text-xs ${change.direction === 'up' ? 'bg-secondary/10 text-secondary' : change.direction === 'down' ? 'bg-warning/10 text-warning' : 'bg-muted text-muted-foreground'}`}>
+                          {change.delta}
+                        </span>
                       </div>
-                    </div>
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-sm font-mono bg-white p-3 rounded-md border shadow-sm inline-flex max-w-full">
+                        <div className="text-muted-foreground line-through opacity-70 break-words">{change.before}</div>
+                        <div className="text-border shrink-0">→</div>
+                        <div className="font-bold text-foreground break-words">{change.after}</div>
+                        <div className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-sans ${change.direction === 'up' ? 'bg-secondary/10 text-secondary' : change.direction === 'down' ? 'bg-warning/10 text-warning' : 'bg-muted text-muted-foreground'}`}>
+                          {change.delta}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -118,6 +127,7 @@ function StatementDetail({ statementId }: { statementId: string }) {
       </div>
 
       {/* Why it changed */}
+      {!simplifyPage && (
       <div className="mb-12">
         <h4 className="text-lg font-serif mb-6 border-b pb-2">Why it happened</h4>
         <div className="grid sm:grid-cols-2 gap-6">
@@ -131,6 +141,7 @@ function StatementDetail({ statementId }: { statementId: string }) {
           ))}
         </div>
       </div>
+      )}
 
       {/* Show me the math */}
       {!simplifyPage && detail.math && detail.math.length > 0 && (
@@ -174,6 +185,18 @@ function StatementDetail({ statementId }: { statementId: string }) {
           </h4>
           <p className="text-sm text-muted-foreground">{detail.actionNeeded.detail}</p>
           <Button variant="outline" className="mt-4 bg-white">Go to Actions</Button>
+        </div>
+      )}
+
+      {simplifyPage && (
+        <div className="text-center mb-8">
+          <button
+            className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            onClick={() => setSimplifyPage(false)}
+            data-testid="button-see-every-detail"
+          >
+            See every detail
+          </button>
         </div>
       )}
 

@@ -349,6 +349,25 @@ paths:
                 $ref: "#/components/schemas/Handoff"
         "404":
           $ref: "#/components/responses/NotFound"
+  /customers/{customerId}/scenarios/{scenarioId}/save:
+    post:
+      operationId: saveScenario
+      tags: [scenarios]
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+        - name: scenarioId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Scenario kept in the customer's saved list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScenarioResult"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /intents:
     get:
       operationId: listIntents
@@ -1728,8 +1747,9 @@ components:
             $ref: "#/components/schemas/SourceRef"
         disclaimer: { type: string }
         sharedWithAdvisor: { type: boolean }
+        saved: { type: boolean }
       required:
-        [id, scenarioTypeId, title, question, createdAt, calculationTimestamp, assumptions, outcomes, narrative, considerations, advisorReviewRecommended, confidence, rulesUsed, disclaimer, sharedWithAdvisor]
+        [id, scenarioTypeId, title, question, createdAt, calculationTimestamp, assumptions, outcomes, narrative, considerations, advisorReviewRecommended, confidence, rulesUsed, disclaimer, sharedWithAdvisor, saved]
     ScenarioShareInput:
       type: object
       properties:

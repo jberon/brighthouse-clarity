@@ -1,10 +1,11 @@
 import { Router, type IRouter } from "express";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, or } from "drizzle-orm";
 import {
   ListScenarioTypesResponse,
   ListScenariosResponse,
   RunScenarioBody,
   RunScenarioResponse,
+  SaveScenarioResponse,
   ShareScenarioBody,
   ShareScenarioResponse,
 } from "@workspace/api-zod";
@@ -39,7 +40,14 @@ router.get("/customers/:customerId/scenarios", async (req, res) => {
   const rows = await db
     .select()
     .from(scenariosTable)
-    .where(and(eq(scenariosTable.ownerId, ownerId), eq(scenariosTable.customerId, req.params.customerId)))
+    .where(
+      and(
+        eq(scenariosTable.ownerId, ownerId),
+        eq(scenariosTable.customerId, req.params.customerId),
+        // The tab is "Saved & Shared" — runs only appear once deliberately kept.
+        or(eq(scenariosTable.saved, true), eq(scenariosTable.sharedWithAdvisor, true)),
+      ),
+    )
     .orderBy(desc(scenariosTable.createdAt));
   res.json(ListScenariosResponse.parse(rows.map(serializeScenario)));
 });
@@ -164,6 +172,51 @@ router.post(
     ]);
 
     res.status(201).json(ShareScenarioResponse.parse(serializeHandoff(handoff!)));
+  },
+);
+
+router.post(
+  "/customers/:customerId/scenarios/:scenarioId/save",
+  async (req, res) => {
+    const ownerId = requireOwner(req, res);
+    if (!ownerId) return;
+    const { customerId, scenarioId } = req.params;
+    const [scenario] = await db
+      .select()
+      .from(scenariosTable)
+      .where(and(eq(scenariosTable.ownerId, ownerId), eq(scenariosTable.id, scenarioId)));
+    if (!scenario || scenario.customerId !== customerId) {
+      res.status(404).json({ error: "Scenario not found" });
+      return;
+    }
+    const [updated] = await db
+      .update(scenariosTable)
+      .set({ saved: true })
+      .where(and(eq(scenariosTable.ownerId, ownerId), eq(scenariosTable.id, scenarioId)))
+      .returning();
+
+    const result = scenario.result as ScenarioResultPayload;
+    await Promise.all([
+      db.insert(interactionEventsTable).values({
+        ownerId,
+        customerId,
+        eventType: "scenario_saved",
+        route: "/explore",
+        metadata: { scenarioId },
+      }),
+      db.insert(auditEventsTable).values({
+        ownerId,
+        timestamp: new Date(),
+        actor: "Linda Walker",
+        role: "customer",
+        action: "Saved scenario",
+        target: result.title,
+        detail: "Educational estimate kept for later reference. Content unchanged from the original run.",
+        channel: "digital",
+      }),
+    ]);
+
+    res.json(SaveScenarioResponse.parse(serializeScenario(updated!)));
   },
 );
 
