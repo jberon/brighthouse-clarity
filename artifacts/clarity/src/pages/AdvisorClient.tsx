@@ -231,7 +231,7 @@ export default function AdvisorClientPage() {
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {explanation.sources.map((s, i) => (
-                            <Badge key={i} variant="outline" className="text-xs font-normal">{s.documentTitle} — {s.sectionTitle}</Badge>
+                            <Badge key={i} variant="outline" className="text-xs font-normal break-words h-auto text-left whitespace-normal py-1">{s.documentTitle} — {s.sectionTitle}</Badge>
                           ))}
                         </div>
                       </div>

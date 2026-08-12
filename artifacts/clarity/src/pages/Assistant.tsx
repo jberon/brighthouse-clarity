@@ -290,9 +290,9 @@ function MessageBubble({ message, precedingQuestion, onReveal }: { message: Chat
                 <Link 
                   key={i} 
                   href={`/documents?doc=${cite.documentId}&sec=${cite.sectionId}`}
-                  className="inline-flex items-center gap-1.5 bg-muted hover:bg-muted/80 text-foreground px-2.5 py-1 rounded text-xs font-medium border transition-colors"
+                  className="inline-flex items-center gap-1.5 max-w-full break-words bg-muted hover:bg-muted/80 text-foreground px-2.5 py-1 rounded text-xs font-medium border transition-colors"
                 >
-                  <FileText className="w-3 h-3 text-secondary" />
+                  <FileText className="w-3 h-3 shrink-0 text-secondary" />
                   {cite.documentTitle} {cite.sectionTitle ? `- ${cite.sectionTitle}` : ''}
                 </Link>
               ))}
