@@ -3,7 +3,9 @@
  *
  * The landing page is the only gate, and "Explore the demo" is the only way
  * in: no sign-in buttons anywhere on the front door (removed deliberately —
- * the demo must feel one-press). These tests pin that contract.
+ * the demo must feel one-press). Returning visitors with a live session see
+ * the landing page too — nobody is fast-forwarded into a seat just for
+ * opening the link. These tests pin that contract.
  */
 import type { ReactNode } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -51,5 +53,13 @@ describe('demo front door', () => {
     // "Sign in" as an action must not appear anywhere on the front door.
     // (The hyphenated "no sign-in" reassurance copy is intentionally allowed.)
     expect(screen.queryByText(/sign in/i)).toBeNull();
+  });
+
+  it('a returning visitor with a live world still sees the landing page', () => {
+    storeState.authUser = { firstName: 'Guest' };
+    render(<App />);
+    expect(screen.getByTestId('button-explore-demo')).toBeTruthy();
+    // No auto-forwarding: the URL must stay on the front door.
+    expect(window.location.pathname).toBe('/');
   });
 });

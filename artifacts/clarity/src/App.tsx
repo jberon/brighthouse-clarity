@@ -33,7 +33,6 @@ function Router() {
     <Shell>
       <EventTracker />
       <Switch>
-        <Route path="/" component={LandingPage} />
         <Route path="/today" component={TodayPage} />
         <Route path="/contract" component={ContractPage} />
         <Route path="/statements" component={StatementsPage} />
@@ -74,30 +73,16 @@ function Splash() {
 }
 
 /**
- * The landing page is the front door, and "Explore the demo" is the only
- * entry: one press mints a private guest world — no sign-in step anywhere on
- * the page (OIDC stays reachable at /api/auth/login for operators). Deep
- * links bounce back to the landing page until a world exists.
+ * The landing page is the front door for everyone — including returning
+ * visitors whose demo world is still alive. Nobody is fast-forwarded past
+ * it: opening the link always shows the landing page, and "Explore the
+ * demo" is the only entry (OIDC stays reachable at /api/auth/login for
+ * operators). Deep links still work once a world exists; without one they
+ * bounce back to the landing page.
  */
 function GatedRouter() {
-  const { authUser, authLoading, activePersonaId, activePersona, setActivePersonaId } =
-    useAppStore();
+  const { authUser, authLoading } = useAppStore();
   const [location, setLocation] = useLocation();
-
-  // '/' is never a menu once a world exists. Pressing Explore lands in
-  // Linda's seat — the demo itself; returning visitors are forwarded to
-  // their chosen lens's home once personas load. Lens switching lives in
-  // the header picker, and the "Choose a lens" grid still renders for the
-  // brief loading moment or if a stored persona id no longer resolves.
-  useEffect(() => {
-    if (!authUser || location !== '/') return;
-    if (!activePersonaId) {
-      setActivePersonaId('linda-walker');
-      setLocation('/today');
-    } else if (activePersona) {
-      setLocation(activePersona.route);
-    }
-  }, [authUser, activePersonaId, activePersona, location, setActivePersonaId, setLocation]);
 
   useEffect(() => {
     if (!authLoading && !authUser && location !== '/') {
@@ -106,7 +91,10 @@ function GatedRouter() {
   }, [authLoading, authUser, location, setLocation]);
 
   if (authLoading) return <Splash />;
-  if (!authUser) return location === '/' ? <LandingPage /> : <Splash />;
+  // '/' renders the landing page bare (no app shell) for fresh and returning
+  // visitors alike — entering a seat is always an explicit press.
+  if (location === '/') return <LandingPage />;
+  if (!authUser) return <Splash />;
   return <Router />;
 }
 

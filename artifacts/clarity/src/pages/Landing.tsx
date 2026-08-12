@@ -1,18 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAppStore } from '@/lib/store';
 import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import {
-  PiggyBank, ArrowRight, ShieldCheck, HeartHandshake, Eye, Bot, LineChart,
+  PiggyBank, ShieldCheck, HeartHandshake, Eye, Bot, LineChart,
   Users, Lock, RefreshCw, FileCheck2, Landmark, TrendingUp, Handshake,
 } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 
+/**
+ * The landing page is always the front door — even for a returning visitor
+ * whose demo world is still alive. Nobody is fast-forwarded past it; the
+ * "Explore the demo" press is the only way in and always starts in Linda's
+ * seat.
+ */
 export default function LandingPage() {
-  const { authUser } = useAppStore();
-  return authUser ? <SignedInHome /> : <PublicFrontDoor />;
+  return <PublicFrontDoor />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -20,17 +23,26 @@ export default function LandingPage() {
 /* ------------------------------------------------------------------ */
 
 function PublicFrontDoor() {
-  const { loginAsGuest } = useAppStore();
+  const { authUser, loginAsGuest, setActivePersonaId } = useAppStore();
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [starting, setStarting] = useState(false);
+  const [worldReady, setWorldReady] = useState(false);
 
-  // Guest path: one click, no OIDC. On success the store's authUser flips
-  // and LandingPage swaps to the signed-in home; on failure re-enable the
-  // CTA and say so out loud (most likely cause: guest rate limit).
+  // Guest path: one click, no OIDC. A returning visitor with a live session
+  // re-enters their existing world (no new mint — anything they filed or
+  // saved survives); a fresh visitor gets a private world minted on the
+  // spot. On failure re-enable the CTA and say so out loud (most likely
+  // cause: guest rate limit).
   const startExploring = async () => {
     setStarting(true);
+    if (authUser) {
+      setWorldReady(true);
+      return;
+    }
     try {
       await loginAsGuest();
+      setWorldReady(true);
     } catch {
       setStarting(false);
       toast({
@@ -40,6 +52,16 @@ function PublicFrontDoor() {
       });
     }
   };
+
+  // Enter only once authUser is visible in the store, so the persona choice
+  // is stamped to the account that owns this world (a stamp written before
+  // the auth flip would read back as stale and strand the visitor).
+  useEffect(() => {
+    if (worldReady && authUser) {
+      setActivePersonaId('linda-walker');
+      setLocation('/today');
+    }
+  }, [worldReady, authUser, setActivePersonaId, setLocation]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -273,103 +295,6 @@ function SurfaceCard({ icon, title, who, text }: { icon: React.ReactNode; title:
       <h3 className="font-serif text-xl mb-1">{title}</h3>
       <p className="text-xs uppercase tracking-wider text-secondary font-medium mb-3">{who}</p>
       <p className="text-sm text-muted-foreground leading-relaxed">{text}</p>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Signed in: choose a lens                                            */
-/* ------------------------------------------------------------------ */
-
-function SignedInHome() {
-  const { personas, setActivePersonaId, authUser, logout } = useAppStore();
-  const [, setLocation] = useLocation();
-  const isLoading = personas.length === 0;
-
-  const handleStartDemo = (personaId: string, route: string) => {
-    setActivePersonaId(personaId);
-    setLocation(route);
-  };
-
-  return (
-    <div className="min-h-screen bg-background">
-      <div className="bg-primary text-primary-foreground text-[10px] sm:text-xs py-1 sm:py-1.5 px-2 sm:px-4 text-center font-medium leading-tight">
-        Independent concept demonstration — synthetic data only
-      </div>
-      <header className="border-b bg-card px-3 sm:px-4 md:px-8 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <PiggyBank className="w-5 h-5 sm:w-6 sm:h-6 text-secondary shrink-0" />
-          <span className="font-serif text-lg sm:text-xl font-medium truncate">Brighthouse Clarity</span>
-        </div>
-        <div className="flex items-center gap-3 text-sm shrink-0">
-          <span className="text-muted-foreground hidden sm:inline truncate max-w-[120px] md:max-w-[200px]" data-testid="text-account-name">
-            {authUser?.firstName || authUser?.email || 'Signed in'}
-          </span>
-          <Button variant="outline" size="sm" onClick={logout} data-testid="button-sign-out">Sign out</Button>
-        </div>
-      </header>
-
-      <section className="py-14">
-        <div className="container mx-auto px-4 md:px-8">
-          <div className="max-w-3xl mb-10">
-            <h1 className="text-4xl font-serif mb-4">Choose a lens</h1>
-            <p className="text-lg text-muted-foreground">
-              This is your private copy of the world — requests you file, scenarios you
-              run, and questions you ask are yours alone, and you can reset it anytime
-              from the guided demo page. Linda's journey is the primary narrative path.
-            </p>
-          </div>
-
-          {isLoading ? (
-            <div className="grid md:grid-cols-2 gap-6">
-              {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-48 w-full rounded-lg" />)}
-            </div>
-          ) : (
-            <div className="grid md:grid-cols-2 gap-6">
-              {personas.map((persona) => (
-                <div
-                  key={persona.id}
-                  className="group flex flex-col bg-card border rounded-xl p-6 hover:shadow-lg transition-all duration-300 hover:border-secondary/30 relative overflow-hidden"
-                  data-testid={`card-persona-${persona.id}`}
-                >
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex items-center gap-4">
-                      <Avatar className="h-12 w-12 border-2 border-background shadow-sm">
-                        <AvatarFallback className="bg-secondary/10 text-secondary font-medium">
-                          {persona.avatarInitials}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <h3 className="font-medium text-lg text-foreground">{persona.name}</h3>
-                        <p className="text-sm text-secondary font-medium">{persona.title}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="text-sm text-muted-foreground mb-4 flex-1 leading-relaxed">
-                    {persona.description}
-                  </p>
-
-                  <div className="bg-muted/50 p-4 rounded-lg mb-6 border border-border/50">
-                    <p className="text-sm italic text-foreground font-serif">
-                      "{persona.centralQuestion}"
-                    </p>
-                  </div>
-
-                  <Button
-                    onClick={() => handleStartDemo(persona.id, persona.route)}
-                    className="w-full justify-between group-hover:bg-secondary group-hover:text-white transition-colors"
-                    variant={persona.role === 'customer' ? 'default' : 'outline'}
-                  >
-                    Enter as {persona.role}
-                    <ArrowRight className="w-4 h-4 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
     </div>
   );
 }
