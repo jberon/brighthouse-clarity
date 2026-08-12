@@ -14,3 +14,4 @@
 - [Stranded-session cascade](stranded-session-cascade.md) — clearing persona/session state without navigating unmounts all chrome; later e2e "missing element" failures cascade — check the header first.
 - [Identity keys for display joins](identity-joins.md) — never join UI data by text equality (identical questions borrowed each other's notes); use the stored id the write flow already keeps.
 - [Orval react-query cache keys](orval-query-keys.md) — generated hooks key by URL; invalidate via get<Op>QueryKey helpers, never hand-written `['opName']` keys (they silently no-op).
+- [Client state needs owner stamps](client-state-ownership.md) — localStorage seat/lens choices must be stamped with the account that wrote them and validated on read, or a new session inherits the old world's view.

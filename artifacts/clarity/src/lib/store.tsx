@@ -19,8 +19,11 @@ interface AppStoreContextType {
 const AppStoreContext = createContext<AppStoreContextType | undefined>(undefined);
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
-  const [activePersonaId, _setActivePersonaId] = useState<string | null>(() => {
+  const [storedPersonaId, _setActivePersonaId] = useState<string | null>(() => {
     return localStorage.getItem('clarity_persona_id');
+  });
+  const [personaOwnerId, _setPersonaOwnerId] = useState<string | null>(() => {
+    return localStorage.getItem('clarity_persona_owner');
   });
 
   const [simplifyPage, _setSimplifyPage] = useState<boolean>(() => {
@@ -38,13 +41,25 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const personas = allPersonas.filter(
     (p) => p.role !== 'admin' || authUser?.role === 'presenter',
   );
+  // A lens choice belongs to the world that made it. If the account changes
+  // underneath the stored seat (sign out → "Explore the demo" mints a NEW
+  // guest world), the seat is stale: pretend none was chosen, so entry falls
+  // back to Linda's Today instead of reopening the previous world's lens
+  // (e.g. the governance console).
+  const activePersonaId =
+    authUser && personaOwnerId === authUser.id ? storedPersonaId : null;
+
   const activePersona = personas.find(p => p.id === activePersonaId) || null;
 
   const setActivePersonaId = (id: string | null) => {
-    if (id) {
+    if (id && authUser) {
       localStorage.setItem('clarity_persona_id', id);
+      localStorage.setItem('clarity_persona_owner', authUser.id);
+      _setPersonaOwnerId(authUser.id);
     } else {
       localStorage.removeItem('clarity_persona_id');
+      localStorage.removeItem('clarity_persona_owner');
+      _setPersonaOwnerId(null);
     }
     _setActivePersonaId(id);
   };
