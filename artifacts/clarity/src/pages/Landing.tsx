@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LandingPage() {
   const { authUser } = useAppStore();
@@ -20,16 +21,24 @@ export default function LandingPage() {
 
 function PublicFrontDoor() {
   const { login, loginAsGuest } = useAppStore();
+  const { toast } = useToast();
   const [starting, setStarting] = useState(false);
 
   // Guest path: one click, no OIDC. On success the store's authUser flips
-  // and LandingPage swaps to the signed-in home; on failure re-enable the CTA.
+  // and LandingPage swaps to the signed-in home; on failure re-enable the
+  // CTA and say so out loud (most likely cause: guest rate limit).
   const startExploring = async () => {
     setStarting(true);
     try {
       await loginAsGuest();
     } catch {
       setStarting(false);
+      toast({
+        title: "Couldn't start a demo world",
+        description:
+          'Too many new demo worlds at once — wait a minute and try again, or sign in instead.',
+        variant: 'destructive',
+      });
     }
   };
 

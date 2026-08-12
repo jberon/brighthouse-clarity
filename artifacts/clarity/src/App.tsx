@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppStoreProvider, useAppStore } from '@/lib/store';
 import { Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -62,25 +62,67 @@ function Router() {
   );
 }
 
-function Splash() {
+function Splash({ message }: { message?: string }) {
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
       <PiggyBank className="w-10 h-10 text-secondary animate-pulse" />
       <p className="text-sm text-muted-foreground font-medium tracking-wide">
         Brighthouse Clarity
       </p>
+      {message && (
+        <p className="text-xs text-muted-foreground/70" data-testid="text-splash-message">
+          {message}
+        </p>
+      )}
     </div>
   );
 }
 
 /**
- * Everything except the public front door requires a signed-in account.
- * Each account gets its own isolated copy of the synthetic world, so deep
- * links bounce back to the landing page until the visitor signs in.
+ * Zero-friction front door: a fresh visitor gets a private guest world minted
+ * automatically — no sign-in step, no landing page. The marketing front door
+ * (with its manual "Explore the demo" and OIDC sign-in buttons) only appears
+ * if auto-start fails (guest rate limit, outage), so a manual path always
+ * survives. Every world is still fully isolated per session.
  */
 function GatedRouter() {
-  const { authUser, authLoading } = useAppStore();
+  const { authUser, authLoading, loginAsGuest, activePersonaId, activePersona, setActivePersonaId } =
+    useAppStore();
   const [location, setLocation] = useLocation();
+  const autoStartAttempted = useRef(false);
+  const [autoStartFailed, setAutoStartFailed] = useState(false);
+
+  useEffect(() => {
+    if (authLoading || authUser || autoStartAttempted.current) return;
+    autoStartAttempted.current = true;
+    // If minting stalls (slow network, upstream hang), surface the manual
+    // front door instead of an indefinite splash. A late success still signs
+    // the visitor in underneath — the fallback is an escape hatch, not an
+    // abort.
+    const fallbackTimer = window.setTimeout(() => setAutoStartFailed(true), 8000);
+    loginAsGuest()
+      .then(() => window.clearTimeout(fallbackTimer))
+      .catch(() => {
+        window.clearTimeout(fallbackTimer);
+        setAutoStartFailed(true);
+      });
+    return () => window.clearTimeout(fallbackTimer);
+  }, [authLoading, authUser, loginAsGuest]);
+
+  // '/' is never a menu. Fresh worlds start in Linda's seat — the demo
+  // itself; returning visitors are forwarded to their chosen lens's home
+  // once personas load. Lens switching lives in the header picker, and the
+  // "Choose a lens" grid still renders for the brief loading moment or if a
+  // stored persona id no longer resolves.
+  useEffect(() => {
+    if (!authUser || location !== '/') return;
+    if (!activePersonaId) {
+      setActivePersonaId('linda-walker');
+      setLocation('/today');
+    } else if (activePersona) {
+      setLocation(activePersona.route);
+    }
+  }, [authUser, activePersonaId, activePersona, location, setActivePersonaId, setLocation]);
 
   useEffect(() => {
     if (!authLoading && !authUser && location !== '/') {
@@ -89,7 +131,10 @@ function GatedRouter() {
   }, [authLoading, authUser, location, setLocation]);
 
   if (authLoading) return <Splash />;
-  if (!authUser) return location === '/' ? <LandingPage /> : <Splash />;
+  if (!authUser) {
+    if (autoStartFailed) return location === '/' ? <LandingPage /> : <Splash />;
+    return <Splash message="Setting up your private demo world…" />;
+  }
   return <Router />;
 }
 
