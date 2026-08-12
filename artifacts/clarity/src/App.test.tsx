@@ -1,20 +1,17 @@
 /**
- * Regression tests for the zero-click front door.
+ * Regression tests for the demo front door.
  *
- * A fresh visitor gets a private guest world minted automatically — no
- * sign-in step. These tests guard the recovery paths the demo depends on:
- * a stalled mint must surface the manual front door after the timeout
- * instead of an indefinite splash, and a rejected mint (e.g. the guest
- * rate limit) must surface it immediately.
+ * The landing page is the only gate, and "Explore the demo" is the only way
+ * in: no sign-in buttons anywhere on the front door (removed deliberately —
+ * the demo must feel one-press). These tests pin that contract.
  */
 import type { ReactNode } from 'react';
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, act, cleanup } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, cleanup } from '@testing-library/react';
 import App from './App';
 
-// Mutable per-test behavior for the mocked store's loginAsGuest.
 const storeState = {
-  loginAsGuest: (() => new Promise<void>(() => {})) as () => Promise<void>,
+  authUser: null as null | { firstName: string },
 };
 
 vi.mock('@/lib/store', () => ({
@@ -26,47 +23,33 @@ vi.mock('@/lib/store', () => ({
     simplifyPage: false,
     setSimplifyPage: vi.fn(),
     personas: [],
-    authUser: null,
+    authUser: storeState.authUser,
     authLoading: false,
     login: vi.fn(),
-    loginAsGuest: storeState.loginAsGuest,
+    loginAsGuest: vi.fn(() => new Promise<void>(() => {})),
     logout: vi.fn(),
   }),
 }));
 
-describe('zero-click front door', () => {
+describe('demo front door', () => {
   beforeEach(() => {
     cleanup();
+    storeState.authUser = null;
     window.history.replaceState(null, '', '/');
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it('shows the world-setup splash, not the landing page, while minting is in flight', () => {
-    storeState.loginAsGuest = () => new Promise(() => {});
+  it('a fresh visitor sees the landing page with the explore buttons', () => {
     render(<App />);
-    expect(screen.getByTestId('text-splash-message')).toBeTruthy();
-    expect(screen.queryByTestId('button-explore-demo')).toBeNull();
-  });
-
-  it('falls back to the manual front door if minting stalls past the timeout', () => {
-    vi.useFakeTimers();
-    storeState.loginAsGuest = () => new Promise(() => {});
-    render(<App />);
-    expect(screen.queryByTestId('button-explore-demo')).toBeNull();
-
-    act(() => {
-      vi.advanceTimersByTime(8000);
-    });
-
     expect(screen.getByTestId('button-explore-demo')).toBeTruthy();
+    expect(screen.getByTestId('button-explore-demo-footer')).toBeTruthy();
   });
 
-  it('falls back to the manual front door immediately when minting is rejected', async () => {
-    storeState.loginAsGuest = () => Promise.reject(new Error('rate limited'));
+  it('the front door has no sign-in buttons or sign-in copy', () => {
     render(<App />);
-    expect(await screen.findByTestId('button-explore-demo')).toBeTruthy();
+    expect(screen.queryByTestId('button-sign-in-hero')).toBeNull();
+    expect(screen.queryByTestId('button-sign-in-footer')).toBeNull();
+    // "Sign in" as an action must not appear anywhere on the front door.
+    // (The hyphenated "no sign-in" reassurance copy is intentionally allowed.)
+    expect(screen.queryByText(/sign in/i)).toBeNull();
   });
 });

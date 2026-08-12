@@ -4,7 +4,7 @@ import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import {
   PiggyBank, ArrowRight, ShieldCheck, HeartHandshake, Eye, Bot, LineChart,
-  Users, Lock, RefreshCw, FileCheck2, LogIn, Landmark, TrendingUp, Handshake,
+  Users, Lock, RefreshCw, FileCheck2, Landmark, TrendingUp, Handshake,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -20,7 +20,7 @@ export default function LandingPage() {
 /* ------------------------------------------------------------------ */
 
 function PublicFrontDoor() {
-  const { login, loginAsGuest } = useAppStore();
+  const { loginAsGuest } = useAppStore();
   const { toast } = useToast();
   const [starting, setStarting] = useState(false);
 
@@ -35,8 +35,7 @@ function PublicFrontDoor() {
       setStarting(false);
       toast({
         title: "Couldn't start a demo world",
-        description:
-          'Too many new demo worlds at once — wait a minute and try again, or sign in instead.',
+        description: 'Too many new demo worlds at once — wait a minute and try again.',
         variant: 'destructive',
       });
     }
@@ -69,9 +68,6 @@ function PublicFrontDoor() {
             <div className="flex flex-wrap items-center gap-4 mb-6">
               <Button size="lg" onClick={startExploring} disabled={starting} className="bg-accent text-accent-foreground hover:bg-accent/90 text-base px-8" data-testid="button-explore-demo">
                 <Eye className="w-4 h-4 mr-2" /> {starting ? 'Setting up your demo world…' : 'Explore the demo — no sign-in'}
-              </Button>
-              <Button size="lg" variant="outline" onClick={login} className="text-base px-6 bg-transparent border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 hover:text-white" data-testid="button-sign-in-hero">
-                <LogIn className="w-4 h-4 mr-2" /> Sign in
               </Button>
               <a href="#whats-inside" className="text-primary-foreground/80 hover:text-white text-sm font-medium underline underline-offset-4">
                 See what's inside
@@ -133,8 +129,8 @@ function PublicFrontDoor() {
           <div className="max-w-3xl mb-12">
             <h2 className="text-3xl font-serif mb-4">One layer, four surfaces</h2>
             <p className="text-lg text-muted-foreground">
-              Sign in and you can walk the whole loop — customer to advisor to
-              executive to governance — inside your own sandbox.
+              One button and you can walk the whole loop — customer to advisor
+              to executive to governance — inside your own private sandbox.
             </p>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
@@ -172,7 +168,7 @@ function PublicFrontDoor() {
           <div className="max-w-3xl mb-10">
             <h2 className="text-3xl font-serif mb-3 text-white">This demo is live, not staged</h2>
             <p className="text-primary-foreground/70">
-              Three claims most concept decks can't make — verifiable the moment you sign in.
+              Three claims most concept decks can't make — verifiable the moment you step inside.
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-10">
@@ -236,15 +232,13 @@ function PublicFrontDoor() {
         <div className="container mx-auto px-4 md:px-8 max-w-3xl text-center">
           <h2 className="text-3xl font-serif mb-4">Walk it yourself</h2>
           <p className="text-muted-foreground mb-8">
-            Pick a lens — customer, advisor, executive, or governance — and follow
-            the guided demo, or just wander. No account needed.
+            You'll start in Linda's seat — and can switch to the advisor,
+            executive, or governance lens anytime from the header. No account,
+            no sign-in.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Button size="lg" onClick={startExploring} disabled={starting} className="text-base px-10" data-testid="button-explore-demo-footer">
               <Eye className="w-4 h-4 mr-2" /> {starting ? 'Setting up…' : 'Explore the demo'}
-            </Button>
-            <Button size="lg" variant="outline" onClick={login} className="text-base px-8" data-testid="button-sign-in-footer">
-              <LogIn className="w-4 h-4 mr-2" /> Sign in and try it
             </Button>
           </div>
           <div className="mt-14 text-left bg-muted/40 border rounded-xl p-6 text-sm text-muted-foreground leading-relaxed">
