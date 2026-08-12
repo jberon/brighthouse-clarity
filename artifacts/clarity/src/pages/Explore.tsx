@@ -29,7 +29,7 @@ export default function ExplorePage() {
     <div className="max-w-6xl mx-auto px-4 py-8 md:py-12 pb-24">
       <div className="mb-10 text-center max-w-3xl mx-auto">
         <Sparkles className="w-10 h-10 text-secondary mx-auto mb-4" />
-        <h1 className="text-4xl font-serif mb-4">What happens if?</h1>
+        <h1 className="text-3xl md:text-4xl font-serif mb-4">What happens if?</h1>
         <p className="text-lg text-muted-foreground">
           Explore educational estimates of how market changes and life events might affect your contract. 
           <span className="block mt-2 font-medium text-foreground">These are estimates for educational purposes only, not financial advice.</span>
@@ -116,10 +116,10 @@ export default function ExplorePage() {
               {savedScenarios?.map(scenario => (
                 <Card key={scenario.id}>
                   <CardHeader>
-                    <div className="flex justify-between items-start mb-2">
-                      <span className="text-xs font-medium bg-muted px-2 py-1 rounded-sm uppercase tracking-wider">{scenario.calculationTimestamp}</span>
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 mb-2">
+                      <span className="text-xs font-medium bg-muted px-2 py-1 rounded-sm uppercase tracking-wider w-fit">{scenario.calculationTimestamp}</span>
                       {scenario.sharedWithAdvisor && (
-                        <span className="text-xs font-medium bg-secondary/10 text-secondary px-2 py-1 rounded-sm flex items-center">
+                        <span className="text-xs font-medium bg-secondary/10 text-secondary px-2 py-1 rounded-sm flex items-center w-fit">
                           <Share className="w-3 h-3 mr-1" /> Shared
                         </span>
                       )}
@@ -128,11 +128,11 @@ export default function ExplorePage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm mb-4 line-clamp-2">{scenario.narrative}</p>
-                    <div className="grid grid-cols-2 gap-2 text-sm">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
                       {scenario.assumptions.slice(0,2).map((a, i) => (
-                        <div key={i} className="bg-muted/30 p-2 rounded border">
-                          <span className="text-muted-foreground block text-xs">{a.label}</span>
-                          <span className="font-medium">{a.value}</span>
+                        <div key={i} className="bg-muted/30 p-2 rounded border min-w-0">
+                          <span className="text-muted-foreground block text-xs truncate">{a.label}</span>
+                          <span className="font-medium break-words">{a.value}</span>
                         </div>
                       ))}
                     </div>
@@ -183,9 +183,9 @@ function ScenarioForm({ type, onResult }: { type: ScenarioType, onResult: (res: 
       <CardContent className="p-6 space-y-6">
         {type.parameters.map(param => (
           <div key={param.name} className="space-y-3">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
               <Label htmlFor={param.name} className="text-base font-medium">{param.label}</Label>
-              <span className="font-mono bg-muted px-2 py-1 rounded text-sm">
+              <span className="font-mono bg-muted px-2 py-1 rounded text-sm w-fit break-words">
                 {params[param.name]} {param.unit}
               </span>
             </div>
@@ -250,13 +250,13 @@ function ScenarioOutput({ result }: { result: ScenarioResult }) {
   return (
     <div className="bg-white border rounded-xl shadow-lg overflow-hidden animate-in fade-in slide-in-from-bottom-4">
       {/* Education Banner */}
-      <div className="bg-warning/10 border-b border-warning/20 px-6 py-3 flex gap-3 items-center text-sm text-foreground">
-        <AlertTriangle className="w-5 h-5 shrink-0" />
-        <p><strong>Estimate only.</strong> These figures are simulated for educational purposes and do not guarantee future performance.</p>
+      <div className="bg-warning/10 border-b border-warning/20 px-6 py-3 flex gap-3 items-start sm:items-center text-sm text-foreground">
+        <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 sm:mt-0" />
+        <p className="min-w-0 break-words"><strong>Estimate only.</strong> These figures are simulated for educational purposes and do not guarantee future performance.</p>
       </div>
 
-      <div className="p-8">
-        <h2 className="text-3xl font-serif mb-6 leading-tight">{result.narrative}</h2>
+      <div className="p-6 md:p-8">
+        <h2 className="text-2xl md:text-3xl font-serif mb-6 leading-tight break-words">{result.narrative}</h2>
         
         {/* Outcomes Grid */}
         <div className="grid md:grid-cols-2 gap-6 mb-10">
@@ -267,11 +267,11 @@ function ScenarioOutput({ result }: { result: ScenarioResult }) {
                   Estimate
                 </div>
               )}
-              <h4 className="text-sm font-medium text-muted-foreground mb-2">{outcome.label}</h4>
-              <div className="flex items-end gap-3 mb-3">
-                <div className="text-3xl font-serif">{outcome.after}</div>
+              <h4 className="text-sm font-medium text-muted-foreground mb-2 break-words">{outcome.label}</h4>
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3">
+                <div className="text-3xl font-serif break-words">{outcome.after}</div>
                 {outcome.before && outcome.before !== outcome.after && (
-                  <div className="text-sm text-muted-foreground line-through pb-1 opacity-60">was {outcome.before}</div>
+                  <div className="text-sm text-muted-foreground line-through pb-1 opacity-60 break-words">was {outcome.before}</div>
                 )}
               </div>
               <p className="text-sm text-foreground leading-relaxed">{outcome.explanation}</p>
@@ -286,7 +286,7 @@ function ScenarioOutput({ result }: { result: ScenarioResult }) {
             {result.considerations.map((c, i) => (
               <li key={i} className="flex gap-3 text-muted-foreground">
                 <div className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0 mt-2"></div>
-                {c}
+                <div className="min-w-0 break-words">{c}</div>
               </li>
             ))}
           </ul>

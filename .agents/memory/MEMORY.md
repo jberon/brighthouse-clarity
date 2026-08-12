@@ -9,4 +9,5 @@
 - [React types must come from the catalog](react-types-catalog.md) — every package uses `catalog:`, and the catalog's @types/react minor must match the runtime react minor (Expo enforces it).
 - [pg DO-block params](pg-do-block-params.md) — node-postgres can't bind `$1` params inside `DO $$` blocks; inline trusted constants with `sql.raw` or the statement fails at runtime.
 - [Browser console log triage](console-log-triage.md) — console logs accumulate across merges/codegen; timestamp-check errors against those windows before treating them as live bugs.
+- [Mobile right-edge clipping triage](mobile-clipping-triage.md) — clipped text with no scrollbar = intrinsic width under overflow-hidden; fix with min-w-0 + wrapping shadcn Buttons; break-words not break-all for values.
 - [Validation workflows vs configureWorkflow](validation-workflows.md) — test-* suites are validation commands; use setValidationCommand, not configureWorkflow; 10-workflow cap includes artifact services.

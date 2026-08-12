@@ -41,7 +41,7 @@ export default function ExplainerViewPage() {
       <div className="text-xs uppercase tracking-wider text-secondary font-medium mb-2">
         From your advisor
       </div>
-      <h1 className="text-3xl font-serif mb-2" data-testid="text-explainer-title">{data.title}</h1>
+      <h1 className="text-2xl md:text-3xl font-serif mb-2 break-words" data-testid="text-explainer-title">{data.title}</h1>
       <p className="text-sm text-muted-foreground mb-6">Sent {data.sharedAtLabel}</p>
 
       <div className="bg-white border rounded-lg p-6 shadow-sm mb-6">
@@ -74,7 +74,7 @@ export default function ExplainerViewPage() {
         </div>
         <div className="flex flex-wrap gap-1.5">
           {data.sources.map((s, i) => (
-            <Badge key={i} variant="outline" className="text-xs font-normal">
+            <Badge key={i} variant="outline" className="text-xs font-normal break-words h-auto text-left whitespace-normal py-1">
               {s.documentTitle} — {s.sectionTitle}
             </Badge>
           ))}

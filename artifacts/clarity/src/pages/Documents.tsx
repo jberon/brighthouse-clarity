@@ -41,7 +41,7 @@ export default function DocumentsPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 md:py-12 pb-24">
       <div className="mb-8">
-        <h1 className="text-3xl font-serif mb-2">Document Library</h1>
+        <h1 className="text-2xl md:text-3xl font-serif mb-2">Document Library</h1>
         <p className="text-muted-foreground max-w-2xl">
           Every answer the assistant gives cites one of these documents. Click a
           citation anywhere in Clarity and you land on the exact section it came
@@ -133,9 +133,9 @@ export default function DocumentsPage() {
                           : 'border-border/50 bg-white'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-3 mb-2">
-                        <h3 className="font-medium">{s.heading}</h3>
-                        <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                        <h3 className="font-medium break-words">{s.heading}</h3>
+                        <div className="flex items-center gap-2 shrink-0 w-fit">
                           {cited && (
                             <span className="inline-flex items-center gap-1 text-xs font-medium text-secondary bg-secondary/10 border border-secondary/20 rounded-full px-2.5 py-0.5">
                               <Quote className="w-3 h-3" /> Cited section

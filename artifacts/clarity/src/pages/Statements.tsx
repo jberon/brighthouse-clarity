@@ -22,7 +22,7 @@ export default function StatementsPage() {
     <div className="max-w-6xl mx-auto px-4 py-8 md:py-12 pb-24 flex flex-col md:flex-row gap-8">
       {/* Sidebar List */}
       <div className="w-full md:w-80 shrink-0">
-        <h1 className="text-3xl font-serif mb-6">Statements</h1>
+        <h1 className="text-2xl md:text-3xl font-serif mb-6">Statements</h1>
         
         {isLoading ? (
           <div className="space-y-3">
@@ -72,10 +72,10 @@ function StatementDetail({ statementId }: { statementId: string }) {
 
   return (
     <div className="p-6 md:p-10 animate-in fade-in duration-500">
-      <div className="flex justify-between items-start mb-8 gap-4">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:justify-between items-start mb-8 gap-4">
+        <div className="min-w-0">
           <h2 className="text-sm font-medium text-secondary uppercase tracking-wider mb-2">{detail.periodLabel}</h2>
-          <h3 className="text-3xl font-serif text-foreground leading-tight">{detail.headline}</h3>
+          <h3 className="text-2xl md:text-3xl font-serif text-foreground leading-tight break-words">{detail.headline}</h3>
         </div>
         <Button variant="outline" size="sm" className="shrink-0 hidden sm:flex">
           <Download className="w-4 h-4 mr-2" />
@@ -101,11 +101,11 @@ function StatementDetail({ statementId }: { statementId: string }) {
                     <h5 className="font-medium text-lg mb-1">{change.label}</h5>
                     <p className="text-muted-foreground mb-4">{change.explanation}</p>
                     
-                    <div className="flex items-center gap-4 text-sm font-mono bg-white p-3 rounded-md border shadow-sm inline-flex">
-                      <div className="text-muted-foreground line-through opacity-70">{change.before}</div>
-                      <div className="text-border">→</div>
-                      <div className="font-bold text-foreground">{change.after}</div>
-                      <div className={`ml-2 px-2 py-0.5 rounded-full text-xs font-sans ${change.direction === 'up' ? 'bg-secondary/10 text-secondary' : change.direction === 'down' ? 'bg-warning/10 text-warning' : 'bg-muted text-muted-foreground'}`}>
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-sm font-mono bg-white p-3 rounded-md border shadow-sm inline-flex max-w-full">
+                      <div className="text-muted-foreground line-through opacity-70 break-words">{change.before}</div>
+                      <div className="text-border shrink-0">→</div>
+                      <div className="font-bold text-foreground break-words">{change.after}</div>
+                      <div className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-sans ${change.direction === 'up' ? 'bg-secondary/10 text-secondary' : change.direction === 'down' ? 'bg-warning/10 text-warning' : 'bg-muted text-muted-foreground'}`}>
                         {change.delta}
                       </div>
                     </div>
@@ -150,11 +150,11 @@ function StatementDetail({ statementId }: { statementId: string }) {
                   <div className="text-sm font-mono text-center p-4 bg-white border rounded mb-4 overflow-x-auto">
                     {calc.formula} = <strong className="text-secondary">{calc.result}</strong>
                   </div>
-                  <div className="text-sm text-muted-foreground grid grid-cols-2 gap-2">
+                  <div className="text-sm text-muted-foreground grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {calc.inputs.map((input, i) => (
-                      <div key={i} className="flex justify-between border-b pb-1">
-                        <span>{input.label}:</span>
-                        <span className="font-medium text-foreground">{input.value}</span>
+                      <div key={i} className="flex flex-col sm:flex-row sm:justify-between border-b pb-1 gap-1 sm:gap-4 min-w-0">
+                        <span className="truncate">{input.label}:</span>
+                        <span className="font-medium text-foreground break-words">{input.value}</span>
                       </div>
                     ))}
                   </div>

@@ -36,12 +36,12 @@ export default function TransitionPage() {
       {/* Hero */}
       <div className="mb-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
         <div className="flex flex-wrap items-center gap-2 mb-4">
-          <Badge variant="outline" className="text-info border-info/40 bg-info/5">
-            <Landmark className="w-3.5 h-3.5 mr-1.5" />
-            {data.statusBadge}
+          <Badge variant="outline" className="text-info border-info/40 bg-info/5 whitespace-normal text-left h-auto py-1">
+            <Landmark className="w-3.5 h-3.5 mr-1.5 shrink-0 inline-block" />
+            <span className="break-words">{data.statusBadge}</span>
           </Badge>
         </div>
-        <h1 className="text-4xl md:text-5xl font-serif leading-tight mb-4">{data.headline}</h1>
+        <h1 className="text-3xl md:text-5xl font-serif leading-tight mb-4 break-words">{data.headline}</h1>
         <p className="text-xl text-muted-foreground leading-relaxed max-w-3xl">{data.subheadline}</p>
         <p className="text-xs text-muted-foreground mt-3">{data.asOfLabel}</p>
       </div>
@@ -71,7 +71,7 @@ export default function TransitionPage() {
         <h2 className="text-xl font-serif mb-6 border-b pb-2">Where the transaction stands</h2>
         <ol className="relative border-l border-border ml-3 space-y-8">
           {data.timeline.map((m) => (
-            <li key={m.id} className="ml-6">
+            <li key={m.id} className="ml-6 min-w-0">
               <span
                 className={`absolute -left-[11px] bg-background rounded-full ${
                   m.status === 'current' ? 'text-info' : m.status === 'done' ? 'text-secondary' : 'text-muted-foreground'
@@ -81,13 +81,13 @@ export default function TransitionPage() {
                 {m.status === 'current' && <CircleDot className="w-[22px] h-[22px]" />}
                 {m.status === 'upcoming' && <Circle className="w-[22px] h-[22px]" />}
               </span>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">
-                {m.dateLabel}
+              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1 break-words flex flex-wrap items-center gap-2">
+                <span>{m.dateLabel}</span>
                 {m.status === 'current' && (
-                  <Badge variant="outline" className="ml-2 text-info border-info/40">In progress</Badge>
+                  <Badge variant="outline" className="text-info border-info/40">In progress</Badge>
                 )}
               </div>
-              <h3 className="font-medium text-foreground">{m.title}</h3>
+              <h3 className="font-medium text-foreground break-words">{m.title}</h3>
               <p className="text-sm text-muted-foreground mt-1 max-w-2xl">{m.detail}</p>
             </li>
           ))}
@@ -125,16 +125,16 @@ export default function TransitionPage() {
         <div className="grid gap-4">
           {data.changeFeed.map((change) => (
             <div key={change.id} className="flex gap-4 p-4 rounded-lg bg-muted/30 border border-border/50">
-              <div className="mt-1">
+              <div className="mt-1 shrink-0">
                 {change.tone === 'positive' && <TrendingUp className="w-5 h-5 text-secondary" />}
                 {change.tone === 'caution' && <TrendingDown className="w-5 h-5 text-warning" />}
                 {change.tone === 'neutral' && <Minus className="w-5 h-5 text-muted-foreground" />}
               </div>
-              <div>
-                <div className="text-xs uppercase tracking-wider text-muted-foreground mb-0.5">
+              <div className="min-w-0">
+                <div className="text-xs uppercase tracking-wider text-muted-foreground mb-0.5 break-words">
                   {change.dateLabel}
                 </div>
-                <h4 className="font-medium">{change.title}</h4>
+                <h4 className="font-medium break-words">{change.title}</h4>
                 <p className="text-sm text-muted-foreground">{change.detail}</p>
               </div>
             </div>
@@ -147,14 +147,14 @@ export default function TransitionPage() {
         <CardContent className="p-6 md:p-8">
           <h3 className="font-serif text-xl mb-2">{data.handoff.title}</h3>
           <p className="text-muted-foreground mb-6 max-w-2xl">{data.handoff.detail}</p>
-          <div className="flex flex-wrap gap-4 items-center">
-            <Button asChild data-testid="button-schedule-advisor">
+          <div className="flex flex-wrap gap-3 sm:gap-4 items-center">
+            <Button asChild data-testid="button-schedule-advisor" className="w-full sm:w-auto">
               <Link href={data.handoff.scheduleTarget}>{data.handoff.scheduleLabel}</Link>
             </Button>
-            <Button asChild variant="outline" className="bg-white">
+            <Button asChild variant="outline" className="w-full sm:w-auto bg-white">
               <Link href={data.handoff.assistantTarget}>{data.handoff.assistantLabel}</Link>
             </Button>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mt-2 sm:mt-0">
               <Phone className="w-4 h-4" />
               <span>
                 Contract Services: <span className="font-medium text-foreground">{data.handoff.servicePhone}</span>{' '}

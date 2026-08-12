@@ -79,25 +79,26 @@ export default function AdvisorClientPage() {
         <Button variant="ghost" asChild className="-ml-4 text-muted-foreground mb-2">
           <Link href="/advisor"><ArrowLeft className="w-4 h-4 mr-2" /> Back to Dashboard</Link>
         </Button>
-        <div className="flex justify-between items-end">
+        <div className="flex flex-col md:flex-row md:justify-between md:items-end gap-4">
           <div>
-            <h1 className="text-3xl font-serif mb-1">{detail.client.name}</h1>
-            <p className="text-muted-foreground flex items-center gap-3">
-              <span>{detail.client.product}</span>
-              <span className="w-1 h-1 rounded-full bg-border"></span>
-              <span>Age {detail.client.age}</span>
+            <h1 className="text-2xl md:text-3xl font-serif mb-1">{detail.client.name}</h1>
+            <p className="text-muted-foreground flex flex-wrap items-center gap-2 md:gap-3 text-sm md:text-base">
+              <span className="break-words min-w-0">{detail.client.product}</span>
+              <span className="w-1 h-1 rounded-full bg-border shrink-0"></span>
+              <span className="whitespace-nowrap">Age {detail.client.age}</span>
             </p>
           </div>
-          <div className="text-right">
-            <div className="text-3xl font-serif">{detail.client.contractValue}</div>
-            <div className="text-sm text-secondary font-medium uppercase tracking-wider">{detail.client.status}</div>
+          <div className="text-left md:text-right">
+            <div className="text-2xl md:text-3xl font-serif">{detail.client.contractValue}</div>
+            <div className="text-xs md:text-sm text-secondary font-medium uppercase tracking-wider">{detail.client.status}</div>
           </div>
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Col */}
-        <div className="lg:col-span-2 space-y-8">
+        {/* min-w-0 stops intrinsic content width from widening the column past the viewport (Shell clips the overflow, which cut off the narrative text on phones) */}
+        <div className="lg:col-span-2 space-y-8 min-w-0">
           
           <Card className="border-secondary/20 shadow-sm overflow-hidden bg-white">
             <CardHeader className="bg-secondary/5 border-b pb-4">
@@ -109,7 +110,7 @@ export default function AdvisorClientPage() {
                 {detail.contractFacts.map((fact, i) => (
                   <div key={i} className="bg-muted/30 p-3 rounded border">
                     <div className="text-xs text-muted-foreground uppercase tracking-wider mb-1">{fact.label}</div>
-                    <div className="font-medium font-mono text-sm">{fact.value}</div>
+                    <div className="font-medium font-mono text-sm break-words">{fact.value}</div>
                   </div>
                 ))}
               </div>
@@ -133,6 +134,7 @@ export default function AdvisorClientPage() {
                     size="sm"
                     onClick={() => handleGenerate(topic)}
                     disabled={generateExplanation.isPending}
+                    className="max-w-full h-auto min-h-8 whitespace-normal break-words text-left justify-start"
                   >
                     Explain: {topic}
                   </Button>
@@ -149,8 +151,8 @@ export default function AdvisorClientPage() {
 
               {explanation && !generateExplanation.isPending && (
                 <div className="mt-6 border rounded-lg bg-white overflow-hidden shadow-sm animate-in fade-in">
-                  <div className="bg-muted px-4 py-2 border-b flex justify-between items-center gap-2 flex-wrap">
-                    <div className="flex gap-1">
+                  <div className="bg-muted px-4 py-2 border-b flex flex-col sm:flex-row sm:justify-between items-start sm:items-center gap-3">
+                    <div className="flex flex-wrap gap-1">
                       {([
                         ['explainer', 'Shareable Explainer'],
                         ['email', 'Email Draft'],
@@ -167,7 +169,8 @@ export default function AdvisorClientPage() {
                         </Button>
                       ))}
                     </div>
-                    <Button variant="ghost" size="sm" className="h-8" onClick={() => {
+                    <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+                      <Button variant="ghost" size="sm" className="h-8" onClick={() => {
                       const text = view === 'email'
                         ? explanation.emailDraft
                         : view === 'agenda'
@@ -200,6 +203,7 @@ export default function AdvisorClientPage() {
                         <Send className="w-3 h-3 mr-1" /> Share with {firstName}
                       </Button>
                     )}
+                    </div>
                   </div>
 
                   {view === 'explainer' && (
@@ -209,21 +213,21 @@ export default function AdvisorClientPage() {
                       <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap mb-4">{explanation.onePageSummary}</p>
                       <div className="border rounded p-3 bg-muted/20 text-sm mb-4">
                         <div className="font-medium">{explanation.preparedBy.name}</div>
-                        <div className="text-muted-foreground text-xs">{explanation.preparedBy.roleLabel} • {explanation.preparedBy.firm} • {explanation.preparedBy.phone}</div>
+                        <div className="text-muted-foreground text-xs break-words">{explanation.preparedBy.roleLabel} • {explanation.preparedBy.firm} • {explanation.preparedBy.phone}</div>
                       </div>
                       <div className="mb-4">
-                        <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
-                          <ShieldCheck className="w-3.5 h-3.5" /> Important information (attached to every share)
-                        </div>
-                        <ul className="text-xs text-muted-foreground space-y-1">
+                      <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2 flex flex-wrap items-center gap-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Important information (attached to every share)
+                      </div>
+                        <ul className="text-xs text-muted-foreground space-y-2 sm:space-y-1">
                           {explanation.disclosures.map((d, i) => (
-                            <li key={i} className="flex gap-1.5"><span>•</span>{d}</li>
+                            <li key={i} className="flex gap-1.5"><span className="shrink-0">•</span><span>{d}</span></li>
                           ))}
                         </ul>
                       </div>
                       <div>
                         <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
-                          <BookOpen className="w-3.5 h-3.5" /> Grounded in
+                          <BookOpen className="w-3.5 h-3.5 shrink-0" /> Grounded in
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {explanation.sources.map((s, i) => (
@@ -296,7 +300,7 @@ export default function AdvisorClientPage() {
         </div>
 
         {/* Right Col */}
-        <div className="space-y-8">
+        <div className="space-y-8 min-w-0">
 
           {detail.sharedExplainers.length > 0 && (
             <Card className="shadow-sm border-l-4 border-l-secondary">
@@ -306,9 +310,9 @@ export default function AdvisorClientPage() {
               <div className="divide-y border-t">
                 {detail.sharedExplainers.map((sx) => (
                   <div key={sx.id} className="p-4" data-testid={`status-explainer-${sx.id}`}>
-                    <div className="flex justify-between items-start gap-2 mb-1">
-                      <span className="font-medium text-sm">{sx.title}</span>
-                      <span className="text-xs text-muted-foreground whitespace-nowrap">{sx.sharedAtLabel}</span>
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1 sm:gap-2 mb-1">
+                      <span className="font-medium text-sm break-words">{sx.title}</span>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap sm:shrink-0">{sx.sharedAtLabel}</span>
                     </div>
                     {sx.read ? (
                       <span className="inline-flex items-center gap-1 text-xs text-emerald-700 font-medium">
@@ -329,10 +333,10 @@ export default function AdvisorClientPage() {
             </CardHeader>
             <div className="divide-y border-t">
               {detail.scenarioHistory.filter(s => s.shared).map((s, i) => (
-                <div key={i} className="p-4 hover:bg-muted/20">
-                  <div className="flex justify-between items-start mb-1">
-                    <span className="font-medium text-sm">{s.title}</span>
-                    <span className="text-xs text-muted-foreground">{s.date}</span>
+                <div key={i} className="p-4 hover:bg-muted/20 break-inside-avoid">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1 sm:gap-2 mb-1">
+                    <span className="font-medium text-sm break-words">{s.title}</span>
+                    <span className="text-xs text-muted-foreground sm:shrink-0">{s.date}</span>
                   </div>
                   <p className="text-xs text-muted-foreground">{s.headline}</p>
                 </div>

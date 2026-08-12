@@ -36,13 +36,13 @@ export default function DemoPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 h-[calc(100vh-80px)] flex flex-col">
-      <div className="flex justify-between items-center mb-6 shrink-0">
+    <div className="max-w-6xl mx-auto px-4 py-8 min-h-screen supports-[min-height:100dvh]:min-h-[100dvh] md:h-[calc(100vh-80px)] flex flex-col">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6 shrink-0">
         <div>
-          <h1 className="text-3xl font-serif mb-1">{script.title}</h1>
-          <p className="text-muted-foreground">{script.subtitle}</p>
+          <h1 className="text-2xl sm:text-3xl font-serif mb-1 break-words">{script.title}</h1>
+          <p className="text-sm sm:text-base text-muted-foreground break-words">{script.subtitle}</p>
         </div>
-        <Button variant="outline" onClick={handleReset} disabled={resetMutation.isPending} className="bg-white">
+        <Button variant="outline" onClick={handleReset} disabled={resetMutation.isPending} className="bg-white shrink-0 sm:self-auto self-start">
           <RefreshCw className="w-4 h-4 mr-2" /> Reset my world
         </Button>
       </div>
@@ -50,8 +50,8 @@ export default function DemoPage() {
       <div className="grid lg:grid-cols-3 gap-6 flex-1 min-h-0">
         {/* Main Presentation Area */}
         <Card className="lg:col-span-2 shadow-md flex flex-col bg-white overflow-hidden">
-          <div className="bg-primary text-primary-foreground p-6 shrink-0 flex justify-between items-center">
-            <h2 className="text-2xl font-serif">Step {currentStep.order}: {currentStep.title}</h2>
+          <div className="bg-primary text-primary-foreground p-4 sm:p-6 shrink-0 flex justify-between items-center">
+            <h2 className="text-xl sm:text-2xl font-serif break-words">Step {currentStep.order}: {currentStep.title}</h2>
           </div>
           
           <div className="p-8 flex-1 overflow-y-auto text-lg leading-relaxed">
@@ -63,17 +63,18 @@ export default function DemoPage() {
             </div>
           </div>
 
-          <div className="p-6 border-t bg-muted/10 shrink-0 flex justify-between items-center">
+          <div className="p-4 sm:p-6 border-t bg-muted/10 shrink-0 flex flex-wrap justify-between items-center gap-3">
             <Button 
               variant="ghost" 
               onClick={() => setCurrentStepIdx(prev => Math.max(0, prev - 1))}
               disabled={currentStepIdx === 0}
+              className="w-full sm:w-auto order-3 sm:order-1"
             >
               <ChevronLeft className="w-4 h-4 mr-2" /> Previous
             </Button>
             
             {currentStep.route && (
-              <Button asChild className="bg-secondary hover:bg-secondary/90 text-white" onClick={() => setActivePersonaId('linda-walker')}>
+              <Button asChild className="bg-secondary hover:bg-secondary/90 text-white w-full sm:w-auto order-1 sm:order-2" onClick={() => setActivePersonaId('linda-walker')}>
                 <Link href={currentStep.route} target="_blank">
                   <Eye className="w-4 h-4 mr-2" /> Open {currentStep.route}
                 </Link>
@@ -81,11 +82,11 @@ export default function DemoPage() {
             )}
 
             {!isLast ? (
-              <Button onClick={() => setCurrentStepIdx(prev => prev + 1)}>
+              <Button onClick={() => setCurrentStepIdx(prev => prev + 1)} className="w-full sm:w-auto order-2 sm:order-3">
                 Next Step <ChevronRight className="w-4 h-4 ml-2" />
               </Button>
             ) : (
-              <div className="font-medium text-secondary flex items-center">End of Demo</div>
+              <div className="font-medium text-secondary flex items-center justify-center w-full sm:w-auto order-2 sm:order-3">End of Demo</div>
             )}
           </div>
         </Card>

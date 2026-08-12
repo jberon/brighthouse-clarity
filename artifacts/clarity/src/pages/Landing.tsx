@@ -35,7 +35,7 @@ function PublicFrontDoor() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="bg-primary text-primary-foreground text-xs py-1.5 px-4 text-center font-medium">
+      <div className="bg-primary text-primary-foreground text-[10px] sm:text-xs py-1 sm:py-1.5 px-2 sm:px-4 text-center font-medium leading-tight">
         Independent concept demonstration — synthetic data only
       </div>
 
@@ -47,12 +47,12 @@ function PublicFrontDoor() {
               <PiggyBank className="w-10 h-10 text-accent" />
               <h1 className="font-serif text-3xl font-medium tracking-tight">Brighthouse Clarity</h1>
             </div>
-            <h2 className="text-5xl md:text-7xl font-serif leading-tight mb-6 text-white">
+            <h2 className="text-4xl sm:text-5xl md:text-7xl font-serif leading-tight mb-6 text-white">
               Know what you have.<br />
               <span className="text-primary-foreground/60">Know what changed.</span><br />
               Know what to do next.
             </h2>
-            <p className="text-xl text-primary-foreground/80 font-light leading-relaxed max-w-2xl mb-10">
+            <p className="text-lg sm:text-xl text-primary-foreground/80 font-light leading-relaxed max-w-2xl mb-10">
               A working prototype of the understanding-and-action layer for annuity
               customers — plain answers grounded in their own contract documents,
               digital actions they can finish, and an advisor who sees what they see.
@@ -290,16 +290,16 @@ function SignedInHome() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="bg-primary text-primary-foreground text-xs py-1.5 px-4 text-center font-medium">
+      <div className="bg-primary text-primary-foreground text-[10px] sm:text-xs py-1 sm:py-1.5 px-2 sm:px-4 text-center font-medium leading-tight">
         Independent concept demonstration — synthetic data only
       </div>
-      <header className="border-b bg-card px-4 md:px-8 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <PiggyBank className="w-6 h-6 text-secondary" />
-          <span className="font-serif text-xl font-medium">Brighthouse Clarity</span>
+      <header className="border-b bg-card px-3 sm:px-4 md:px-8 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <PiggyBank className="w-5 h-5 sm:w-6 sm:h-6 text-secondary shrink-0" />
+          <span className="font-serif text-lg sm:text-xl font-medium truncate">Brighthouse Clarity</span>
         </div>
-        <div className="flex items-center gap-3 text-sm">
-          <span className="text-muted-foreground hidden sm:inline" data-testid="text-account-name">
+        <div className="flex items-center gap-3 text-sm shrink-0">
+          <span className="text-muted-foreground hidden sm:inline truncate max-w-[120px] md:max-w-[200px]" data-testid="text-account-name">
             {authUser?.firstName || authUser?.email || 'Signed in'}
           </span>
           <Button variant="outline" size="sm" onClick={logout} data-testid="button-sign-out">Sign out</Button>

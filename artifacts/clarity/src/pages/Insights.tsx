@@ -40,25 +40,25 @@ export default function InsightsPage() {
       </div>
 
       <div className="mb-8">
-        <h1 className="text-4xl font-serif mb-3">{overview.headline.title}</h1>
-        <p className="text-xl text-muted-foreground">{overview.headline.detail}</p>
+        <h1 className="text-3xl md:text-4xl font-serif mb-3 break-words">{overview.headline.title}</h1>
+        <p className="text-lg md:text-xl text-muted-foreground break-words">{overview.headline.detail}</p>
       </div>
 
       {/* Live pilot telemetry — the one band measured from real usage, not simulation */}
       {livePilot && (
         <Card className="mb-12 bg-white shadow-sm border-2 border-secondary/40" data-testid="card-live-pilot">
           <CardHeader className="pb-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-serif text-2xl flex items-center gap-3">
-                <span className="relative flex h-3 w-3" aria-hidden="true">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h2 className="font-serif text-xl sm:text-2xl flex items-center gap-3 break-words">
+                <span className="relative flex h-3 w-3 shrink-0" aria-hidden="true">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-60"></span>
                   <span className="relative inline-flex rounded-full h-3 w-3 bg-secondary"></span>
                 </span>
                 {livePilot.label}
               </h2>
-              <Badge variant="outline" className="border-secondary text-secondary">Measured, not modeled</Badge>
+              <Badge variant="outline" className="border-secondary text-secondary self-start sm:self-auto shrink-0">Measured, not modeled</Badge>
             </div>
-            <p className="text-sm text-muted-foreground mt-1">{livePilot.caveat}</p>
+            <p className="text-sm text-muted-foreground mt-1 break-words">{livePilot.caveat}</p>
           </CardHeader>
           <CardContent>
             <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -97,12 +97,12 @@ export default function InsightsPage() {
       {/* The Action Queue — every signal ends in an assignment */}
       <Card className="mb-12 shadow-sm border-t-4 border-t-secondary" data-testid="card-action-queue">
         <CardHeader>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-serif text-2xl flex items-center gap-2">
-              <Zap className="w-5 h-5 text-secondary" aria-hidden="true" />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 className="font-serif text-xl sm:text-2xl flex items-center gap-2">
+              <Zap className="w-5 h-5 text-secondary shrink-0" aria-hidden="true" />
               The Action Queue
             </h2>
-            <span className="text-sm text-muted-foreground">
+            <span className="text-sm text-muted-foreground break-words">
               Ranked by expected experience return · {rankedOpportunities[0]?.simulatedLabel ?? 'Simulated data'}
             </span>
           </div>
@@ -113,23 +113,23 @@ export default function InsightsPage() {
         <CardContent>
           <div className="divide-y">
             {rankedOpportunities.map((opp) => (
-              <div key={opp.id} className="py-5 grid md:grid-cols-[72px_1fr_300px] gap-4 items-start" data-testid={`row-opportunity-${opp.id}`}>
+              <div key={opp.id} className="py-5 flex flex-col md:grid md:grid-cols-[72px_1fr_300px] gap-4 md:items-start" data-testid={`row-opportunity-${opp.id}`}>
                 <div className="flex md:flex-col items-center md:items-start gap-2">
-                  <div className="text-3xl font-serif text-secondary" aria-label={`Priority score ${opp.score} of 100`}>{opp.score}</div>
+                  <div className="text-2xl md:text-3xl font-serif text-secondary" aria-label={`Priority score ${opp.score} of 100`}>{opp.score}</div>
                   <div className="text-xs uppercase tracking-wider text-muted-foreground">Score</div>
                 </div>
-                <div>
-                  <h3 className="font-medium text-lg mb-1">{opp.title}</h3>
-                  <p className="text-sm text-muted-foreground mb-2">{opp.description}</p>
+                <div className="min-w-0">
+                  <h3 className="font-medium text-lg mb-1 break-words">{opp.title}</h3>
+                  <p className="text-sm text-muted-foreground mb-2 break-words">{opp.description}</p>
                   <p className="text-sm flex items-start gap-2">
                     <ArrowRight className="w-4 h-4 mt-0.5 shrink-0 text-secondary" aria-hidden="true" />
-                    <span><span className="font-semibold">Do next:</span> {opp.recommendedAction}</span>
+                    <span className="break-words"><span className="font-semibold">Do next:</span> {opp.recommendedAction}</span>
                   </p>
                 </div>
                 <div className="space-y-2 md:text-right">
-                  <div className="text-sm font-medium text-secondary">{opp.estimatedImpact}</div>
-                  <div className="text-xs text-muted-foreground">Cost of inaction: {opp.operationalCost}</div>
-                  <Badge variant="outline" className="text-xs">{opp.owner}</Badge>
+                  <div className="text-sm font-medium text-secondary break-words">{opp.estimatedImpact}</div>
+                  <div className="text-xs text-muted-foreground break-words">Cost of inaction: {opp.operationalCost}</div>
+                  <Badge variant="outline" className="text-xs shrink-0">{opp.owner}</Badge>
                 </div>
               </div>
             ))}
@@ -141,12 +141,12 @@ export default function InsightsPage() {
       {advisorChannel && (
         <div className="mb-12" data-testid="section-advisor-channel">
           <div className="mb-5">
-            <h2 className="text-3xl font-serif mb-2 flex items-center gap-3">
-              <Users className="w-6 h-6 text-secondary" aria-hidden="true" />
+            <h2 className="text-2xl md:text-3xl font-serif mb-2 flex items-center gap-3 break-words">
+              <Users className="w-5 h-5 md:w-6 md:h-6 text-secondary shrink-0" aria-hidden="true" />
               {advisorChannel.headline.title}
             </h2>
-            <p className="text-lg text-muted-foreground max-w-4xl">{advisorChannel.headline.detail}</p>
-            <p className="text-sm text-muted-foreground mt-1">{advisorChannel.simulatedLabel}</p>
+            <p className="text-base md:text-lg text-muted-foreground max-w-4xl break-words">{advisorChannel.headline.detail}</p>
+            <p className="text-sm text-muted-foreground mt-1 break-words">{advisorChannel.simulatedLabel}</p>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {advisorChannel.stats.map(stat => (
@@ -173,9 +173,9 @@ export default function InsightsPage() {
       {funnel && (
         <Card className="mb-12 shadow-sm" data-testid="card-funnel">
           <CardHeader>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-serif text-2xl">Where journeys thin out</h2>
-              <span className="text-sm text-muted-foreground">{funnel.simulatedLabel}</span>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h2 className="font-serif text-xl sm:text-2xl break-words">Where journeys thin out</h2>
+              <span className="text-sm text-muted-foreground break-words">{funnel.simulatedLabel}</span>
             </div>
           </CardHeader>
           <CardContent>
@@ -214,12 +214,12 @@ export default function InsightsPage() {
           <CardContent>
             <div className="space-y-6">
               {overview.misunderstoodTerms.map((term, i) => (
-                <div key={i} className="flex justify-between items-center">
-                  <div>
-                    <h3 className="font-medium">{term.term}</h3>
+                <div key={i} className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+                  <div className="min-w-0">
+                    <h3 className="font-medium truncate">{term.term}</h3>
                     <p className="text-xs text-muted-foreground">{term.lookups} inquiries</p>
                   </div>
-                  <div className="text-right">
+                  <div className="text-left sm:text-right shrink-0">
                     <div className="text-sm font-medium text-secondary">{term.clarityGain}</div>
                     <div className="text-xs uppercase text-muted-foreground">Post-explanation clarity</div>
                   </div>
@@ -240,11 +240,11 @@ export default function InsightsPage() {
             <div className="space-y-8">
               {voice?.themes.slice(0,3).map(theme => (
                 <div key={theme.id}>
-                  <div className="flex justify-between items-end mb-3 border-b pb-2">
-                    <h3 className="font-medium text-lg">{theme.theme}</h3>
-                    <span className="text-sm text-muted-foreground">{theme.sentiment} sentiment</span>
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-1 mb-3 border-b pb-2">
+                    <h3 className="font-medium text-lg break-words">{theme.theme}</h3>
+                    <span className="text-sm text-muted-foreground shrink-0">{theme.sentiment} sentiment</span>
                   </div>
-                  <div className="bg-muted/20 p-4 rounded-lg border border-border/50 text-sm font-serif italic text-foreground leading-relaxed">
+                  <div className="bg-muted/20 p-4 rounded-lg border border-border/50 text-sm font-serif italic text-foreground leading-relaxed break-words">
                     "{theme.quotes[0]?.quote}"
                   </div>
                 </div>

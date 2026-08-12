@@ -30,9 +30,9 @@ export default function AssistantPage() {
   }, [listLoading, conversations, activeConvId, activePersonaId, createConv]);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 md:py-12 pb-24 h-[calc(100vh-80px)] flex flex-col">
+    <div className="max-w-4xl mx-auto px-4 py-8 md:py-12 pb-24 h-[calc(100vh-80px)] supports-[height:100dvh]:h-[calc(100dvh-80px)] flex flex-col">
       <div className="mb-6 shrink-0">
-        <h1 className="text-3xl font-serif mb-2">Document Assistant</h1>
+        <h1 className="text-2xl md:text-3xl font-serif mb-2">Document Assistant</h1>
         <div className="flex items-center gap-2 text-sm text-muted-foreground bg-info/10 text-info border border-info/20 px-3 py-2 rounded-md inline-flex">
           <ShieldCheck className="w-4 h-4" />
           <span>Answers come <strong>only</strong> from your verified contract documents, with exact citations.</span>
@@ -236,8 +236,8 @@ function MessageBubble({ message, precedingQuestion, onReveal }: { message: Chat
         {isUser ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
       </div>
       
-      <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} max-w-[85%]`}>
-        <div className={`p-4 sm:p-5 text-[15px] leading-relaxed shadow-sm ${
+      <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} max-w-[85%] min-w-0`}>
+        <div className={`p-4 sm:p-5 text-[15px] leading-relaxed shadow-sm break-words min-w-0 ${
           isUser 
             ? 'bg-primary text-primary-foreground rounded-2xl rounded-tr-none' 
             : message.refused 

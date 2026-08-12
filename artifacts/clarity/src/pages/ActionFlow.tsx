@@ -78,7 +78,7 @@ function CallGuide({ intent }: { intent: Intent }) {
       <BackLink />
       <div className="mb-8">
         <Badge variant="outline" className="mb-3 bg-muted font-normal capitalize">{intent.category.replace('_', ' ')}</Badge>
-        <h1 className="text-3xl md:text-4xl font-serif mb-3">{intent.title}</h1>
+        <h1 className="text-3xl md:text-4xl font-serif mb-3 break-words">{intent.title}</h1>
         <p className="text-lg text-muted-foreground">{intent.description}</p>
       </div>
 
@@ -242,7 +242,7 @@ function GuidedFlow({ intent }: { intent: Intent }) {
 
       <div className="mb-8">
         <Badge variant="outline" className="mb-3 bg-muted font-normal capitalize">{intent.category.replace('_', ' ')}</Badge>
-        <h1 className="text-3xl md:text-4xl font-serif mb-2">{intent.title}</h1>
+        <h1 className="text-3xl md:text-4xl font-serif mb-2 break-words">{intent.title}</h1>
         <p className="text-lg text-muted-foreground">{intent.estimatedTime}</p>
       </div>
 
@@ -287,8 +287,8 @@ function GuidedFlow({ intent }: { intent: Intent }) {
             <p className="text-sm text-muted-foreground mb-8">
               Educational information, not financial or legal advice. Nothing is sent until you review and submit.
             </p>
-            <div className="flex justify-end">
-              <Button size="lg" onClick={() => setStep(1)} className="text-base h-12 px-8">
+            <div className="flex flex-col sm:flex-row justify-end mt-8">
+              <Button size="lg" onClick={() => setStep(1)} className="w-full sm:w-auto text-base h-12 px-8">
                 Continue <ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" />
               </Button>
             </div>
@@ -317,11 +317,11 @@ function GuidedFlow({ intent }: { intent: Intent }) {
                   onChange={(v) => setValue(field.name, v)}
                 />
               ))}
-              <div className="flex justify-between pt-2">
-                <Button type="button" variant="outline" size="lg" className="text-base h-12" onClick={() => setStep(0)}>
+              <div className="flex flex-col-reverse sm:flex-row justify-between pt-2 gap-4">
+                <Button type="button" variant="outline" size="lg" className="w-full sm:w-auto text-base h-12" onClick={() => setStep(0)}>
                   <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" /> Back
                 </Button>
-                <Button type="submit" size="lg" className="text-base h-12 px-8" disabled={pending}>
+                <Button type="submit" size="lg" className="w-full sm:w-auto text-base h-12 px-8" disabled={pending}>
                   {pending ? 'Saving…' : 'Continue'} <ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" />
                 </Button>
               </div>
@@ -337,18 +337,18 @@ function GuidedFlow({ intent }: { intent: Intent }) {
             <p className="text-muted-foreground mb-7">Check each answer. Nothing is sent until you press Submit.</p>
             <dl className="divide-y border rounded-lg mb-7">
               {config.fields.map((field) => (
-                <div key={field.name} className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6 px-5 py-4">
+                <div key={field.name} className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6 px-5 py-4 min-w-0">
                   <dt className="sm:w-56 shrink-0 text-sm uppercase tracking-wider text-muted-foreground">{field.label}</dt>
-                  <dd className="text-lg font-medium">{formatValue(field, values[field.name] ?? '')}</dd>
+                  <dd className="text-lg font-medium break-words">{formatValue(field, values[field.name] ?? '')}</dd>
                 </div>
               ))}
             </dl>
             <p className="text-base text-muted-foreground bg-muted/50 border rounded-lg p-4 mb-8">{config.confirmNote}</p>
-            <div className="flex justify-between">
-              <Button type="button" variant="outline" size="lg" className="text-base h-12" onClick={() => setStep(1)}>
+            <div className="flex flex-col-reverse sm:flex-row justify-between gap-4">
+              <Button type="button" variant="outline" size="lg" className="w-full sm:w-auto text-base h-12" onClick={() => setStep(1)}>
                 <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" /> Edit answers
               </Button>
-              <Button size="lg" className="text-base h-12 px-8" onClick={submit} disabled={pending}>
+              <Button size="lg" className="w-full sm:w-auto text-base h-12 px-8" onClick={submit} disabled={pending}>
                 {pending ? 'Submitting…' : 'Submit request'}
               </Button>
             </div>
@@ -362,9 +362,9 @@ function GuidedFlow({ intent }: { intent: Intent }) {
             <ShieldCheck className="w-14 h-14 text-secondary mx-auto mb-5" aria-hidden="true" />
             <h2 className="text-3xl font-serif mb-3">Request submitted</h2>
             {result.confirmationNumber && (
-              <p className="text-lg mb-1">
+              <p className="text-lg mb-1 break-words">
                 Confirmation number{' '}
-                <span className="font-mono font-medium text-xl">{result.confirmationNumber}</span>
+                <span className="font-mono font-medium text-xl inline-block">{result.confirmationNumber}</span>
               </p>
             )}
             <p className="text-muted-foreground text-lg max-w-xl mx-auto mb-8">{result.nextAction}</p>

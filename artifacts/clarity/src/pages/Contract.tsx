@@ -30,11 +30,11 @@ export default function ContractPage() {
   };
 
   const renderExplainedValue = (val: ExplainedValue) => (
-    <div key={val.id} className="bg-white p-6 rounded-xl border border-border/50 shadow-sm flex flex-col h-full">
-      <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-2">{val.label}</h3>
-      <div className="text-3xl font-serif mb-3">
+    <div key={val.id} className="bg-white p-6 rounded-xl border border-border/50 shadow-sm flex flex-col h-full min-w-0">
+      <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-2 break-words">{val.label}</h3>
+      <div className="text-3xl font-serif mb-3 break-words">
         {val.value}
-        {val.isEstimate && <span className="ml-2 inline-block align-middle px-2 py-0.5 bg-muted text-xs font-sans rounded-full text-muted-foreground">Estimate</span>}
+        {val.isEstimate && <span className="ml-2 inline-block align-middle px-2 py-0.5 bg-muted text-xs font-sans rounded-full text-muted-foreground break-normal">Estimate</span>}
       </div>
       <p className="text-sm text-foreground leading-relaxed flex-1">{val.simpleTerms}</p>
       
@@ -51,7 +51,7 @@ export default function ContractPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 md:py-12 pb-24">
       <div className="mb-12">
-        <h1 className="text-4xl font-serif mb-4">My Contract in Plain English</h1>
+        <h1 className="text-3xl md:text-4xl font-serif mb-4">My Contract in Plain English</h1>
         <p className="text-xl text-muted-foreground max-w-2xl">
           You own a {contract.product.name} ({contract.product.productType}). 
           Here's a breakdown of how it's designed to work for you.
@@ -152,9 +152,9 @@ export default function ContractPage() {
           {contract.fees.map((fee) => (
             <AccordionItem key={fee.id} value={fee.id} className="last:border-0">
               <AccordionTrigger className="hover:no-underline font-medium text-lg">
-                <div className="flex justify-between w-full pr-4 text-left">
-                  <span>{fee.label}</span>
-                  <span className="font-serif">{fee.value}</span>
+                <div className="flex flex-col sm:flex-row sm:justify-between w-full pr-4 text-left gap-1 sm:gap-4">
+                  <span className="break-words">{fee.label}</span>
+                  <span className="font-serif shrink-0">{fee.value}</span>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground leading-relaxed pt-2 pb-6">

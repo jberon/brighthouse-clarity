@@ -70,7 +70,7 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 md:py-12 pb-24" data-testid="page-profile">
-      <h1 className="font-serif text-4xl md:text-5xl mb-3">Profile &amp; choices</h1>
+      <h1 className="font-serif text-3xl md:text-5xl mb-3">Profile &amp; choices</h1>
       <p className="text-muted-foreground mb-10 max-w-2xl">
         Who we have on file, who can see your information, and the choices you control. Nothing
         here changes without you.
@@ -91,7 +91,7 @@ export default function ProfilePage() {
               </div>
               <div>
                 <dt className="text-muted-foreground uppercase tracking-wider text-xs mb-1">Email</dt>
-                <dd className="font-medium">{customer.email}</dd>
+                <dd className="font-medium break-words">{customer.email}</dd>
               </div>
               <div>
                 <dt className="text-muted-foreground uppercase tracking-wider text-xs mb-1">Phone</dt>
@@ -99,7 +99,7 @@ export default function ProfilePage() {
               </div>
               <div>
                 <dt className="text-muted-foreground uppercase tracking-wider text-xs mb-1">Tax ID on file</dt>
-                <dd className="font-medium">{customer.maskedTaxId}</dd>
+                <dd className="font-medium break-words">{customer.maskedTaxId}</dd>
               </div>
               <div className="sm:col-span-2">
                 <dt className="text-muted-foreground uppercase tracking-wider text-xs mb-1">Mailing address</dt>
@@ -140,18 +140,18 @@ export default function ProfilePage() {
           {authorizedParties.map((party) => (
             <Card key={party.id} className="bg-card shadow-sm" data-testid={`card-party-${party.id}`}>
               <CardContent className="p-6">
-                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-                  <h3 className="font-medium text-base">{party.name}</h3>
-                  <span className="text-xs text-muted-foreground">{party.status}</span>
+                <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-2 mb-1 min-w-0">
+                  <h3 className="font-medium text-base break-words">{party.name}</h3>
+                  <span className="text-xs text-muted-foreground w-fit">{party.status}</span>
                 </div>
-                <p className="text-sm text-muted-foreground mb-4">
+                <p className="text-sm text-muted-foreground mb-4 break-words">
                   {party.relationship} · {party.role}
                 </p>
                 <ul className="space-y-2">
                   {party.permissions.map((perm) => (
-                    <li key={perm} className="flex items-start gap-2 text-sm">
+                    <li key={perm} className="flex items-start gap-2 text-sm min-w-0">
                       <Check className="w-4 h-4 text-secondary mt-0.5 shrink-0" />
-                      {perm}
+                      <span className="break-words">{perm}</span>
                     </li>
                   ))}
                 </ul>
@@ -160,12 +160,12 @@ export default function ProfilePage() {
           ))}
 
           <Card className="bg-muted/30 border-dashed shadow-none" data-testid="card-beneficiaries-link">
-            <CardContent className="p-6 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <UsersRound className="w-5 h-5 text-secondary mt-0.5" />
-                <div>
-                  <h3 className="font-medium text-sm mb-1">Your beneficiaries</h3>
-                  <p className="text-sm text-muted-foreground">
+            <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 min-w-0">
+              <div className="flex items-start gap-3 min-w-0">
+                <UsersRound className="w-5 h-5 text-secondary mt-0.5 shrink-0" />
+                <div className="min-w-0">
+                  <h3 className="font-medium text-sm mb-1 break-words">Your beneficiaries</h3>
+                  <p className="text-sm text-muted-foreground break-words">
                     Make sure the right people are named — adding a backup beneficiary takes about
                     five minutes.
                   </p>
@@ -173,11 +173,11 @@ export default function ProfilePage() {
               </div>
               <Link
                 href="/actions/flow/add-beneficiary"
-                className="inline-flex items-center gap-1 text-sm font-medium text-info hover:underline"
+                className="inline-flex items-center justify-start gap-1 text-sm font-medium text-info hover:underline shrink-0"
                 data-testid="link-review-beneficiaries"
               >
                 Review beneficiaries
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4 shrink-0" />
               </Link>
             </CardContent>
           </Card>
@@ -196,14 +196,14 @@ export default function ProfilePage() {
                   className="py-5 first:pt-0 last:pb-0 flex items-start justify-between gap-6"
                   data-testid={`row-consent-${consent.id}`}
                 >
-                  <div>
+                  <div className="min-w-0">
                     <Label
                       htmlFor={`consent-switch-${consent.id}`}
-                      className="text-base font-medium leading-normal mb-1 block cursor-pointer"
+                      className="text-base font-medium leading-normal mb-1 block cursor-pointer break-words"
                     >
                       {consent.label}
                     </Label>
-                    <p id={`consent-desc-${consent.id}`} className="text-sm text-muted-foreground">
+                    <p id={`consent-desc-${consent.id}`} className="text-sm text-muted-foreground break-words">
                       {consent.description}
                     </p>
                     {!simplifyPage && (
@@ -250,11 +250,11 @@ export default function ProfilePage() {
           <CardContent className="p-6">
             <dl className="grid sm:grid-cols-2 gap-x-8 gap-y-5 text-sm">
               {security.map((fact) => (
-                <div key={fact.label}>
-                  <dt className="text-muted-foreground uppercase tracking-wider text-xs mb-1">
+                <div key={fact.label} className="min-w-0">
+                  <dt className="text-muted-foreground uppercase tracking-wider text-xs mb-1 break-words">
                     {fact.label}
                   </dt>
-                  <dd className="font-medium">{fact.value}</dd>
+                  <dd className="font-medium break-words">{fact.value}</dd>
                 </div>
               ))}
             </dl>

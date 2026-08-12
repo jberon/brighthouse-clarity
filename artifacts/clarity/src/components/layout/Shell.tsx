@@ -86,25 +86,26 @@ export function Shell({ children }: ShellProps) {
   }
 
   const TopBanner = () => (
-    <div className="bg-primary text-primary-foreground text-xs py-1.5 px-4 text-center font-medium sticky top-0 z-50">
+    <div className="bg-primary text-primary-foreground text-[10px] sm:text-xs py-1.5 px-2 sm:px-4 text-center font-medium leading-tight">
       Independent concept demonstration — synthetic data only
     </div>
   );
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <TopBanner />
+      <div className="sticky top-0 z-50 w-full flex flex-col">
+        <TopBanner />
 
-      {/* HEADER */}
-      <header className="border-b bg-card px-4 md:px-8 py-4 flex items-center justify-between sticky top-[30px] z-40">
-        <div className="flex items-center gap-4">
-          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden">
-                <Menu className="w-5 h-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-[240px] flex flex-col pt-12">
+        {/* HEADER */}
+        <header className="border-b bg-card px-3 sm:px-4 md:px-8 py-3 sm:py-4 flex items-center justify-between relative z-40">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="md:hidden shrink-0">
+                  <Menu className="w-5 h-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-[240px] flex flex-col pt-12">
               <nav className="flex flex-col gap-2">
                 {navItems.map((item) => {
                   const Icon = item.icon;
@@ -174,18 +175,18 @@ export function Shell({ children }: ShellProps) {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="relative h-8 w-8 rounded-full border">
+              <Button variant="ghost" className="relative h-8 w-8 rounded-full border shrink-0">
                 <Avatar className="h-8 w-8">
                   <AvatarFallback className="bg-secondary text-white text-xs">{activePersona.avatarInitials}</AvatarFallback>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-64">
+            <DropdownMenuContent align="end" className="w-[calc(100vw-2rem)] sm:w-64 max-w-sm">
               <DropdownMenuLabel>
                 <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">{activePersona.name}</p>
-                  <p className="text-xs leading-none text-muted-foreground">{activePersona.title}</p>
-                  <p className="text-xs leading-none text-muted-foreground pt-1.5 border-t mt-1.5">
+                  <p className="text-sm font-medium leading-none break-words min-w-0">{activePersona.name}</p>
+                  <p className="text-xs leading-normal text-muted-foreground break-words min-w-0">{activePersona.title}</p>
+                  <p className="text-xs leading-normal text-muted-foreground pt-1.5 border-t mt-1.5 break-words min-w-0">
                     Your account: {authUser?.firstName || authUser?.email || 'Signed in'} · private world
                   </p>
                 </div>
@@ -218,16 +219,17 @@ export function Shell({ children }: ShellProps) {
           </DropdownMenu>
         </div>
       </header>
+      </div>
 
       {/* Simplify confirmation band — on several pages the toggle only hides
           fine print further down, so the mode change itself must be visible
           the instant it happens, on every page. */}
       {isCustomer && simplifyPage && (
         <div
-          className="bg-secondary/10 border-b border-secondary/20 px-4 py-2.5 text-center text-sm"
+          className="bg-secondary/10 border-b border-secondary/20 px-3 sm:px-4 py-2 sm:py-2.5 text-center text-xs sm:text-sm leading-snug sm:leading-normal"
           data-testid="banner-simplified-view"
         >
-          <Eye className="inline w-4 h-4 mr-2 align-[-2px] text-secondary" />
+          <Eye className="inline w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 align-[-2px] text-secondary" />
           Easy-reading view is on — larger text, more breathing room, and the fine print tucked
           away so the essentials stand out. The assistant will answer in shorter, plainer
           sentences too. Flip the toggle off anytime to see every detail.

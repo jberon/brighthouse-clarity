@@ -22,7 +22,7 @@ export default function TodayPage() {
       {/* Reassurance Headline */}
       <div className="mb-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
         <p className="text-muted-foreground font-medium mb-3">{summary.greeting}</p>
-        <h1 className={`text-4xl md:text-5xl font-serif leading-tight mb-4 ${statusColor}`}>
+        <h1 className={`text-3xl sm:text-4xl md:text-5xl font-serif leading-tight mb-4 ${statusColor}`}>
           {summary.headline}
         </h1>
         <p className="text-xl text-muted-foreground leading-relaxed max-w-3xl">
@@ -33,18 +33,18 @@ export default function TodayPage() {
       {/* Next Milestone */}
       <Card className="mb-12 border-l-4 border-l-secondary shadow-sm overflow-hidden bg-white">
         <CardContent className="p-6 md:p-8 flex flex-col md:flex-row gap-6 md:items-center justify-between">
-          <div className="flex gap-4 items-start">
+          <div className="flex gap-4 items-start min-w-0">
             <div className="bg-secondary/10 p-3 rounded-full shrink-0">
               <Calendar className="w-6 h-6 text-secondary" />
             </div>
-            <div>
-              <h3 className="font-serif text-lg md:text-xl font-medium mb-1">{summary.nextMilestone.title}</h3>
+            <div className="min-w-0">
+              <h3 className="font-serif text-lg md:text-xl font-medium mb-1 break-words">{summary.nextMilestone.title}</h3>
               <p className="text-muted-foreground">{summary.nextMilestone.description}</p>
             </div>
           </div>
           <div className="shrink-0 text-left md:text-right border-t md:border-t-0 md:border-l pt-4 md:pt-0 md:pl-6">
-            <div className="text-3xl font-serif text-foreground">{summary.nextMilestone.daysAway} days</div>
-            <div className="text-sm text-muted-foreground uppercase tracking-wider">{summary.nextMilestone.date}</div>
+            <div className="text-3xl font-serif text-foreground break-words">{summary.nextMilestone.daysAway} days</div>
+            <div className="text-sm text-muted-foreground uppercase tracking-wider break-words">{summary.nextMilestone.date}</div>
           </div>
         </CardContent>
       </Card>
@@ -62,12 +62,12 @@ export default function TodayPage() {
               item.severity === 'warning' ? 'border-l-warning bg-warning/5' : 
               'border-l-info bg-info/5'
             }`}>
-              <CardContent className="p-6 flex flex-col sm:flex-row justify-between gap-4 items-start sm:items-center">
-                <div>
-                  <h4 className="font-medium text-foreground mb-1">{item.title}</h4>
+              <CardContent className="p-6 flex flex-col sm:flex-row justify-between gap-4 items-start sm:items-center min-w-0">
+                <div className="min-w-0">
+                  <h4 className="font-medium text-foreground mb-1 break-words">{item.title}</h4>
                   <p className="text-sm text-muted-foreground">{item.detail}</p>
                 </div>
-                <Button asChild variant={item.severity === 'urgent' ? 'destructive' : 'default'} className="shrink-0">
+                <Button asChild variant={item.severity === 'urgent' ? 'destructive' : 'default'} className="shrink-0 w-full sm:w-auto">
                   <Link href={item.actionTarget}>
                     {item.actionLabel}
                   </Link>
@@ -89,13 +89,13 @@ export default function TodayPage() {
           <div className="grid gap-4">
             {summary.whatChanged.map(change => (
               <div key={change.id} className="flex gap-4 p-4 rounded-lg bg-muted/30 border border-border/50">
-                <div className="mt-1">
+                <div className="mt-1 shrink-0">
                   {change.tone === 'positive' && <TrendingUp className="w-5 h-5 text-secondary" />}
                   {change.tone === 'caution' && <TrendingDown className="w-5 h-5 text-warning" />}
                   {change.tone === 'neutral' && <Minus className="w-5 h-5 text-muted-foreground" />}
                 </div>
-                <div>
-                  <h4 className="font-medium">{change.title}</h4>
+                <div className="min-w-0">
+                  <h4 className="font-medium break-words">{change.title}</h4>
                   <p className="text-sm text-muted-foreground">{change.detail}</p>
                   {change.linkTarget && change.linkLabel && (
                     <Link
@@ -119,12 +119,12 @@ export default function TodayPage() {
         <h2 className="text-xl font-serif mb-6 border-b pb-2">Your current position</h2>
         <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
           {summary.keyValues.map(val => (
-            <Card key={val.id} className="bg-card shadow-sm hover:shadow-md transition-shadow">
+            <Card key={val.id} className="bg-card shadow-sm hover:shadow-md transition-shadow min-w-0">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm text-muted-foreground font-normal uppercase tracking-wider">{val.label}</CardTitle>
+                <CardTitle className="text-sm text-muted-foreground font-normal uppercase tracking-wider break-words">{val.label}</CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-serif mb-2">{val.value}</div>
+              <CardContent className="min-w-0">
+                <div className="text-3xl font-serif mb-2 break-words">{val.value}</div>
                 <p className="text-sm text-muted-foreground">{val.simpleTerms}</p>
                 
                 {!simplifyPage && val.preciseRule && (

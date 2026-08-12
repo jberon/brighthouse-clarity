@@ -29,12 +29,12 @@ export default function AdvisorDashboardPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 bg-slate-50 min-h-screen">
-      <div className="flex justify-between items-end mb-8">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 mb-8">
         <div>
-          <h1 className="text-3xl font-serif mb-2">Good morning, {dashboard.advisor.name.split(' ')[0]}</h1>
-          <p className="text-muted-foreground">{dashboard.advisor.firm} • {dashboard.advisor.roleLabel}</p>
+          <h1 className="text-2xl sm:text-3xl font-serif mb-2 break-words">Good morning, {dashboard.advisor.name.split(' ')[0]}</h1>
+          <p className="text-muted-foreground text-sm sm:text-base break-words">{dashboard.advisor.firm} • {dashboard.advisor.roleLabel}</p>
         </div>
-        <div className="text-xs bg-white px-3 py-1.5 rounded-full border shadow-sm font-medium text-muted-foreground">
+        <div className="text-xs bg-white px-3 py-1.5 rounded-full border shadow-sm font-medium text-muted-foreground self-start sm:self-auto">
           {dashboard.simulatedLabel}
         </div>
       </div>
@@ -64,15 +64,15 @@ export default function AdvisorDashboardPage() {
               {dashboard.attentionQueue.map((item, i) => (
                 <Link key={i} href={`/advisor/client/${item.clientId}`}>
                   <Card className="hover:border-secondary/40 transition-colors cursor-pointer border-l-4 border-l-warning">
-                    <CardContent className="p-4 flex justify-between items-center">
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="font-medium text-foreground">{item.clientName}</span>
-                          <Badge variant="outline" className="text-xs py-0">{item.category}</Badge>
+                    <CardContent className="p-4 flex gap-3 justify-between items-center">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <span className="font-medium text-foreground truncate">{item.clientName}</span>
+                          <Badge variant="outline" className="text-xs py-0 shrink-0">{item.category}</Badge>
                         </div>
-                        <p className="text-sm text-muted-foreground">{item.reason}</p>
+                        <p className="text-sm text-muted-foreground break-words">{item.reason}</p>
                       </div>
-                      <ArrowRight className="w-5 h-5 text-muted-foreground opacity-50" />
+                      <ArrowRight className="w-5 h-5 text-muted-foreground opacity-50 shrink-0" />
                     </CardContent>
                   </Card>
                 </Link>
@@ -93,9 +93,9 @@ export default function AdvisorDashboardPage() {
                   <Card key={s.clientId} className="shadow-sm">
                     <CardContent className="p-4">
                       <div className="flex justify-between items-start gap-3 mb-2">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <Link href={`/advisor/client/${s.clientId}`} className="font-medium hover:underline">{s.clientName}</Link>
-                          <Badge variant="outline" className={`text-xs py-0 ${style.badge}`}>{style.label}</Badge>
+                        <div className="flex items-center gap-2 flex-wrap min-w-0">
+                          <Link href={`/advisor/client/${s.clientId}`} className="font-medium hover:underline truncate">{s.clientName}</Link>
+                          <Badge variant="outline" className={`text-xs py-0 shrink-0 ${style.badge}`}>{style.label}</Badge>
                         </div>
                         <div className="text-right shrink-0">
                           <div className="text-lg font-serif leading-none">{s.clarityScore}</div>
@@ -127,19 +127,19 @@ export default function AdvisorDashboardPage() {
             <Card className="shadow-sm">
               <div className="divide-y">
                 {dashboard.scenarioActivity.map((activity, i) => (
-                  <div key={i} className="p-4 flex items-center justify-between hover:bg-muted/30 transition-colors">
-                    <div className="flex items-center gap-4">
+                  <div key={i} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-muted/30 transition-colors">
+                    <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
                       <div className="w-10 h-10 rounded bg-secondary/10 flex items-center justify-center shrink-0 text-secondary">
                         <Activity className="w-5 h-5" />
                       </div>
-                      <div>
-                        <Link href={`/advisor/client/${activity.clientId}`} className="font-medium hover:underline text-foreground block">
+                      <div className="min-w-0">
+                        <Link href={`/advisor/client/${activity.clientId}`} className="font-medium hover:underline text-foreground block truncate">
                           {activity.clientName}
                         </Link>
-                        <p className="text-sm text-muted-foreground">Explored: {activity.scenarioTitle}</p>
+                        <p className="text-sm text-muted-foreground break-words">Explored: {activity.scenarioTitle}</p>
                       </div>
                     </div>
-                    <div className="text-right">
+                    <div className="text-left sm:text-right shrink-0 ml-13 sm:ml-0">
                       {activity.shared && <Badge variant="secondary" className="mb-1 text-xs">Shared with you</Badge>}
                       <p className="text-xs text-muted-foreground">{activity.date}</p>
                     </div>
@@ -163,13 +163,13 @@ export default function AdvisorDashboardPage() {
               <div className="divide-y">
                 {dashboard.clientActivity.map((a, i) => (
                   <Link key={i} href={`/advisor/client/${a.clientId}`} className="block p-3.5 hover:bg-muted/30">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
                       <span className={`w-2 h-2 rounded-full shrink-0 ${TONE_DOT[a.tone] ?? TONE_DOT.neutral}`} />
-                      <span className="font-medium text-sm">{a.clientName}</span>
+                      <span className="font-medium text-sm truncate max-w-[150px] sm:max-w-none">{a.clientName}</span>
                       <span className="text-xs text-muted-foreground ml-auto shrink-0">{a.date}</span>
                     </div>
-                    <p className="text-sm text-foreground">{a.event}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{a.detail}</p>
+                    <p className="text-sm text-foreground break-words">{a.event}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5 break-words">{a.detail}</p>
                   </Link>
                 ))}
                 {dashboard.clientActivity.length === 0 && (
@@ -188,11 +188,11 @@ export default function AdvisorDashboardPage() {
               <div className="divide-y">
                 {dashboard.recentQuestions.map((q, i) => (
                   <div key={i} className="p-4">
-                    <div className="flex justify-between items-start mb-2">
-                      <Link href={`/advisor/client/${q.clientId}`} className="font-medium text-sm hover:underline">{q.clientName}</Link>
-                      <span className="text-xs text-muted-foreground">{q.date}</span>
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1 mb-2">
+                      <Link href={`/advisor/client/${q.clientId}`} className="font-medium text-sm hover:underline break-words">{q.clientName}</Link>
+                      <span className="text-xs text-muted-foreground shrink-0">{q.date}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground italic">"{q.question}"</p>
+                    <p className="text-sm text-muted-foreground italic break-words">"{q.question}"</p>
                   </div>
                 ))}
               </div>
@@ -208,10 +208,10 @@ export default function AdvisorDashboardPage() {
               <div className="divide-y">
                 {clients?.map((c) => (
                   <Link key={c.clientId} href={`/advisor/client/${c.clientId}`} className="block p-4 hover:bg-muted/30">
-                    <div className="font-medium text-sm mb-1">{c.name}</div>
-                    <div className="flex justify-between text-xs text-muted-foreground">
-                      <span>{c.product}</span>
-                      <span className="font-mono text-foreground">{c.contractValue}</span>
+                    <div className="font-medium text-sm mb-1 truncate">{c.name}</div>
+                    <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-1 text-xs text-muted-foreground">
+                      <span className="truncate">{c.product}</span>
+                      <span className="font-mono text-foreground shrink-0">{c.contractValue}</span>
                     </div>
                   </Link>
                 ))}

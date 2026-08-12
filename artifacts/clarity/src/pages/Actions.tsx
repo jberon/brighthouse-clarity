@@ -16,7 +16,7 @@ export default function ActionsPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 md:py-12 pb-24">
       <div className="mb-10">
-        <h1 className="text-4xl font-serif mb-4">Action Concierge</h1>
+        <h1 className="text-3xl md:text-4xl font-serif mb-4">Action Concierge</h1>
         <p className="text-xl text-muted-foreground max-w-2xl">
           Track in-progress updates, or start a new request. We'll guide you through exactly what's needed.
         </p>
@@ -63,12 +63,12 @@ function RequestTrackerCard({ request }: { request: ServiceRequest }) {
 
   return (
     <Card className={`overflow-hidden border ${isUrgent ? 'border-warning shadow-md' : 'shadow-sm'}`}>
-      <div className={`px-6 py-4 flex justify-between items-center border-b ${isUrgent ? 'bg-warning/10' : 'bg-muted/30'}`}>
-        <div>
-          <h3 className="font-serif text-xl font-medium">{request.intentTitle}</h3>
-          {request.confirmationNumber && <p className="text-xs font-mono text-muted-foreground mt-1">Ref: {request.confirmationNumber}</p>}
+      <div className={`px-6 py-4 flex flex-col sm:flex-row gap-3 sm:justify-between sm:items-center border-b ${isUrgent ? 'bg-warning/10' : 'bg-muted/30'}`}>
+        <div className="min-w-0">
+          <h3 className="font-serif text-xl font-medium break-words">{request.intentTitle}</h3>
+          {request.confirmationNumber && <p className="text-xs font-mono text-muted-foreground mt-1 break-words">Ref: {request.confirmationNumber}</p>}
         </div>
-        <Badge variant={isUrgent ? 'destructive' : isDone ? 'default' : 'secondary'} className="uppercase tracking-wider text-xs">
+        <Badge variant={isUrgent ? 'destructive' : isDone ? 'default' : 'secondary'} className="uppercase tracking-wider text-xs w-fit shrink-0">
           {request.statusLabel}
         </Badge>
       </div>
@@ -166,11 +166,11 @@ function IntentCard({ intent }: { intent: Intent }) {
   return (
     <Card className="flex flex-col hover:border-secondary/50 transition-colors h-full">
       <CardHeader className="pb-3">
-        <div className="flex justify-between items-start mb-2">
+        <div className="flex flex-wrap justify-between items-start gap-2 mb-2">
           <Badge variant="outline" className="bg-muted font-normal text-xs capitalize">{intent.category.replace('_', ' ')}</Badge>
-          {intent.digitalEligible ? <FileEdit className="w-4 h-4 text-muted-foreground" /> : <Phone className="w-4 h-4 text-muted-foreground" />}
+          {intent.digitalEligible ? <FileEdit className="w-4 h-4 text-muted-foreground shrink-0" /> : <Phone className="w-4 h-4 text-muted-foreground shrink-0" />}
         </div>
-        <CardTitle className="font-serif text-lg leading-tight">{intent.title}</CardTitle>
+        <CardTitle className="font-serif text-lg leading-tight break-words">{intent.title}</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 pb-4">
         <p className="text-sm text-muted-foreground mb-4">{intent.description}</p>

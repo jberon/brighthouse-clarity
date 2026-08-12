@@ -226,25 +226,25 @@ function AdminConsole() {
     <div className="max-w-6xl mx-auto px-4 py-8 md:py-12 pb-24">
       <div className="mb-10">
         <div className="flex items-center gap-3 mb-4 flex-wrap">
-          <h1 className="text-4xl font-serif">Governance & Oversight</h1>
+          <h1 className="text-3xl md:text-4xl font-serif">Governance & Oversight</h1>
           <Badge variant="outline" className="uppercase tracking-wider text-xs">Synthetic data</Badge>
         </div>
-        <p className="text-xl text-muted-foreground max-w-3xl">
+        <p className="text-lg md:text-xl text-muted-foreground max-w-3xl">
           Every number traced to a rule, every AI answer audited, every change logged. This is the
           operational backbone that makes the customer experience trustworthy.
         </p>
       </div>
 
       <Tabs defaultValue="audit" className="w-full">
-        <TabsList className="mb-8 bg-muted/50 p-1 border flex-wrap h-auto">
-          <TabsTrigger value="audit" className="gap-2"><ScrollText className="w-4 h-4" aria-hidden="true" /> Audit log ({auditEvents?.length ?? 0})</TabsTrigger>
-          <TabsTrigger value="transition" className="gap-2" data-testid="tab-transition-updates"><Megaphone className="w-4 h-4" aria-hidden="true" /> Transition updates ({trUpdates?.items.length ?? 0})</TabsTrigger>
-          <TabsTrigger value="ai" className="gap-2"><ShieldCheck className="w-4 h-4" aria-hidden="true" /> AI answer audit ({aiEntries?.length ?? 0})</TabsTrigger>
-          <TabsTrigger value="rules" className="gap-2"><BookOpen className="w-4 h-4" aria-hidden="true" /> Product rules ({rules?.length ?? 0})</TabsTrigger>
-          <TabsTrigger value="access" className="gap-2"><Users className="w-4 h-4" aria-hidden="true" /> Access ({roles?.length ?? 0})</TabsTrigger>
-          <TabsTrigger value="evidence" className="gap-2" data-testid="tab-evidence"><FileCheck2 className="w-4 h-4" aria-hidden="true" /> Evidence pack</TabsTrigger>
-          <TabsTrigger value="content" className="gap-2" data-testid="tab-content-review"><CheckCircle2 className="w-4 h-4" aria-hidden="true" /> Content review ({reviews?.length ?? 0})</TabsTrigger>
-          <TabsTrigger value="model-risk" className="gap-2" data-testid="tab-model-risk"><ShieldAlert className="w-4 h-4" aria-hidden="true" /> Model risk</TabsTrigger>
+        <TabsList className="mb-8 bg-muted/50 p-1 border flex-wrap h-auto justify-start gap-1">
+          <TabsTrigger value="audit" className="gap-2 flex-1 sm:flex-none justify-start"><ScrollText className="w-4 h-4 shrink-0" aria-hidden="true" /> <span className="truncate">Audit log ({auditEvents?.length ?? 0})</span></TabsTrigger>
+          <TabsTrigger value="transition" className="gap-2 flex-1 sm:flex-none justify-start" data-testid="tab-transition-updates"><Megaphone className="w-4 h-4 shrink-0" aria-hidden="true" /> <span className="truncate">Transition updates ({trUpdates?.items.length ?? 0})</span></TabsTrigger>
+          <TabsTrigger value="ai" className="gap-2 flex-1 sm:flex-none justify-start"><ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" /> <span className="truncate">AI answer audit ({aiEntries?.length ?? 0})</span></TabsTrigger>
+          <TabsTrigger value="rules" className="gap-2 flex-1 sm:flex-none justify-start"><BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" /> <span className="truncate">Product rules ({rules?.length ?? 0})</span></TabsTrigger>
+          <TabsTrigger value="access" className="gap-2 flex-1 sm:flex-none justify-start"><Users className="w-4 h-4 shrink-0" aria-hidden="true" /> <span className="truncate">Access ({roles?.length ?? 0})</span></TabsTrigger>
+          <TabsTrigger value="evidence" className="gap-2 flex-1 sm:flex-none justify-start" data-testid="tab-evidence"><FileCheck2 className="w-4 h-4 shrink-0" aria-hidden="true" /> <span className="truncate">Evidence pack</span></TabsTrigger>
+          <TabsTrigger value="content" className="gap-2 flex-1 sm:flex-none justify-start" data-testid="tab-content-review"><CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" /> <span className="truncate">Content review ({reviews?.length ?? 0})</span></TabsTrigger>
+          <TabsTrigger value="model-risk" className="gap-2 flex-1 sm:flex-none justify-start" data-testid="tab-model-risk"><ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" /> <span className="truncate">Model risk</span></TabsTrigger>
         </TabsList>
 
         <TabsContent value="transition">
@@ -379,18 +379,18 @@ function AdminConsole() {
                   <p className="p-8 text-center text-muted-foreground">No events recorded yet.</p>
                 )}
                 {auditEvents?.map((ev) => (
-                  <div key={ev.id} className="px-5 py-4 grid md:grid-cols-[10rem_1fr_auto] gap-x-6 gap-y-1 items-baseline">
-                    <p className="text-sm text-muted-foreground font-mono whitespace-nowrap">{formatTimestamp(ev.timestamp)}</p>
-                    <div>
-                      <p className="text-base">
+                  <div key={ev.id} className="px-4 sm:px-5 py-4 flex flex-col md:grid md:grid-cols-[10rem_1fr_auto] gap-x-6 gap-y-2 md:gap-y-1 items-start md:items-baseline">
+                    <p className="text-sm text-muted-foreground font-mono shrink-0">{formatTimestamp(ev.timestamp)}</p>
+                    <div className="min-w-0 break-words">
+                      <p className="text-base break-words">
                         <span className="font-medium">{ev.actor}</span>
                         <span className="text-muted-foreground"> ({ev.role}) — </span>
                         <span className="font-medium">{ev.action}</span>
                         <span className="text-muted-foreground"> · {ev.target}</span>
                       </p>
-                      <p className="text-sm text-muted-foreground mt-0.5">{ev.detail}</p>
+                      <p className="text-sm text-muted-foreground mt-0.5 break-words">{ev.detail}</p>
                     </div>
-                    <Badge variant="secondary" className="capitalize justify-self-start md:justify-self-end">{ev.channel}</Badge>
+                    <Badge variant="secondary" className="capitalize self-start md:justify-self-end mt-2 md:mt-0 shrink-0">{ev.channel}</Badge>
                   </div>
                 ))}
               </CardContent>
@@ -409,14 +409,14 @@ function AdminConsole() {
                 <CardContent className="p-5 md:p-6">
                   <div className="flex flex-wrap items-center gap-2 mb-3">
                     <p className="text-sm text-muted-foreground font-mono">{formatTimestamp(entry.timestamp)}</p>
-                    <Badge variant={entry.passedValidation ? 'secondary' : 'destructive'} className="gap-1">
+                    <Badge variant={entry.passedValidation ? 'secondary' : 'destructive'} className="gap-1 shrink-0">
                       {entry.passedValidation ? <CheckCircle2 className="w-3 h-3" aria-hidden="true" /> : <Flag className="w-3 h-3" aria-hidden="true" />}
                       {entry.passedValidation ? 'Passed checks' : 'Flagged'}
                     </Badge>
-                    <Badge variant="outline" className="capitalize">Confidence: {entry.confidence}</Badge>
-                    <Badge variant="outline" className="font-mono text-xs">{entry.model}</Badge>
+                    <Badge variant="outline" className="capitalize shrink-0">Confidence: {entry.confidence}</Badge>
+                    <Badge variant="outline" className="font-mono text-xs break-all whitespace-normal text-left min-w-0 max-w-full">{entry.model}</Badge>
                     {entry.entryHash && (
-                      <Badge variant="outline" className="font-mono text-xs" title={entry.entryHash}>
+                      <Badge variant="outline" className="font-mono text-xs break-all whitespace-normal text-left min-w-0 max-w-full" title={entry.entryHash}>
                         seal {entry.entryHash.slice(0, 10)}…
                       </Badge>
                     )}
