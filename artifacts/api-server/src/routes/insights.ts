@@ -75,6 +75,17 @@ function formatTime(d: Date): string {
   });
 }
 
+/** Live events read as a feed: recent activity gets a relative label
+ *  ("4 min ago"), anything older falls back to the dated form. */
+function formatLiveTime(d: Date): string {
+  const min = Math.floor((Date.now() - d.getTime()) / 60_000);
+  if (min < 1) return "Just now";
+  if (min < 60) return `${min} min ago`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return hr === 1 ? "1 hr ago" : `${hr} hr ago`;
+  return formatTime(d);
+}
+
 router.get("/insights/overview", async (req, res) => {
   const ownerId = requireOwner(req, res);
   if (!ownerId) return;
@@ -94,7 +105,7 @@ router.get("/insights/overview", async (req, res) => {
       );
       return {
         id: `sig-${e.id}`,
-        time: formatTime(e.createdAt),
+        time: formatLiveTime(e.createdAt),
         event: mapped.event,
         detail: mapped.detail,
         tone: mapped.tone,

@@ -38,12 +38,17 @@ export function ComprehensionWidget({ context }: ComprehensionWidgetProps) {
   if (dismissed) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 bg-card border shadow-lg rounded-lg p-4 w-80 animate-in slide-in-from-bottom-5">
+    // Mobile: compact full-width bar hugging the bottom edge (a 320px floating
+    // box covered most of a phone's lower viewport). Desktop keeps the
+    // bottom-right float. Pages that render this widget carry extra bottom
+    // padding so the end of the content always scrolls clear of it.
+    <div className="fixed z-50 bg-card border shadow-lg animate-in slide-in-from-bottom-5 inset-x-3 bottom-3 rounded-xl p-4 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-80 sm:rounded-lg">
       <Button 
         variant="ghost" 
         size="icon" 
         className="absolute top-2 right-2 w-6 h-6"
         onClick={() => setDismissed(true)}
+        aria-label="Dismiss clarity rating"
       >
         <X className="w-4 h-4 text-muted-foreground" />
       </Button>
@@ -53,20 +58,21 @@ export function ComprehensionWidget({ context }: ComprehensionWidgetProps) {
           <h4 className="text-sm font-semibold mb-3 pr-6">
             {step === 'before' ? "How clear was this topic before reading?" : "How clear is this topic now?"}
           </h4>
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">Not clear</span>
-            <div className="flex gap-1">
-              {[1, 2, 3, 4, 5].map(num => (
-                <button
-                  key={num}
-                  onClick={() => handleScore(num)}
-                  className="w-8 h-8 rounded-full border flex items-center justify-center text-sm font-medium hover:bg-secondary hover:text-white hover:border-secondary transition-colors"
-                >
-                  {num}
-                </button>
-              ))}
-            </div>
-            <span className="text-xs text-muted-foreground">Very clear</span>
+          <div className="flex gap-1.5 justify-center">
+            {[1, 2, 3, 4, 5].map(num => (
+              <button
+                key={num}
+                onClick={() => handleScore(num)}
+                aria-label={`Rate ${num} of 5`}
+                className="w-9 h-9 rounded-full border flex items-center justify-center text-sm font-medium hover:bg-secondary hover:text-white hover:border-secondary transition-colors"
+              >
+                {num}
+              </button>
+            ))}
+          </div>
+          <div className="flex justify-between text-xs text-muted-foreground mt-1.5">
+            <span>Not clear</span>
+            <span>Very clear</span>
           </div>
         </>
       )}

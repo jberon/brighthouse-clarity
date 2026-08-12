@@ -54,7 +54,7 @@ export default function ContractPage() {
   if (simplifyPage) {
     const essentials = [...contract.values, ...contract.protections];
     return (
-      <div className="max-w-3xl mx-auto px-4 py-10 md:py-16 pb-24 animate-in fade-in duration-500">
+      <div className="max-w-3xl mx-auto px-4 py-10 md:py-16 pb-36 sm:pb-24 animate-in fade-in duration-500">
         <div className="mb-10">
           <h1 className="text-3xl md:text-4xl font-serif mb-4">My Contract in Plain English</h1>
           <p className="text-xl text-muted-foreground leading-relaxed">
@@ -106,7 +106,7 @@ export default function ContractPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 md:py-12 pb-24">
+    <div className="max-w-5xl mx-auto px-4 py-8 md:py-12 pb-36 sm:pb-24">
       <div className="mb-12">
         <h1 className="text-3xl md:text-4xl font-serif mb-4">My Contract in Plain English</h1>
         <p className="text-xl text-muted-foreground max-w-2xl">

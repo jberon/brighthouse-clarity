@@ -32,9 +32,9 @@ export default function TransitionPage() {
     return <div className="p-8 text-destructive">Failed to load the transition center.</div>;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 md:py-12 pb-24" data-testid="page-transition">
+    <div className="max-w-4xl mx-auto px-4 py-8 md:py-12 pb-36 sm:pb-24" data-testid="page-transition">
       {/* Hero */}
-      <div className="mb-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="mb-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <Badge variant="outline" className="text-info border-info/40 bg-info/5 whitespace-normal text-left h-auto py-1">
             <Landmark className="w-3.5 h-3.5 mr-1.5 shrink-0 inline-block" />
@@ -42,7 +42,7 @@ export default function TransitionPage() {
           </Badge>
         </div>
         <h1 className="text-3xl md:text-5xl font-serif leading-tight mb-4 break-words">{data.headline}</h1>
-        <p className="text-xl text-muted-foreground leading-relaxed max-w-3xl">{data.subheadline}</p>
+        <p className="text-xl text-foreground/75 leading-relaxed max-w-3xl">{data.subheadline}</p>
         <p className="text-xs text-muted-foreground mt-3">{data.asOfLabel}</p>
       </div>
 

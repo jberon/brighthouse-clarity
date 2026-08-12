@@ -413,10 +413,13 @@ function AdminConsole() {
                       {entry.passedValidation ? <CheckCircle2 className="w-3 h-3" aria-hidden="true" /> : <Flag className="w-3 h-3" aria-hidden="true" />}
                       {entry.passedValidation ? 'Passed checks' : 'Flagged'}
                     </Badge>
-                    <Badge variant="outline" className="capitalize shrink-0">Confidence: {entry.confidence}</Badge>
-                    <Badge variant="outline" className="font-mono text-xs break-all whitespace-normal text-left min-w-0 max-w-full">{entry.model}</Badge>
+                    {/* The confidence note is a full sentence from the API ("High — every
+                        statement…"): no `capitalize` (it Title-Cases Every Word) and no
+                        nowrap — let it wrap on phones instead of clipping at the edge. */}
+                    <Badge variant="outline" className="whitespace-normal text-left min-w-0 max-w-full">Confidence: {entry.confidence}</Badge>
+                    <Badge variant="outline" className="font-mono text-xs break-words whitespace-normal text-left min-w-0 max-w-full">{entry.model}</Badge>
                     {entry.entryHash && (
-                      <Badge variant="outline" className="font-mono text-xs break-all whitespace-normal text-left min-w-0 max-w-full" title={entry.entryHash}>
+                      <Badge variant="outline" className="font-mono text-xs break-words whitespace-normal text-left min-w-0 max-w-full" title={entry.entryHash}>
                         seal {entry.entryHash.slice(0, 10)}…
                       </Badge>
                     )}

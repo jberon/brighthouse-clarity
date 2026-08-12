@@ -1,5 +1,6 @@
 import {
   useGetInsightsOverview,
+  getGetInsightsOverviewQueryKey,
   useGetInsightsVoice,
   useListOpportunities,
   useGetInsightsFunnel,
@@ -11,7 +12,11 @@ import { Badge } from '@/components/ui/badge';
 import { Activity, TrendingUp, TrendingDown, Users, Zap, MessageSquare, ArrowRight } from 'lucide-react';
 
 export default function InsightsPage() {
-  const { data: overview, isLoading } = useGetInsightsOverview();
+  // Poll so the live-activity strip actually behaves like a live feed —
+  // new signals appear (and relative times refresh) without a reload.
+  const { data: overview, isLoading } = useGetInsightsOverview({
+    query: { queryKey: getGetInsightsOverviewQueryKey(), refetchInterval: 10000 },
+  });
   const { data: voice } = useGetInsightsVoice();
   const { data: opportunities } = useListOpportunities();
   const { data: funnel } = useGetInsightsFunnel();
@@ -24,20 +29,34 @@ export default function InsightsPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 bg-slate-50 min-h-screen pb-24">
-      {/* Live Signals Strip */}
-      <div className="mb-8 flex gap-4 overflow-x-auto pb-2 no-scrollbar">
-        <div className="shrink-0 flex items-center bg-foreground text-background px-4 py-2 rounded-full text-sm font-medium">
-          <Activity className="w-4 h-4 mr-2 animate-pulse text-secondary" />
-          Live Platform Signals
-        </div>
-        {overview.liveSignals.map(sig => (
-          <div key={sig.id} className="shrink-0 flex items-center bg-white border shadow-sm px-4 py-2 rounded-full text-sm">
-            <span className="font-medium mr-2">{sig.event}:</span>
-            <span className="text-muted-foreground">{sig.detail}</span>
-            <span className="text-xs ml-3 text-muted-foreground opacity-60">{sig.time}</span>
+      {/* Live Signals Strip — a read-only feed, deliberately styled as a
+          readout (flat chips, tone dots, relative times) rather than buttons.
+          The label is pinned outside the scroll area so context never scrolls
+          away with the chips. */}
+      <section className="mb-8" aria-label="Live activity feed">
+        <div className="flex items-center gap-3">
+          <div className="shrink-0 flex items-center bg-foreground text-background px-4 py-2 rounded-full text-sm font-medium">
+            <Activity className="w-4 h-4 mr-2 animate-pulse text-secondary" aria-hidden="true" />
+            Live activity
           </div>
-        ))}
-      </div>
+          <div className="flex-1 min-w-0 flex gap-3 overflow-x-auto pb-1 no-scrollbar">
+            {overview.liveSignals.map(sig => (
+              <div key={sig.id} className="shrink-0 flex items-center bg-muted/50 border border-border/60 px-4 py-2 rounded-full text-sm select-none">
+                <span
+                  className={`w-2 h-2 rounded-full mr-2 shrink-0 ${sig.tone === 'positive' ? 'bg-secondary' : sig.tone === 'negative' ? 'bg-warning' : 'bg-muted-foreground/40'}`}
+                  aria-hidden="true"
+                />
+                <span className="font-medium mr-2">{sig.event}:</span>
+                <span className="text-muted-foreground">{sig.detail}</span>
+                <span className="text-xs ml-3 text-muted-foreground/70 whitespace-nowrap">{sig.time}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground mt-2">
+          A live, read-only feed of what's happening in your synthetic world — it updates as you explore.
+        </p>
+      </section>
 
       <div className="mb-8">
         <h1 className="text-3xl md:text-4xl font-serif mb-3 break-words">{overview.headline.title}</h1>
@@ -83,12 +102,13 @@ export default function InsightsPage() {
                 {metric.trend === 'up' ? <TrendingUp className="w-4 h-4 text-secondary" aria-hidden="true" /> : <TrendingDown className="w-4 h-4 text-warning" aria-hidden="true" />}
               </div>
               <div className="text-3xl font-serif mb-1">{metric.value}</div>
-              <div className="text-sm flex justify-between items-center">
-                <span className={metric.tone === 'positive' ? 'text-secondary font-medium' : metric.tone === 'negative' ? 'text-warning font-medium' : 'text-muted-foreground'}>
-                  {metric.change}
-                </span>
-                <span className="text-xs text-muted-foreground">{metric.detail}</span>
+              {/* Delta on its own line, caption below — same stat-card anatomy as
+                  the advisor channel cards. Sharing one justify-between row made
+                  long pairs collide and short deltas wrap vertically on phones. */}
+              <div className={`text-sm font-medium mb-2 ${metric.tone === 'positive' ? 'text-secondary' : metric.tone === 'negative' ? 'text-warning' : 'text-muted-foreground'}`}>
+                {metric.change}
               </div>
+              <p className="text-sm text-muted-foreground">{metric.detail}</p>
             </CardContent>
           </Card>
         ))}

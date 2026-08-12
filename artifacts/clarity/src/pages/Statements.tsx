@@ -19,7 +19,7 @@ export default function StatementsPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 md:py-12 pb-24 flex flex-col md:flex-row gap-8">
+    <div className="max-w-6xl mx-auto px-4 py-8 md:py-12 pb-36 sm:pb-24 flex flex-col md:flex-row gap-8">
       {/* Sidebar List */}
       <div className="w-full md:w-80 shrink-0">
         <h1 className="text-2xl md:text-3xl font-serif mb-6">Statements</h1>

@@ -308,9 +308,12 @@ function MessageBubble({ message, precedingQuestion, onReveal }: { message: Chat
           )}
         </div>
         
+        {/* Only the "Grounded" label is uppercase — the confidence note is a
+            full sentence and must keep its natural casing. */}
         {!isUser && revealDone && message.confidence && !message.refused && (
-          <span className="text-xs uppercase tracking-wider text-muted-foreground mt-2 ml-2 font-medium flex items-center">
-            <ShieldCheck className="w-3 h-3 mr-1 opacity-70" /> Grounded • Confidence: {message.confidence}
+          <span className="text-xs text-muted-foreground mt-2 ml-2 font-medium flex items-center">
+            <ShieldCheck className="w-3 h-3 mr-1 opacity-70 shrink-0" />
+            <span><span className="uppercase tracking-wider">Grounded</span> • Confidence: {message.confidence}</span>
           </span>
         )}
       </div>

@@ -56,11 +56,14 @@ export default function DemoPage() {
             <h2 className="text-xl sm:text-2xl font-serif break-words">Step {currentStep.order}: {currentStep.title}</h2>
           </div>
           
-          <div className="p-8 flex-1 overflow-y-auto text-lg leading-relaxed">
-            <p className="mb-8">{currentStep.narration}</p>
+          {/* On phones the narration pane is height-capped so the step controls
+              stay inside the first viewport; on lg the card itself is fixed
+              height and flex-1 handles the internal scroll. */}
+          <div className="p-5 sm:p-8 flex-1 overflow-y-auto text-base sm:text-lg leading-relaxed max-h-[45vh] lg:max-h-none">
+            <p className="mb-5 sm:mb-8">{currentStep.narration}</p>
             
-            <div className="bg-muted/20 p-6 rounded-xl border border-border/50">
-              <h3 className="text-sm font-medium uppercase tracking-wider text-muted-foreground mb-4">Key Highlight to Point Out</h3>
+            <div className="bg-muted/20 p-4 sm:p-6 rounded-xl border border-border/50">
+              <h3 className="text-sm font-medium uppercase tracking-wider text-muted-foreground mb-3 sm:mb-4">Key Highlight to Point Out</h3>
               <p>{currentStep.highlight}</p>
             </div>
           </div>
