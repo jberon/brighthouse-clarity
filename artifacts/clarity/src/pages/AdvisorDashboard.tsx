@@ -193,6 +193,11 @@ export default function AdvisorDashboardPage() {
                       <span className="text-xs text-muted-foreground shrink-0">{q.date}</span>
                     </div>
                     <p className="text-sm text-muted-foreground italic break-words">"{q.question}"</p>
+                    {q.extraNote && (
+                      <p className="text-xs text-muted-foreground mt-1 break-words" data-testid={`text-question-note-${i}`}>
+                        Note from client: “{q.extraNote}”
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>

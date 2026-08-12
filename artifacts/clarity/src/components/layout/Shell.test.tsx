@@ -32,8 +32,20 @@ const advisorPersona = {
 const storeState = {
   activePersona: customerPersona as typeof customerPersona | typeof advisorPersona | null,
   simplifyPage: false,
+  // Empty array = personas query still loading (what Shell sees during a
+  // hard refresh before /personas resolves).
+  personas: [customerPersona] as (typeof customerPersona)[],
 };
 const setSimplifyPage = vi.fn();
+
+// wouter mock: lets tests set the current path and observe navigation.
+const setLocationSpy = vi.fn();
+const mockPath = { current: '/today' };
+
+vi.mock('wouter', () => ({
+  useLocation: () => [mockPath.current, setLocationSpy] as const,
+  Link: (props: Record<string, unknown>) => <a {...(props as object)} />,
+}));
 
 vi.mock('@/lib/store', () => ({
   useAppStore: () => ({
@@ -42,7 +54,7 @@ vi.mock('@/lib/store', () => ({
     setActivePersonaId: vi.fn(),
     simplifyPage: storeState.simplifyPage,
     setSimplifyPage,
-    personas: [storeState.activePersona].filter(Boolean),
+    personas: storeState.personas,
     authUser: { firstName: 'Demo', email: 'demo@example.com' },
     authLoading: false,
     login: vi.fn(),
@@ -57,6 +69,8 @@ describe('Shell easy-reading mode', () => {
     vi.clearAllMocks();
     storeState.activePersona = customerPersona;
     storeState.simplifyPage = false;
+    storeState.personas = [customerPersona];
+    mockPath.current = '/today';
     document.documentElement.classList.remove('easy-reading');
   });
 
@@ -97,5 +111,45 @@ describe('Shell easy-reading mode', () => {
 
     expect(document.documentElement.classList.contains('easy-reading')).toBe(false);
     expect(screen.queryByTestId('banner-simplified-view')).toBeNull();
+  });
+});
+
+/**
+ * The no-persona safety net: an authed session whose active persona is gone
+ * must be sent back to the persona picker — but ONLY after the personas list
+ * has loaded. Redirecting while the list is still empty would bounce every
+ * hard refresh / deep link to '/' before the persisted persona can resolve.
+ */
+describe('Shell no-persona safety net', () => {
+  beforeEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+    storeState.simplifyPage = false;
+    document.documentElement.classList.remove('easy-reading');
+  });
+
+  it('does NOT redirect while the personas list is still loading', () => {
+    storeState.activePersona = null;
+    storeState.personas = [];
+    mockPath.current = '/today';
+    render(<Shell>content</Shell>);
+    expect(screen.getByText('content')).toBeTruthy();
+    expect(setLocationSpy).not.toHaveBeenCalled();
+  });
+
+  it('redirects to the persona picker once personas load with no active persona', () => {
+    storeState.activePersona = null;
+    storeState.personas = [customerPersona];
+    mockPath.current = '/today';
+    render(<Shell>content</Shell>);
+    expect(setLocationSpy).toHaveBeenCalledWith('/');
+  });
+
+  it('never redirects away from the landing page itself', () => {
+    storeState.activePersona = null;
+    storeState.personas = [customerPersona];
+    mockPath.current = '/';
+    render(<Shell>content</Shell>);
+    expect(setLocationSpy).not.toHaveBeenCalled();
   });
 });

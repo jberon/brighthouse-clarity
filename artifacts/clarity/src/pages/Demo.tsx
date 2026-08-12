@@ -30,7 +30,9 @@ export default function DemoPage() {
         queryClient.invalidateQueries();
         toast({ title: "Your world has been reset", description: "Your private copy of the synthetic world is back to baseline — other accounts are untouched." });
         setCurrentStepIdx(0);
-        setActivePersonaId(null);
+        // Keep the presenter persona: reset restores the WORLD's data, not the
+        // viewer's seat. Nulling the persona here unmounted the entire header
+        // (menu, persona picker, simplify toggle) and stranded the session.
       }
     });
   };

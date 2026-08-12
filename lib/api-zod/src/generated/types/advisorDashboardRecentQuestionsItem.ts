@@ -12,4 +12,9 @@ export type AdvisorDashboardRecentQuestionsItem = {
   question: string;
   sentiment: string;
   date: string;
+  /**
+     * The customer's personal note sent with the question, shown so the advisor sees it without opening the brief.
+     * @nullable
+     */
+  extraNote?: string | null;
 };

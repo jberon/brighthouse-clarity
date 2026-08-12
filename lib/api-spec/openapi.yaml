@@ -2175,6 +2175,9 @@ components:
               question: { type: string }
               sentiment: { type: string }
               date: { type: string }
+              extraNote:
+                type: ["string", "null"]
+                description: The customer's personal note sent with the question, shown so the advisor sees it without opening the brief.
             required: [clientId, clientName, question, sentiment, date]
         meetings:
           type: array

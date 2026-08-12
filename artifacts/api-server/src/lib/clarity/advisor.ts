@@ -76,13 +76,23 @@ function scenarioTitle(row: ScenarioRow): string {
   return r?.title ?? row.scenarioTypeId;
 }
 
-function lastUserQuestions(conversations: ConversationRow[]): { question: string; date: string }[] {
-  const out: { question: string; date: string }[] = [];
+function lastUserQuestions(
+  conversations: ConversationRow[],
+): { question: string; date: string; answerId: string | null }[] {
+  const out: { question: string; date: string; answerId: string | null }[] = [];
   for (const conv of conversations) {
     const msgs = (conv.messages as ChatMessage[]) ?? [];
-    for (const m of msgs) {
+    for (let i = 0; i < msgs.length; i++) {
+      const m = msgs[i];
       if (m.role === "user") {
-        out.push({ question: m.content, date: m.createdAt.slice(0, 10) });
+        // The assistant reply that follows the question — handoffs store its
+        // id as sourceMessageId, giving an exact join key for notes.
+        const next = msgs[i + 1];
+        out.push({
+          question: m.content,
+          date: m.createdAt.slice(0, 10),
+          answerId: next && next.role === "assistant" ? next.id : null,
+        });
       }
     }
   }
@@ -449,13 +459,23 @@ export function buildAdvisorDashboard(state: AdvisorLiveState) {
       },
     ],
     recentQuestions: [
-      ...lindaQuestions.map((q) => ({
-        clientId: CUSTOMER_ID,
-        clientName: "Linda Walker",
-        question: q.question,
-        sentiment: "Seeking reassurance",
-        date: q.date,
-      })),
+      ...lindaQuestions.map((q) => {
+        // Surface the customer's personal note next to the question — the
+        // note lives on the handoff row, joined by sourceMessageId (the
+        // assistant reply the handoff was created from) so two identically
+        // worded questions can never borrow each other's notes.
+        const handoff = q.answerId
+          ? state.handoffs.find((h) => h.sourceMessageId === q.answerId)
+          : undefined;
+        return {
+          clientId: CUSTOMER_ID,
+          clientName: "Linda Walker",
+          question: q.question,
+          sentiment: "Seeking reassurance",
+          date: q.date,
+          extraNote: (handoff?.data as { extraNote?: string | null } | undefined)?.extraNote ?? null,
+        };
+      }),
       {
         clientId: "harold-simmons",
         clientName: "Harold Simmons",

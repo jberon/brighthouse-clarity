@@ -11,3 +11,5 @@
 - [Browser console log triage](console-log-triage.md) — console logs accumulate across merges/codegen; timestamp-check errors against those windows before treating them as live bugs.
 - [Mobile right-edge clipping triage](mobile-clipping-triage.md) — clipped text with no scrollbar = intrinsic width under overflow-hidden; fix with min-w-0 + wrapping shadcn Buttons; break-words not break-all for values.
 - [Validation workflows vs configureWorkflow](validation-workflows.md) — test-* suites are validation commands; use setValidationCommand, not configureWorkflow; 10-workflow cap includes artifact services.
+- [Stranded-session cascade](stranded-session-cascade.md) — clearing persona/session state without navigating unmounts all chrome; later e2e "missing element" failures cascade — check the header first.
+- [Identity keys for display joins](identity-joins.md) — never join UI data by text equality (identical questions borrowed each other's notes); use the stored id the write flow already keeps.

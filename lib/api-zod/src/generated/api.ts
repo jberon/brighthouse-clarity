@@ -1339,7 +1339,8 @@ export const GetAdvisorDashboardResponse = zod.object({
   "clientName": zod.string(),
   "question": zod.string(),
   "sentiment": zod.string(),
-  "date": zod.string()
+  "date": zod.string(),
+  "extraNote": zod.string().nullish().describe('The customer\'s personal note sent with the question, shown so the advisor sees it without opening the brief.')
 })),
   "meetings": zod.array(zod.object({
   "clientId": zod.string(),

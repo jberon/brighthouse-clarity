@@ -22,7 +22,7 @@ interface ShellProps {
 
 export function Shell({ children }: ShellProps) {
   const { activePersona, simplifyPage, setSimplifyPage, personas, setActivePersonaId, authUser, logout } = useAppStore();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   // Controlled so the sheet closes when a nav link is tapped.
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -34,12 +34,18 @@ export function Shell({ children }: ShellProps) {
     return () => document.documentElement.classList.remove('easy-reading');
   }, [easyReading]);
 
+  // Safety net: an authed session with no active persona renders no header —
+  // no menu, no persona picker, no way out. If any code path clears the
+  // persona while off the landing page, send the user back to the picker
+  // instead of stranding them in a chromeless app.
   useEffect(() => {
-    if (!activePersona) {
-      // Allow users to stay on landing page
-      // setLocation('/');
+    // Only redirect once the personas list has actually loaded — on a hard
+    // refresh the query briefly resolves to [] and activePersona is null even
+    // for a valid persisted session; redirecting then would break deep links.
+    if (personas.length > 0 && !activePersona && location !== '/') {
+      setLocation('/');
     }
-  }, [activePersona, setLocation]);
+  }, [personas.length, activePersona, location, setLocation]);
 
   if (!activePersona) {
     return <>{children}</>;

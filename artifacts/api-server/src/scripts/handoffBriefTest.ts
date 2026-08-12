@@ -27,6 +27,7 @@ import {
   interactionEventsTable,
 } from "@workspace/db";
 import conversationsRouter from "../routes/conversations";
+import { buildAdvisorDashboard } from "../lib/clarity/advisor";
 import { deleteAnchor } from "../lib/clarity/anchorStore";
 
 const OWNER = `handoff-brief-test-${Date.now()}`;
@@ -195,6 +196,69 @@ async function main() {
       "stored brief keeps the note verbatim",
       !!storedWithNote?.summary?.includes(`Her note: "${NOTE}"`),
       String(storedWithNote?.summary),
+    );
+
+    // ---- 5. Dashboard note association is exact for identical questions ----
+    // Two handoffs with the SAME question text but different notes must each
+    // keep their own note on the advisor dashboard (join is by
+    // sourceMessageId, not question text).
+    const Q_DUP = "Can I change my beneficiary before the ownership transfer?";
+    const NOTE_A = "First ask — leave a voicemail if I miss you.";
+    const NOTE_B = "Second ask — email is better this week.";
+
+    const askAndHandoff = async (note: string) => {
+      const r = await fetch(`${base}/conversations/${conv.id}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: Q_DUP }),
+      });
+      const m = (await r.json()) as { assistantMessage: { id: string } };
+      const rh2 = await fetch(`${base}/customers/${CUSTOMER}/handoffs`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: Q_DUP,
+          kind: "service_case",
+          consent: true,
+          extraNote: note,
+          sourceMessageId: m.assistantMessage.id,
+        }),
+      });
+      check(`duplicate-question handoff created (${note.slice(0, 9)}…)`, rh2.status === 201, `got ${rh2.status}`);
+    };
+    await askAndHandoff(NOTE_A);
+    await askAndHandoff(NOTE_B);
+
+    const convRows = await db
+      .select()
+      .from(conversationsTable)
+      .where(eq(conversationsTable.ownerId, OWNER));
+    const handoffRows = await db
+      .select()
+      .from(handoffsTable)
+      .where(eq(handoffsTable.ownerId, OWNER));
+    const dashboard = buildAdvisorDashboard({
+      requests: [],
+      scenarios: [],
+      conversations: convRows,
+      handoffs: handoffRows,
+      events: [],
+      comprehension: [],
+      sharedExplainers: [],
+    });
+    const dupRows = (
+      dashboard.recentQuestions as { question: string; extraNote?: string | null }[]
+    ).filter((r) => r.question === Q_DUP);
+    check("dashboard lists both identical questions", dupRows.length === 2, `got ${dupRows.length}`);
+    check(
+      "newest duplicate keeps ITS note (not the other's)",
+      dupRows[0]?.extraNote === NOTE_B,
+      String(dupRows[0]?.extraNote),
+    );
+    check(
+      "older duplicate keeps ITS note (not the other's)",
+      dupRows[1]?.extraNote === NOTE_A,
+      String(dupRows[1]?.extraNote),
     );
   } finally {
     server.close();
