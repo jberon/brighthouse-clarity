@@ -248,3 +248,17 @@
     margin-top: 2.75rem;
   }
 }
+
+@layer utilities {
+  /* Hide scrollbar chrome while keeping scrollability (header nav strip).
+     Shell.tsx already referenced this class, but it was never defined — on
+     browsers with classic (non-overlay) scrollbars a chunky bar appeared
+     under the nav. */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
