@@ -1,68 +1,182 @@
-# Brighthouse Clarity
+<p align="center">
+  <img src="artifacts/clarity/public/og-image.jpg" alt="Brighthouse Clarity — Know what you have. Know what changed. Know what to do next." width="100%" />
+</p>
 
-**Know what you have. Know what changed. Know what to do next.**
+<h1 align="center">Brighthouse Clarity</h1>
 
-Brighthouse Clarity is a working prototype of a layer that helps annuity owners understand their contracts and act on them. It also gives their advisors and the company the context to help.
+<p align="center">
+  <strong>A working prototype of the layer between an annuity contract and the person who owns it.</strong><br/>
+  It turns 90 pages of contract language into three answers: what you have, what changed, and what to do next.
+</p>
 
-**[Open the live demo →](https://brighthouse-demo.replit.app)**  
-No sign-up needed. Choose **Explore the demo** to get your own private copy of the demo, which you can reset at any time.
+<p align="center">
+  <a href="https://brighthouse-demo.replit.app"><img alt="Live demo" src="https://img.shields.io/badge/Live_demo-brighthouse--demo.replit.app-0A182E?style=for-the-badge&labelColor=C9A45C"></a>
+</p>
+<p align="center">
+  <img alt="Synthetic data only" src="https://img.shields.io/badge/data-100%25_synthetic-C9A45C">
+  <img alt="Educational, not advice" src="https://img.shields.io/badge/guidance-educational%2C_never_advice-0A182E">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6">
+  <img alt="Web and mobile" src="https://img.shields.io/badge/web_%2B_mobile-responsive-1F6F5C">
+</p>
 
-> **Independent concept demonstration. Synthetic data only.**  
-> This project is not affiliated with, endorsed by, or built for Brighthouse Financial. Every customer, contract, number, and metric in it is fictional. Nothing in the product is financial advice. It explains and cites the documents, and it never recommends what to do.
+> [!IMPORTANT]
+> **Independent concept demonstration. Synthetic data only.** This project is not affiliated with, endorsed by, or built for Brighthouse Financial. Every customer, contract, number, and metric is fictional. The product explains and cites documents. It never recommends what to do.
 
 ---
 
-## The problem
+## Why this exists
 
-Annuities are among the most consequential and least understood products people own. A customer receives a 90-page contract, quarterly statements full of riders and fees, and, during an acquisition, letters about a company change they can't decode. When confused, they call. The call center explains the same things again, advisors find out last, and nobody can measure whether anyone understood.
+Annuities are among the most consequential financial products people own, and among the least understood.
 
-## What the demo shows
+A typical owner has a contract they've never read, quarterly statements full of riders and fees, and, during an ownership change, letters about something they can't decode. When people are confused, they call. The service rep explains it again, the advisor finds out last, and nobody can measure whether anyone understood.
 
-The demo is one fictional world seen from four seats. Use the menu to switch between them. When one person acts, the other seats see it.
+**Clarity treats understanding as the product.** Each answer is grounded in the owner's own documents and cites them. Each action can be finished without a phone call. Each signal reaches the advisor and the company while there's still time to act on it.
 
-| Seat | Who | What they get |
-|---|---|---|
-| **Customer** | Linda Walker, 68, annuity owner | A plain-English **Today** view, her contract told as a story, statement explainers that show what changed and why, a scenario studio ("what would my family receive?"), guided service requests with tracking, and an assistant that answers only from her own documents and cites the page. |
-| **Advisor** | Robert Chen, Linda's financial professional | A ranked list of clients who are confused or stuck, so he can call before they call the 800 line, plus scenarios his clients shared with him and summaries for handing a conversation to another person. |
-| **Executive** | Maya Torres, customer-experience leadership | Comprehension measured as a leading indicator, friction and repeat-contact signals, a ranked queue of improvements with an owner for each, and a live feed of activity in the demo. |
-| **Governance** | Compliance and risk | Every assistant answer is logged with its citations and validation checks. The audit trail is tamper-evident, and the evidence pack can be downloaded. |
+## Try it in 60 seconds
 
-**Try this:** as Linda, start the beneficiary update. Then switch to Robert and Maya. The completed request appears in the advisor's book, the executive metrics, and the audit trail.
+1. Open **[the live demo](https://brighthouse-demo.replit.app)** and choose **Explore the demo**. You don't need to sign up, and you get your own private copy of the demo.
+2. As **Linda**, the customer, read *Today*. It tells her in one sentence that her savings are protected and explains why.
+3. Act on the one thing that needs her attention: **add a backup beneficiary**.
+4. Use the menu to switch to **Robert**, her advisor, then **Maya**, the executive, and then **Governance**. Linda's action appears in his client book, in the experience metrics, and in the audit trail.
+
+That's the core idea. **One action from the customer reaches every seat in the company.**
+
+---
+
+## One world, four seats
+
+### The customer: Linda Walker, 68
+
+Plain-English status, the contract told as a story, statements that explain what moved and why, "what if" scenarios, guided service requests, and an assistant that cites the page it's quoting.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/today.jpg" alt="Today — a one-sentence answer to 'am I okay?'"/><br/><sub><b>Today.</b> A one-sentence answer to "Am I okay?", followed by the one thing that needs attention.</sub></td>
+    <td width="50%"><img src="docs/images/contract.jpg" alt="My Contract in Plain English — the contract as a timeline"/><br/><sub><b>My contract.</b> The contract told as a story from purchase to today, with every figure cited.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/statements.jpg" alt="Statement explainers — the index fell, your value didn't"/><br/><sub><b>Statements.</b> "The index fell this quarter. Your value didn't." Each statement shows what changed and why.</sub></td>
+    <td width="50%"><img src="docs/images/explore.jpg" alt="Scenario studio — what happens if?"/><br/><sub><b>What happens if?</b> Calculated estimates for market drops, withdrawals, and beneficiaries. They're educational, not recommendations.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/images/assistant.jpg" alt="Document assistant — cited, grounded answers"/><br/><sub><b>Document assistant.</b> It answers only from Linda's own documents, shows the contract section and page for each claim, declines requests for advice, and offers to connect her with a person who receives a summary of the conversation so far.</sub></td>
+  </tr>
+</table>
+
+### The advisor: Robert Chen
+
+<img src="docs/images/advisor.jpg" alt="Advisor workspace — attention queue and live client activity"/>
+
+An attention queue ranked by **who's confused right now**, so Robert can call before the client calls the 800 line. It also shows the scenarios clients chose to share with him and a live feed of what they're reading. When a client is handed off, the next person already knows what the client has read, tried, and asked.
+
+### The executive: Maya Torres
+
+<img src="docs/images/insights.jpg" alt="Executive insights — comprehension as the leading indicator"/>
+
+**Comprehension as a leading indicator.** Short clarity ratings taken before and after reading become a metric. Friction, repeat contacts, and the outcome of each handoff show up in one place. Every metric leads to a ranked **action queue** with an owner and a next step. A small *measured, not modeled* section shows real usage of the prototype, kept separate from the simulated figures.
+
+### Governance
+
+<img src="docs/images/governance.jpg" alt="Governance and oversight — audit trail, AI answers, evidence pack"/>
+
+Every number traces back to a rule, every AI answer to its cited sources and validation checks, and every change to a tamper-evident audit trail. Compliance can download the whole record as an **evidence pack**.
+
+### Built for the phone, too
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/images/mobile-today.jpg" alt="Today on mobile"/></td>
+    <td width="33%"><img src="docs/images/mobile-statements.jpg" alt="Statements on mobile"/></td>
+    <td width="33%"><img src="docs/images/mobile-insights.jpg" alt="Insights on mobile"/></td>
+  </tr>
+</table>
+
+Every page works at phone width. A **Simplify page** switch rewrites the content for easier reading, with shorter sentences and only the essentials. A companion native app is included in [`artifacts/clarity-mobile`](artifacts/clarity-mobile).
+
+---
 
 ## Design principles
 
-- **Explain, don't advise.** The assistant refuses requests for advice and offers to connect the customer with a person. Every answer cites the source document and section.
-- **AI inside guardrails.** A generative model writes the answers. It only sees the customer's own documents, its citations are checked, and its output is scanned for advice language. If any check fails, the assistant falls back to a fixed, pre-written answer. Every answer and every refusal is logged.
-- **The context travels with the customer.** When Linda hands off to a person, they receive a summary of what she has already read, run, and asked, so she doesn't have to explain it again.
-- **Measure understanding, not just activity.** Short clarity ratings taken before and after reading turn comprehension into a metric that executives can act on.
-
-## What's in this repository
-
-| Folder | What it is |
+| Principle | What it means in the product |
 |---|---|
-| `artifacts/clarity` | The web app (React + Vite) |
-| `artifacts/api-server` | The API and the synthetic world: personas, contract facts, scenario engine, assistant, audit trail (Express + PostgreSQL) |
-| `artifacts/clarity-mobile` | A companion phone app (Expo / React Native) |
-| `artifacts/clarity-pitch` | An executive slide deck about the concept |
-| `lib/api-spec` | The OpenAPI contract that the client and server code are generated from |
-| `lib/db` | Database schema (Drizzle ORM) |
-| `docs/research` | Discovery and validation notes: assumptions, interview guides, risks, measurement, pilot plan |
+| **Explain, never advise** | The assistant refuses requests for advice before any AI model sees the question, and offers to connect the customer with a person. Text throughout the product describes and cites. It never tells the customer what they should do. |
+| **AI inside guardrails** | A generative model writes the answers inside four checks: it screens for requests for advice, limits the model to the customer's own documents, confirms each citation exists, and scans the answer for advice language. The diagram below shows the order. If any check fails, the assistant uses a fixed, pre-written answer that cites its source. |
+| **Show the source** | Every claim links to a document, section, and page. If the product can't cite a claim, it doesn't make it. |
+| **Context travels with the customer** | When a customer hands off to a person, that person receives a summary of what the customer read, ran, and asked, so the customer doesn't have to explain again. |
+| **Measure understanding, not clicks** | Clarity ratings before and after reading turn comprehension into a number that the company can track and improve. |
+| **Honest data** | Simulated figures are labeled as simulated. Real usage of the prototype is counted separately and is never mixed into the simulated figures. |
 
-## Running it locally
+## How the assistant stays inside the lines
 
-Requirements: Node.js 24, pnpm, and a PostgreSQL database.
+```mermaid
+flowchart LR
+    Q([Customer question]) --> A{Asks for<br/>advice?}
+    A -- yes --> R[Decline + offer a human<br/>with a handoff summary]
+    A -- no --> B[Find passages in the<br/>customer's own documents]
+    B --> C[Model drafts an answer<br/>using only those passages]
+    C --> D{Citations exist?<br/>No advice language?}
+    D -- pass --> E([Cited answer])
+    D -- fail --> F([Pre-written cited answer])
+    R & E & F --> L[(Audit trail:<br/>question, sources, checks)]
+```
+
+## How it fits together
+
+```mermaid
+flowchart TB
+    subgraph Clients
+      W[Web app<br/>React + Vite]
+      M[Phone app<br/>Expo / React Native]
+    end
+    subgraph API[API server · Express]
+      S[Synthetic world<br/>contracts, personas, statements]
+      E[Scenario engine<br/>calculated, no AI]
+      AS[Grounded assistant]
+      AU[Audit + evidence]
+    end
+    W & M -->|generated typed client| API
+    API --> DB[(PostgreSQL<br/>a separate world per visitor)]
+    SPEC[[OpenAPI contract]] -.generates.-> W
+    SPEC -.generates.-> API
+```
+
+- **One contract drives both sides.** The client hooks and the server's response checks are generated from a single OpenAPI file, so the two sides can't drift apart without failing the build.
+- **Every visitor gets an isolated world.** Each guest session gets its own copy of the synthetic data. Visitors can act, reset, and start over without affecting anyone else.
+- **All synthetic facts live in one place.** Every number in the story comes from one file, so the contract, the statements, the scenarios, and the metrics never contradict each other.
+
+## Repository map
+
+| Path | What's there |
+|---|---|
+| [`artifacts/clarity`](artifacts/clarity) | The web app |
+| [`artifacts/api-server`](artifacts/api-server) | The API, the synthetic world, the scenario engine, the assistant, and the audit trail |
+| [`artifacts/clarity-mobile`](artifacts/clarity-mobile) | The companion phone app |
+| [`artifacts/clarity-pitch`](artifacts/clarity-pitch) | An executive slide deck about the concept |
+| [`lib/api-spec`](lib/api-spec) | The OpenAPI contract, the single source of truth for the API |
+| [`lib/db`](lib/db) | Database schema (Drizzle ORM) |
+| [`docs/research`](docs/research) | Discovery and validation material: [assumption map](docs/research/assumption-map.md), [interview guides](docs/research/interview-guides.md), [measurement plan](docs/research/measurement-plan.md), [pilot design](docs/research/pilot-design.md), [risk register](docs/research/risk-register.md) |
+
+## Run it yourself
+
+**Requirements:** Node.js 24, pnpm, and a PostgreSQL database.
 
 ```bash
 pnpm install
+
 export DATABASE_URL=postgres://...
-export AI_INTEGRATIONS_OPENAI_BASE_URL=...    # any OpenAI-compatible endpoint
+export AI_INTEGRATIONS_OPENAI_BASE_URL=...   # any OpenAI-compatible endpoint
 export AI_INTEGRATIONS_OPENAI_API_KEY=...
 export SESSION_SECRET=...
-pnpm --filter @workspace/db run push          # create tables
-pnpm --filter @workspace/api-server run dev   # API on $PORT, mounted at /api
-pnpm --filter @workspace/clarity run dev      # web app
+
+pnpm --filter @workspace/db run push           # create tables
+pnpm --filter @workspace/api-server run dev    # API, served under /api
+pnpm --filter @workspace/clarity run dev       # web app
 ```
 
-The synthetic world seeds itself the first time someone signs in. If a model call fails or doesn't pass the checks, the assistant uses the fixed, pre-written answers instead.
+The synthetic world seeds itself on first visit. If the model is unavailable, the assistant uses its fixed, pre-written answers, so the demo still works.
 
-Built on [Replit](https://replit.com).
+**Built with** TypeScript · React · Vite · TanStack Query · Express · PostgreSQL · Drizzle · Orval · Zod · Expo. Developed on [Replit](https://replit.com).
+
+---
+
+<p align="center"><sub>Independent concept demonstration · Synthetic data only · Not affiliated with Brighthouse Financial · Not financial advice</sub></p>
