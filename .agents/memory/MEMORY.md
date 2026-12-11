@@ -3,7 +3,6 @@
 - [OpenAPI codegen zod version trap](openapi-orval-zod.md) — orval emits zod-v4-only `.int()` for `type: integer`; this zod-3 workspace must use `type: number` in specs.
 - [TS project references stale declarations](ts-project-references.md) — after editing a composite lib (e.g. lib/db schema), rebuild it with `tsc --build` or dependents typecheck against stale dist `.d.ts`.
 - [Clarity demo conventions](clarity-conventions.md) — synthetic-world rules that keep the Brighthouse Clarity prototype coherent (single source of numbers, no-watch API server, educational-only copy).
-- [Brighthouse business facts](brighthouse-business.md) — real product lineup (Shield Level II, SecureKey, FlexChoice, SmartCare), independent-only distribution, FY25 $10.3B sales, pending Aquarian deal (Aug 2026).
 - [Backslash open redirect](url-backslash-open-redirect.md) — `new URL()` turns `/\evil.example` into `https://evil.example/`; returnTo checks must reject `\` and control chars, or redirect with the relative path.
 - [Mobile guest auth uses bearer token](mobile-guest-auth.md) — cross-origin Expo clients can't use the SameSite=Lax cookie; guest endpoint returns the sid as a bearer token, and each guest session is an isolated world.
 - [React types must come from the catalog](react-types-catalog.md) — every package uses `catalog:`, and the catalog's @types/react minor must match the runtime react minor (Expo enforces it).
