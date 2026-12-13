@@ -13,7 +13,7 @@ export default function Slide3Customer() {
           Linda is fine. She just doesn&rsquo;t know it.
         </h2>
         <p className="mt-[4vh] font-body text-[2vw] leading-[1.5] text-primary">
-          Linda Walker, 68. Retired teacher, widowed, one daughter. Her index
+          Linda Walker, 67. Retired teacher, widowed, one daughter. Her index
           is down since her outcome period began — and today her 10% shield
           absorbs every point of it.
         </p>

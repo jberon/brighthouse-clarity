@@ -159,7 +159,7 @@ function PublicFrontDoor() {
             <SurfaceCard
               icon={<ShieldCheck className="w-6 h-6" />}
               title="For the customer"
-              who="Linda Walker, 58 — Shield Level annuity owner"
+              who="Linda Walker, 67 — Shield Level annuity owner"
               text='Opens to one sentence: "You are okay, and here is why." Statement moments explained before the mail arrives, a shield meter instead of a footnote, scenarios she can try safely, and actions she can actually finish online.'
             />
             <SurfaceCard
