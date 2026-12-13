@@ -36,6 +36,11 @@ A typical owner has a contract they've never read, quarterly statements full of 
 
 ## Try it in 60 seconds
 
+<p align="center">
+  <img src="docs/images/walkthrough.gif" alt="Walkthrough of the live demo, screen by screen: the customer's Today page, her contract and statements, a what-if scenario, the assistant declining advice and then answering with citations, and the advisor, executive and governance views" width="800"/>
+</p>
+<p align="center"><sub>A 34-second walkthrough of the live demo, captured screen by screen. Linda asks the assistant two questions. Her advisor sees the one it declined, and the audit trail records both.</sub></p>
+
 1. Open **[the live demo](https://brighthouse-demo.replit.app)** and choose **Explore the demo**. You don't need to sign up, and you get your own private copy of the demo.
 2. As **Linda**, the customer, read *Today*. It tells her in one sentence that her savings are protected and explains why.
 3. Act on the one thing that needs her attention: **add a backup beneficiary**.
@@ -47,7 +52,7 @@ That's the core idea. **One action from the customer reaches every seat in the c
 
 ## One world, four seats
 
-### The customer: Linda Walker, 68
+### The customer: Linda Walker, 67
 
 Plain-English status, the contract told as a story, statements that explain what moved and why, "what if" scenarios, guided service requests, and an assistant that cites the page it's quoting.
 
