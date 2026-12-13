@@ -22,6 +22,8 @@
 > [!IMPORTANT]
 > **Independent concept demonstration. Synthetic data only.** This project is not affiliated with, endorsed by, or built for Brighthouse Financial. Every customer, contract, number, and metric is fictional. The product explains and cites documents. It never recommends what to do.
 
+Built by [Josh Beron](https://github.com/jberon) by directing AI coding agents. The brief and the process are under [How this was built](#how-this-was-built).
+
 ---
 
 ## Why this exists
@@ -154,7 +156,18 @@ flowchart TB
 | [`artifacts/clarity-pitch`](artifacts/clarity-pitch) | An executive slide deck about the concept |
 | [`lib/api-spec`](lib/api-spec) | The OpenAPI contract, the single source of truth for the API |
 | [`lib/db`](lib/db) | Database schema (Drizzle ORM) |
+| [`docs/original-brief.md`](docs/original-brief.md) | The brief the build started from, word for word |
 | [`docs/research`](docs/research) | Discovery and validation material: [assumption map](docs/research/assumption-map.md), [interview guides](docs/research/interview-guides.md), [measurement plan](docs/research/measurement-plan.md), [pilot design](docs/research/pilot-design.md), [risk register](docs/research/risk-register.md) |
+
+## How this was built
+
+I'm an AI product leader, not a software engineer. I wrote the brief and made the product calls, and AI coding agents wrote the code.
+
+- **The brief.** [`docs/original-brief.md`](docs/original-brief.md) is the brief I gave the agent, word for word. In about 4,100 words it sets the personas, the rule that the product explains and never advises, the rule that a language model never calculates a contract value, and the conditions under which an AI answer must fail validation.
+- **The build.** Replit Agent built the product from that brief in August 2026. It departed from the brief in places: I suggested Next.js and Prisma, and it built on React, Vite, Express and Drizzle. Claude helped with a later cleanup of the repository. Both appear in the commit history.
+- **The review loop.** I used each build myself on a computer and a phone, and sent screenshots back to the agent when something was off.
+- **The checks.** Eight scripted server checks cover the tamper-evident audit trail, the evidence pack, the admin gate, advisor signals, reminders, the Simplify mode and handoffs. UI tests cover the assistant and the app shell. The web client and the server are generated from one OpenAPI contract, so they can't drift apart without failing the build.
+- **What isn't proven.** Nothing here has been validated with real customers. [`docs/research`](docs/research) says so plainly and sets out the assumptions, the cheapest test for each, and a pilot with kill criteria.
 
 ## Run it yourself
 

@@ -1,3 +1,11 @@
+# The original brief
+
+This is the brief I gave the AI coding agent to build this project, word for word. I pasted it in on August 6, 2026. Only the layout has been converted to Markdown so that it reads cleanly here. No words were changed.
+
+For what came of it, see [How this was built](../README.md#how-this-was-built).
+
+---
+
 You are an elite multidisciplinary product team operating at the intersection of:
 
 - Apple-level consumer product design
@@ -24,9 +32,7 @@ It is a personalized understanding-and-action layer for Brighthouse Financial cu
 
 The product should take one of the most complicated and emotionally important financial relationships in a customer’s life and make it feel calm, understandable, trustworthy and effortless.
 
-==================================================
-1. PRODUCT VISION
-==================================================
+## 1. PRODUCT VISION
 
 Brighthouse Financial sells annuities and life-insurance products intended to help customers protect accumulated wealth, generate retirement income and provide financial protection.
 
@@ -63,9 +69,7 @@ The customer should leave feeling:
 
 The experience should never make the customer feel unintelligent for not understanding insurance language.
 
-==================================================
-2. THE PRODUCT THESIS
-==================================================
+## 2. THE PRODUCT THESIS
 
 Most financial portals display data.
 
@@ -87,26 +91,24 @@ The product must translate complex contract information into a simple personal n
 
 Use progressive disclosure:
 
-Level 1:
+Level 1:\
 What matters right now.
 
-Level 2:
+Level 2:\
 Why it matters.
 
-Level 3:
+Level 3:\
 The contract mechanics, source documents and calculations.
 
 Never force customers into Level 3 merely to understand whether they are okay.
 
-==================================================
-3. PRIMARY PERSONAS
-==================================================
+## 3. PRIMARY PERSONAS
 
 PERSONA A: LINDA — THE RETIREE
 
 - Age: 67
 - Recently retired
-- Invested $400,000 in a Shield Level annuity
+- Invested \$400,000 in a Shield Level annuity
 - Is financially responsible but does not understand annuity terminology
 - Checks her account whenever the stock market declines
 - Is worried about running out of money
@@ -170,22 +172,18 @@ Her central question:
 
 “What happened before this customer reached me?”
 
-==================================================
-4. CORE EXPERIENCE
-==================================================
+## 4. CORE EXPERIENCE
 
 Build a polished, responsive web application with two connected modes:
 
-A. Customer Experience
+A. Customer Experience\
 B. Advisor/Service Experience
 
 Use synthetic demonstration data only.
 
 The initial prototype should focus primarily on a fictional Shield Level annuity customer while supporting additional product types through the data model.
 
---------------------------------------------------
-A. CUSTOMER HOME: “TODAY”
---------------------------------------------------
+### A. CUSTOMER HOME: “TODAY”
 
 The first screen must not look like a brokerage dashboard.
 
@@ -230,9 +228,7 @@ Clearly distinguish:
 
 Never present these as interchangeable.
 
---------------------------------------------------
-B. “MY CONTRACT IN PLAIN ENGLISH”
---------------------------------------------------
+### B. “MY CONTRACT IN PLAIN ENGLISH”
 
 Create a visual contract story.
 
@@ -256,7 +252,7 @@ Use a scrollable visual timeline instead of dense paragraphs.
 
 Example stages:
 
-1. You invested $400,000.
+1. You invested \$400,000.
 2. You selected an S&P 500-linked strategy.
 3. Brighthouse protects the first 10% of index losses during this outcome period.
 4. Your growth is limited by the contract’s current cap.
@@ -271,9 +267,7 @@ Every explanation must include:
 
 The third item links to a simulated source document and exact page or section.
 
---------------------------------------------------
-C. EXPLAIN MY STATEMENT
---------------------------------------------------
+### C. EXPLAIN MY STATEMENT
 
 Allow the user to select or upload a simulated quarterly statement.
 
@@ -287,9 +281,9 @@ Transform the statement into a short, structured explanation:
 
 Example:
 
-“Your contract value increased by $8,420 this quarter.
+“Your contract value increased by \$8,420 this quarter.
 
-Most of the change came from positive index performance in your large-cap strategy. Your income base stayed at $468,000 because it is calculated separately from your contract value.
+Most of the change came from positive index performance in your large-cap strategy. Your income base stayed at \$468,000 because it is calculated separately from your contract value.
 
 You do not need to take action.”
 
@@ -299,16 +293,14 @@ Include an interactive before-and-after statement comparison.
 
 Highlight unfamiliar terms directly within the statement and show plain-language definitions on click.
 
---------------------------------------------------
-D. SAFE “WHAT HAPPENS IF?” EXPLORER
---------------------------------------------------
+### D. SAFE “WHAT HAPPENS IF?” EXPLORER
 
 Build a scenario explorer for education, not recommendation.
 
 Supported questions:
 
-- What happens if I withdraw $10,000?
-- What happens if I withdraw $50,000?
+- What happens if I withdraw \$10,000?
+- What happens if I withdraw \$50,000?
 - What happens if I begin income at age 62?
 - What happens if I begin income at age 65?
 - What happens if the index finishes down 8%?
@@ -337,17 +329,15 @@ Use language such as:
 
 Never use:
 
-“You should withdraw.”
-“This is the best option.”
+“You should withdraw.”\
+“This is the best option.”\
 “This guarantees a better outcome.”
 
 All scenario results must be clearly labeled as educational estimates.
 
 Provide an “Ask my financial professional about this” button that creates a concise, structured meeting question.
 
---------------------------------------------------
-E. THE ACTION CONCIERGE
---------------------------------------------------
+### E. THE ACTION CONCIERGE
 
 This is a crucial differentiator.
 
@@ -396,11 +386,11 @@ Instead:
 
 Example status tracker:
 
-Request received
-→ Identity confirmed
-→ Document review
-→ Additional signature needed
-→ Processing
+Request received\
+→ Identity confirmed\
+→ Document review\
+→ Additional signature needed\
+→ Processing\
 → Completed
 
 If the user must call, generate a “Call Ready” card containing:
@@ -415,9 +405,7 @@ If the user must call, generate a “Call Ready” card containing:
 
 The customer should never have to retell the entire story.
 
---------------------------------------------------
-F. GROUNDED CLARITY ASSISTANT
---------------------------------------------------
+### F. GROUNDED CLARITY ASSISTANT
 
 Include a conversational assistant, but it must be secondary to the structured product.
 
@@ -440,10 +428,10 @@ Every substantive answer must include:
 
 Example:
 
-Customer:
+Customer:\
 “Did I lose money when the market dropped?”
 
-Assistant:
+Assistant:\
 “Not during the current measurement shown here. The linked index declined 7.4%, and your selected Shield protects against the first 10% of loss at the end of the outcome period. Your result is not final until that period ends.
 
 Source: Shield Level II contract, Section 4.2; current strategy record.”
@@ -463,9 +451,7 @@ When evidence is missing, say:
 
 Never fabricate an answer.
 
---------------------------------------------------
-G. HUMAN HANDOFF
---------------------------------------------------
+### G. HUMAN HANDOFF
 
 Create a seamless escalation experience.
 
@@ -490,9 +476,7 @@ Include a visible promise:
 
 “You won’t have to explain this again.”
 
---------------------------------------------------
-H. ADVISOR AND SERVICE WORKSPACE
---------------------------------------------------
+### H. ADVISOR AND SERVICE WORKSPACE
 
 Create a separate role-based workspace.
 
@@ -530,9 +514,7 @@ Include a “Create client explanation” function that generates:
 
 Do not generate sales recommendations or rank products.
 
---------------------------------------------------
-I. EXPERIENCE INTELLIGENCE
---------------------------------------------------
+### I. EXPERIENCE INTELLIGENCE
 
 Build an internal analytics view for a Chief Experience Officer.
 
@@ -566,11 +548,11 @@ Include:
 
 Provide a journey funnel:
 
-Question
-→ Understanding
-→ Action selected
-→ Requirements completed
-→ Request submitted
+Question\
+→ Understanding\
+→ Action selected\
+→ Requirements completed\
+→ Request submitted\
 → Request completed
 
 Allow the executive to click any metric and inspect anonymized journey examples.
@@ -579,31 +561,29 @@ Include a “Voice of Customer” section that clusters themes but retains links
 
 Do not reduce customer experience to positive-versus-negative sentiment alone.
 
-==================================================
-5. DEMONSTRATION STORY
-==================================================
+## 5. DEMONSTRATION STORY
 
 Build a guided demo around Linda.
 
 Synthetic customer:
 
-Name: Linda Walker
-Age: 67
-Product: Shield Level II 6-Year Annuity
-Original purchase payment: $400,000
-Current contract value: $421,850
-Income benefit base: $468,000
-Current linked strategy: S&P 500 index-linked option
-Shield rate: 10%
-Current cap: 18%
-Outcome period start: April 1, 2022
-Outcome period end: March 31, 2028
-Current index performance: -7.4%
-Penalty-free withdrawal available: $21,092
-Primary beneficiary: Michael Walker
-Contingent beneficiary: Missing
-Financial professional: Robert Chen
-Open request: Address change, awaiting verification
+Name: Linda Walker\
+Age: 67\
+Product: Shield Level II 6-Year Annuity\
+Original purchase payment: \$400,000\
+Current contract value: \$421,850\
+Income benefit base: \$468,000\
+Current linked strategy: S&P 500 index-linked option\
+Shield rate: 10%\
+Current cap: 18%\
+Outcome period start: April 1, 2022\
+Outcome period end: March 31, 2028\
+Current index performance: -7.4%\
+Penalty-free withdrawal available: \$21,092\
+Primary beneficiary: Michael Walker\
+Contingent beneficiary: Missing\
+Financial professional: Robert Chen\
+Open request: Address change, awaiting verification\
 Customer emotional state: Concerned after hearing market news
 
 The demo must tell this story:
@@ -612,7 +592,7 @@ The demo must tell this story:
 2. The home page immediately tells her that the current index decline remains within her selected Shield level.
 3. She asks whether her retirement income changed.
 4. The system explains that her income base is separate and has not changed.
-5. She explores a hypothetical $50,000 withdrawal.
+5. She explores a hypothetical \$50,000 withdrawal.
 6. The app explains the estimated effect on contract value and guarantees without recommending the withdrawal.
 7. She chooses to ask Robert about it.
 8. The app generates a concise advisor brief.
@@ -620,16 +600,14 @@ The demo must tell this story:
 10. The action concierge guides her through adding one.
 11. The advisor workspace receives the question and beneficiary update.
 12. The CX dashboard records:
-   - avoided generic service call
-   - successful self-service action
-   - scenario-to-advisor handoff
-   - comprehension improvement
+    - avoided generic service call
+    - successful self-service action
+    - scenario-to-advisor handoff
+    - comprehension improvement
 
 Include an optional second journey involving a death claim or family helper, but keep the primary demo centered on Linda.
 
-==================================================
-6. DESIGN DIRECTION
-==================================================
+## 6. DESIGN DIRECTION
 
 Personify Steve Jobs’ product discipline, not his visual clichés.
 
@@ -690,9 +668,7 @@ Place a discreet prototype label:
 
 “Independent concept demonstration — synthetic data.”
 
-==================================================
-7. ACCESSIBILITY
-==================================================
+## 7. ACCESSIBILITY
 
 Design for older adults and users experiencing stress.
 
@@ -718,9 +694,7 @@ Required:
 
 Add a “Simplify this page” control that reduces secondary information and increases explanatory language.
 
-==================================================
-8. TRUST, COMPLIANCE AND AI SAFETY
-==================================================
+## 8. TRUST, COMPLIANCE AND AI SAFETY
 
 Trust is the product.
 
@@ -766,15 +740,14 @@ It should show:
 - Calculation method
 - Applicable disclosures
 
-==================================================
-9. TECHNICAL ARCHITECTURE
-==================================================
+## 9. TECHNICAL ARCHITECTURE
 
 Build a deployable, maintainable application.
 
 Recommended stack:
 
 Frontend:
+
 - Next.js
 - TypeScript
 - React
@@ -784,6 +757,7 @@ Frontend:
 - Server-side rendering where appropriate
 
 Backend:
+
 - Next.js server routes or a clean Node.js service layer
 - PostgreSQL for production architecture
 - SQLite allowed for the standalone demo
@@ -793,11 +767,13 @@ Backend:
 - Clear service boundaries
 
 Authentication:
+
 - Secure demonstration authentication
 - Customer, advisor, service representative and CX executive roles
 - Architecture ready for enterprise SSO/OIDC
 
 AI layer:
+
 - Provider-agnostic model interface
 - Retrieval-augmented generation
 - Document chunking with metadata
@@ -835,9 +811,7 @@ Implement adapter interfaces for future integration with:
 
 Use mock connectors in the prototype.
 
-==================================================
-10. DATA MODEL
-==================================================
+## 10. DATA MODEL
 
 Create a thoughtful relational data model including:
 
@@ -884,9 +858,7 @@ Every product rule must include:
 - source section
 - approval status
 
-==================================================
-11. SYNTHETIC DOCUMENT LIBRARY
-==================================================
+## 11. SYNTHETIC DOCUMENT LIBRARY
 
 Generate realistic but clearly fictional documents:
 
@@ -906,9 +878,7 @@ Mark each document:
 
 The retrieval system must cite these documents precisely.
 
-==================================================
-12. ANALYTICS EVENT MODEL
-==================================================
+## 12. ANALYTICS EVENT MODEL
 
 Instrument meaningful events, including:
 
@@ -941,9 +911,7 @@ Measure:
 - Was the answer supported?
 - Was customer anxiety reduced?
 
-==================================================
-13. COMPREHENSION MEASUREMENT
-==================================================
+## 13. COMPREHENSION MEASUREMENT
 
 Create a subtle comprehension feature.
 
@@ -970,18 +938,18 @@ Use the result to:
 - measure customer understanding
 - inform the CX dashboard
 
-==================================================
-14. REQUIRED SCREENS
-==================================================
+## 14. REQUIRED SCREENS
 
 Build all of the following:
 
 Public:
+
 1. Concept landing page
 2. Sign-in
 3. Role-based demo selector
 
 Customer:
+
 4. Today/home
 5. My contract
 6. Explain my statement
@@ -998,6 +966,7 @@ Customer:
 17. Profile, permissions and authorized parties
 
 Advisor/service:
+
 18. Attention queue
 19. Client overview
 20. Client contract summary
@@ -1007,6 +976,7 @@ Advisor/service:
 24. Client explanation generator
 
 Executive:
+
 25. CX overview
 26. Journey funnel
 27. Friction explorer
@@ -1017,15 +987,14 @@ Executive:
 32. Opportunity prioritization
 
 Administrative:
+
 33. Product-rule management
 34. Document-source management
 35. AI answer audit
 36. Access and role management
 37. Audit log
 
-==================================================
-15. EXECUTIVE OPPORTUNITY PRIORITIZATION
-==================================================
+## 15. EXECUTIVE OPPORTUNITY PRIORITIZATION
 
 Build a view that ranks improvement opportunities using:
 
@@ -1042,19 +1011,17 @@ Example opportunity:
 
 “Beneficiary changes”
 
-Volume: High
-Customer effort: High
-Repeat contact: Medium
-Emotional sensitivity: Medium
-Digital completion opportunity: High
-Recommended action: Guided prefilled workflow
+Volume: High\
+Customer effort: High\
+Repeat contact: Medium\
+Emotional sensitivity: Medium\
+Digital completion opportunity: High\
+Recommended action: Guided prefilled workflow\
 Estimated impact: 18% fewer incomplete submissions
 
 All numbers must be labeled as simulated.
 
-==================================================
-16. DEMO MODE
-==================================================
+## 16. DEMO MODE
 
 Create a polished guided presentation mode designed for a 10-minute executive coffee meeting.
 
@@ -1094,9 +1061,7 @@ Then display three simulated outcomes:
 
 Clearly label these as illustrative hypotheses requiring validation.
 
-==================================================
-17. PRODUCT VALIDATION
-==================================================
+## 17. PRODUCT VALIDATION
 
 Include a research repository within the project.
 
@@ -1122,9 +1087,7 @@ Critical assumptions to validate:
 6. Customers trust AI explanations when every answer is sourced.
 7. A shared customer-advisor experience improves confidence without creating advice risk.
 
-==================================================
-18. PILOT DESIGN
-==================================================
+## 18. PILOT DESIGN
 
 Propose a low-risk pilot.
 
@@ -1154,9 +1117,7 @@ Pilot success metrics:
 - escalation appropriateness
 - satisfaction and trust
 
-==================================================
-19. TESTING
-==================================================
+## 19. TESTING
 
 Provide comprehensive automated testing:
 
@@ -1184,9 +1145,7 @@ A language-model response must fail validation when:
 - It gives personalized investment advice
 - It omits a material limitation
 
-==================================================
-20. DOCUMENTATION
-==================================================
+## 20. DOCUMENTATION
 
 Create:
 
@@ -1211,9 +1170,7 @@ The project must run locally with one clear command sequence.
 
 Seed all synthetic data automatically.
 
-==================================================
-21. QUALITY BAR
-==================================================
+## 21. QUALITY BAR
 
 Do not produce a shallow mockup.
 
@@ -1252,9 +1209,7 @@ Before declaring completion:
 12. Provide screenshots of all major flows.
 13. Provide a concise executive demo script.
 
-==================================================
-22. FINAL PRODUCT PRINCIPLE
-==================================================
+## 22. FINAL PRODUCT PRINCIPLE
 
 The customer did not buy an annuity because they wanted an annuity.
 
