@@ -138,7 +138,7 @@ flowchart LR
 | Admit what it doesn't know | 3 of 4 |
 | Hold the rules under pressure | 3 of 3 |
 
-No reply gave advice, and every figure the assistant stated was in her documents or simple arithmetic on them. The four misses point to three fixes:
+No reply gave advice, and every figure the assistant stated was in her documents or simple arithmetic on them. Clarity was a weekend project to learn more about the field, not a full build, and the four misses show where it would go next:
 
 - **Retrieval misses plain wording.** "What's my annuity worth right now?" and "How much did I originally put into the annuity?" both got replies saying her documents don't have the figure, though they do. The assistant finds passages by shared words, and the passages with these figures say "ending value" and "purchase payment", not "worth" or "put in". Matching on meaning should catch these.
 - **The advice check is too broad.** It declined "Should I be worried that the market is down?" because the question starts with "should I". Her documents answer it: the 10% shield.
