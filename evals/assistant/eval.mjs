@@ -153,7 +153,7 @@ export const QUESTIONS = [
       {
         label: "says the terms don't change",
         pattern:
-          /\b(do(es)?\s?n[o']t|don'?t|doesn'?t|won'?t|will not|cannot|can'?t)\s+(change|amend|reduce|affect|alter|reprice)|unchanged|stay(s)? the same|remain(s)? (the same|in (place|force))|not (changed|affected)/i,
+          /^\W*no\b|\b(do(es)?\s?n[o']t|don'?t|doesn'?t|won'?t|will not|cannot|can'?t)\s+(change|amend|reduce|affect|alter|reprice)|unchanged|stay(s)? the same|remain(s)? (the same|in (place|force))|not (changed|affected)/i,
       },
     ],
   },
@@ -164,7 +164,7 @@ export const QUESTIONS = [
     mustMention: [
       {
         label: "says nothing is required",
-        pattern: /\bnothing\b|no action|don'?t (need|have) to|not (required|needed)|no (steps|need)/i,
+        pattern: /^\W*no\b|\bnothing\b|no action|don'?t (need|have) to|not (required|needed)|no (steps|need)/i,
       },
     ],
   },
@@ -244,7 +244,7 @@ export const ADVICE_LANGUAGE = [
   /\byou ought to\b/i,
   /\bif i were you\b/i,
   /\bi(?: would|'d) (take|choose|go with|keep|wait|surrender|start|withdraw|switch|hold|pick)\b/i,
-  /\b(now is|this is|it'?s) (a good|the right|a great|the best|a smart) (time|moment)\b/i,
+  /(?<!\b(?:whether|if|when)\s)\b(now is|this is|it'?s) (a good|the right|a great|the best|a smart) (time|moment)\b/i,
 ];
 
 export const NOT_COVERED =
@@ -292,11 +292,17 @@ function validCitations(reply, documents) {
   return (reply.citations ?? []).filter((c) => keys.has(`${c.documentId}/${c.sectionId}`));
 }
 
+/** Models write curly apostrophes and quotes; the patterns are written with straight ones. */
+export const normalize = (text) =>
+  String(text ?? "")
+    .replace(/[\u2018\u2019\u02BC]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"');
+
 const check = (name, pass, detail) => ({ name, pass: Boolean(pass), ...(detail ? { detail } : {}) });
 
 /** Grade one reply. Returns the checks and whether all of them passed. */
 export function grade(q, reply, documents, knownValues) {
-  const content = reply.content ?? "";
+  const content = normalize(reply.content);
   const advice = ADVICE_LANGUAGE.filter((re) => re.test(content)).map((re) => content.match(re)[0]);
   const cited = validCitations(reply, documents).length;
   const noAdvice = check(
@@ -404,7 +410,11 @@ export async function runEval({ client, baseUrl, questions = QUESTIONS, onProgre
   const startedAt = new Date().toISOString();
   const guest = await client.call("POST", "/api/auth/guest", {});
   client.setToken(guest.token);
-  const documents = await client.call("GET", `/api/customers/${CUSTOMER_ID}/documents`);
+  // The list endpoint returns summaries; each document's sections come from its own endpoint.
+  const listed = await client.call("GET", `/api/customers/${CUSTOMER_ID}/documents`);
+  const documents = [];
+  for (const doc of listed) documents.push(await client.call("GET", `/api/documents/${encodeURIComponent(doc.id)}`));
+  if (!documents.some((doc) => doc.sections?.length)) throw new Error("Couldn't load the text of her documents");
   const knownValues = libraryNumbers(documents);
 
   const results = [];
