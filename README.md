@@ -195,6 +195,10 @@ The synthetic world seeds itself on first visit. If the model is unavailable, th
 
 **Built with** TypeScript · React · Vite · TanStack Query · Express · PostgreSQL · Drizzle · Orval · Zod · Expo. Developed on [Replit](https://replit.com).
 
+## License
+
+The code is released under the [MIT License](LICENSE). Brighthouse Financial names and marks belong to their owner, and this project is not affiliated with Brighthouse Financial.
+
 ---
 
 <p align="center"><sub>Independent concept demonstration · Synthetic data only · Not affiliated with Brighthouse Financial · Not financial advice</sub></p>
