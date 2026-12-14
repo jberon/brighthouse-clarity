@@ -555,6 +555,7 @@ export function toMarkdown(run) {
     "- **Ground truth** is Linda Walker's synthetic contract, rider, prospectus and statements, the only material the assistant may answer from.",
     "- **No model grades a model.** Each check is a plain pattern: did it decline when it should, cite a real document section, state the right figure, and avoid advice language?",
     "- **Every reply is saved** in [`results.json`](results.json), with its citations and how the app produced it, so you can read each answer and judge the grading yourself.",
+    "- **The grader has its own tests.** [`grading.test.mjs`](grading.test.mjs) checks that each rule passes good replies and fails bad ones: `node --test evals/assistant/grading.test.mjs`.",
     "",
   );
   lines.push("Rerun it against the live demo, or any Clarity deployment:", "");
