@@ -11,6 +11,8 @@
  *   6. Access-tab role management: presenter can list users, grant and revoke
  *      the presenter role, each change writes an audit entry, self-revocation
  *      is refused with 409, unknown users get 404, viewers get 403
+ *      In the open demo (OPEN_ADMIN_SANDBOX=true) a viewer sees only their
+ *      own account and cannot change any role
  *   7. Revocation is durable: an allowlisted email seeds the presenter role
  *      only on first provisioning — after a revoke, signing in again does NOT
  *      re-grant it
@@ -246,6 +248,29 @@ async function testRoleManagement() {
         self.status === 409 && row?.role === "presenter",
       );
       check("unknown user gets 404", missing.status === 404);
+    }
+
+    // Open demo: a viewer passes the gate but must not see or change other accounts
+    process.env.OPEN_ADMIN_SANDBOX = "true";
+    try {
+      const list = await call("/admin/access/users", targetId);
+      const body = (await list.json()) as { items: { id: string }[] };
+      check(
+        "open demo lists only the visitor's own account",
+        list.status === 200 && body.items.length === 1 && body.items[0]?.id === targetId,
+        `status=${list.status} ids=${body.items?.map((u) => u.id).join(",")}`,
+      );
+      const grant = await setRole(targetId, targetId, "presenter");
+      const demote = await setRole(targetId, presenterId, "viewer");
+      const [self] = await db.select().from(usersTable).where(eq(usersTable.id, targetId));
+      const [other] = await db.select().from(usersTable).where(eq(usersTable.id, presenterId));
+      check(
+        "open demo cannot change any account's role",
+        grant.status === 403 && demote.status === 403 && self?.role === "viewer" && other?.role === "presenter",
+        `grant=${grant.status} demote=${demote.status}`,
+      );
+    } finally {
+      delete process.env.OPEN_ADMIN_SANDBOX;
     }
 
     // 7. Allowlist seeds only on first provisioning — revoke survives re-login

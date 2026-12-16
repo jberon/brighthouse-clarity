@@ -19,7 +19,7 @@ import {
 } from "@workspace/api-zod";
 import { aiAuditEntriesTable, auditEventsTable, db, transitionUpdatesTable, usersTable } from "@workspace/db";
 import type { TransitionUpdateRow, User } from "@workspace/db";
-import { requirePresenter } from "../lib/presenter";
+import { lookupRole, requirePresenter } from "../lib/presenter";
 import { ACCESS_ROLES, PRODUCT_RULES, longDate, todayIso } from "../lib/clarity/world";
 import { reviewEducationalCopy } from "../lib/clarity/copyGuard";
 import {
@@ -319,7 +319,12 @@ function toAccessUser(u: User, actingUserId: string) {
 router.get("/admin/access/users", async (req, res) => {
   const ownerId = await requirePresenter(req, res);
   if (!ownerId) return;
-  const rows = await db.select().from(usersTable).orderBy(desc(usersTable.createdAt));
+  // The open demo lets every visitor through requirePresenter, but the users
+  // table is shared, so only a real presenter may see other accounts.
+  const rows =
+    (await lookupRole(ownerId)) === "presenter"
+      ? await db.select().from(usersTable).orderBy(desc(usersTable.createdAt))
+      : await db.select().from(usersTable).where(eq(usersTable.id, ownerId));
   res.json(
     ListAccessUsersResponse.parse({ items: rows.map((u) => toAccessUser(u, ownerId)) }),
   );
@@ -328,6 +333,13 @@ router.get("/admin/access/users", async (req, res) => {
 router.post("/admin/access/users/:userId/role", async (req, res) => {
   const ownerId = await requirePresenter(req, res);
   if (!ownerId) return;
+  if ((await lookupRole(ownerId)) !== "presenter") {
+    res.status(403).json({
+      error:
+        "Changing account roles needs the presenter role on your own account. The open demo doesn't grant it.",
+    });
+    return;
+  }
   const { role } = SetAccessUserRoleBody.parse(req.body);
   const userId = req.params.userId;
   const [target] = await db.select().from(usersTable).where(eq(usersTable.id, userId));
